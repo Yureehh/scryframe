@@ -1,0 +1,17 @@
+[project]
+name = "strixia-scryframe"
+version = "0.1.0"
+description = "Local Scryframe catalog normalization and reproducible exports"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+scryframe-account-hover = "strixia_scryframe.accounting:main"
+scryframe-select-modern = "strixia_scryframe.selection:main"
+scryframe-bulk = "strixia_scryframe.bulk:main"
+scryframe-catalog = "strixia_scryframe.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.12.22,<0.13"]
+build-backend = "uv_build"
