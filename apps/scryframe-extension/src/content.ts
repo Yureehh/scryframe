@@ -1,0 +1,147 @@
+import {OutlineView} from './outline-view.js';
+import {outlinePacket} from './outlines.js';
+// Isolated world only; geometry reports never accept page messages or forward URLs.
+(() => {
+  const marker = "scryframe-pointer-proof";
+  for(const old of document.querySelectorAll?.('[data-scryframe-outline]')??[])old.remove();
+  document.dispatchEvent(new Event(marker));
+  let last = 0;
+  let hoverAnchor: {clientX:number;clientY:number} | null = null;
+  let hoverSince = 0;
+  let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+  let pointerTimer: ReturnType<typeof setTimeout> | undefined;
+  let session: string | null = null;
+  let sequence = 0;
+  let geometryGeneration = 0;
+  let pointer: {clientX:number; clientY:number} | null = null;
+  let pointerViewport = {width:innerWidth, height:innerHeight, dpr:devicePixelRatio};
+  let trackedVideo: HTMLVideoElement | null = null;
+  let observedSize = "";
+  const outlines=new OutlineView(()=>trackedVideo);
+  let lastOutline=0;
+  const refreshTimer=setInterval(()=>{if(pointer && session)report(pointer);},500);
+  function mediaChanged(){send(null);invalidate();}
+  function watchMedia(video:HTMLVideoElement,add:boolean){
+    for(const event of ['seeking','seeked','emptied','loadedmetadata','playing']){
+      if(add)video.addEventListener(event,mediaChanged);else video.removeEventListener(event,mediaChanged);
+    }
+  }
+  const resizeObserver = new ResizeObserver(() => {
+    const rect = trackedVideo?.getBoundingClientRect();
+    const size = rect ? `${rect.left},${rect.top},${rect.width},${rect.height}` : "";
+    if (size !== observedSize) { observedSize = size; invalidate(); }
+  });
+  const mutationObserver = new MutationObserver(() => invalidate());
+  const send = (sample: unknown, reason = "outside") => { if (session) void chrome.runtime.sendMessage({target:"background", type:"pointer", sample, reason, session, geometryGeneration, sequence:++sequence}).catch(() => cleanup()); };
+  function restartHover() {
+    clearTimeout(hoverTimer);hoverTimer=undefined;hoverAnchor=pointer;hoverSince=performance.now();
+    if(pointer && session)hoverTimer=setTimeout(()=>{hoverTimer=undefined;if(pointer && session)report(pointer);},350);
+  }
+  function invalidate() {
+    outlines.clear();
+    if (!session) return;
+    if (pointerViewport.width !== innerWidth || pointerViewport.height !== innerHeight || pointerViewport.dpr !== devicePixelRatio) pointer = null;
+    restartHover();
+    const token = ++geometryGeneration;
+    void chrome.runtime.sendMessage({target:"background", type:"geometry", session, geometryGeneration:token, viewport:{width:innerWidth,height:innerHeight}}).then(result => {
+      if (session && token === geometryGeneration && result?.ready && pointer) report(pointer);
+    }).catch(() => cleanup());
+  }
+  function move(event: PointerEvent) {
+    pointer = {clientX:event.clientX, clientY:event.clientY};
+    outlines.highlight(pointer);
+    if(!hoverAnchor || Math.hypot(pointer.clientX-hoverAnchor.clientX,pointer.clientY-hoverAnchor.clientY)>6){
+      restartHover();send(null);
+    }
+    pointerViewport = {width:innerWidth, height:innerHeight, dpr:devicePixelRatio};
+    if (pointerTimer !== undefined) return;
+    const delay = Math.max(0, 100 - (performance.now() - last));
+    if (delay === 0) { last = performance.now(); report(pointer); return; }
+    pointerTimer = setTimeout(() => {
+      pointerTimer = undefined; last = performance.now();
+      if (pointer) report(pointer);
+    }, delay);
+  }
+  function report(event: {clientX:number; clientY:number}) {
+    const elements = document.elementsFromPoint(event.clientX, event.clientY);
+    if (elements.some(element => element instanceof HTMLIFrameElement)) { send(null, "embedded"); return; }
+    const video = elements.find(element => element instanceof HTMLVideoElement);
+    if (!(video instanceof HTMLVideoElement)) { send(null); return; }
+    if (video !== trackedVideo) {
+      if(trackedVideo)watchMedia(trackedVideo,false);
+      resizeObserver.disconnect(); mutationObserver.disconnect(); trackedVideo = video;watchMedia(video,true);
+      const rect = video.getBoundingClientRect(); observedSize = `${rect.left},${rect.top},${rect.width},${rect.height}`;
+      resizeObserver.observe(video);
+      for (let element: Element | null = video; element; element = element.parentElement) mutationObserver.observe(element, {attributes:true, attributeFilter:["style", "class", "hidden"]});
+      invalidate();return;
+    }
+    if(video.seeking || video.readyState<2){send(null);return;}
+    if (visualViewport && (visualViewport.scale !== 1 || visualViewport.offsetLeft !== 0 || visualViewport.offsetTop !== 0)) { send(null, "unsupported"); return; }
+    for (let element: Element | null = video; element; element = element.parentElement) {
+      const transform = getComputedStyle(element).transform;
+      // Some players retain scale(1); its computed identity leaves coordinates unchanged.
+      if (transform !== "none" && transform.replace(/\s/g, "") !== "matrix(1,0,0,1,0,0)") { send(null, "unsupported"); return; }
+    }
+    const style = getComputedStyle(video);
+    if (!["contain", "cover", "fill"].includes(style.objectFit) || style.objectPosition !== "50% 50%" || [style.borderLeftWidth, style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.paddingLeft, style.paddingTop, style.paddingRight, style.paddingBottom].some(value => parseFloat(value) !== 0)) { send(null, "unsupported"); return; }
+    const rect = video.getBoundingClientRect();
+    const position=`${rect.left},${rect.top},${rect.width},${rect.height}`;
+    if(position!==observedSize){observedSize=position;invalidate();return;}
+    // fill is supported only when it preserves the source aspect ratio.
+    if (style.objectFit === "fill" && Math.abs(rect.width / rect.height / (video.videoWidth / video.videoHeight) - 1) > 0.01) { send(null); return; }
+    if(!hoverAnchor || performance.now()-hoverSince<350){send(null);return;}
+    send({x:event.clientX, y:event.clientY, viewportWidth:innerWidth, viewportHeight:innerHeight,
+      left:rect.left, top:rect.top, width:rect.width, height:rect.height, videoWidth:video.videoWidth, videoHeight:video.videoHeight, videoTime:Number.isFinite(video.currentTime)?video.currentTime:0, fit:style.objectFit === "cover" ? "cover" : "contain"});
+  }
+  function stop(message: unknown, sender: chrome.runtime.MessageSender,reply?:(value:unknown)=>void) {
+    if (sender.id !== chrome.runtime.id || sender.tab || sender.url !== chrome.runtime.getURL("background.js") || message === null || typeof message !== "object") return;
+    const m = message as {type?:unknown; session?:unknown;packet?:unknown};
+    if(m.type==='clear-outlines' && Object.keys(m).length===2 && m.session===session){outlines.clear();reply?.({cleared:true});return;}
+    if(m.type==='draw-outlines' && Object.keys(m).length===2 && outlinePacket(m.packet) && m.packet.session===session && m.packet.geometryGeneration===geometryGeneration && m.packet.sequence>=lastOutline && m.packet.sequence<=sequence){
+      lastOutline=m.packet.sequence;reply?.({drawn:outlines.draw(m.packet,pointer)});return;
+    }
+    if(m.type==='reset-hover' && Object.keys(m).length===2 && m.session===session){restartHover();send(null);outlines.highlight(null);return;}
+    if (m.type === "refresh-pointer" && Object.keys(m).length === 1) { pointer = null; invalidate(); }
+    if (m.type === "stop-pointer" && Object.keys(m).length === 1) cleanup();
+    if (m.type === "bind-pointer" && typeof m.session === "string" && m.session.length > 0 && m.session.length <= 128 && Object.keys(m).length === 2 && session === null) {
+      session = m.session;
+      // Opening browser UI can resize the tab before this listener is installed.
+      invalidate();
+    }
+  }
+  function clearPointer(reason: string) { pointer = null;hoverAnchor=null;clearTimeout(hoverTimer);hoverTimer=undefined;outlines.highlight(null); clearTimeout(pointerTimer); pointerTimer = undefined; send(null, reason); }
+  function leave() { clearPointer("unavailable"); }
+  function out(event: PointerEvent) {
+    if (event.relatedTarget instanceof HTMLIFrameElement || event.target instanceof HTMLIFrameElement) clearPointer("embedded");
+    else if (event.relatedTarget === null) clearPointer("unavailable");
+  }
+  function blur() { clearPointer(document.activeElement instanceof HTMLIFrameElement ? "embedded" : "unavailable"); }
+  function cleanup() {
+    outlines.clear();session = null;
+    clearTimeout(pointerTimer);clearTimeout(hoverTimer);clearInterval(refreshTimer);
+    if(trackedVideo)watchMedia(trackedVideo,false);
+    resizeObserver.disconnect(); mutationObserver.disconnect();
+    window.removeEventListener("resize", invalidate);
+    document.removeEventListener("scroll", invalidate, true);
+    document.removeEventListener("fullscreenchange", invalidate);
+    visualViewport?.removeEventListener("resize", invalidate);
+    visualViewport?.removeEventListener("scroll", invalidate);
+    document.removeEventListener("pointermove", move);
+    document.removeEventListener("pointerleave", leave);
+    document.removeEventListener("pointerout", out, true);
+    window.removeEventListener("blur", blur);
+    document.removeEventListener(marker, cleanup);
+    chrome.runtime.onMessage.removeListener(stop);
+  }
+  document.addEventListener(marker, cleanup, {once:true});
+  document.addEventListener("pointermove", move, {passive:true});
+  document.addEventListener("pointerleave", leave);
+  document.addEventListener("pointerout", out, true);
+  window.addEventListener("blur", blur);
+  window.addEventListener("resize", invalidate);
+  document.addEventListener("scroll", invalidate, true);
+  document.addEventListener("fullscreenchange", invalidate);
+  visualViewport?.addEventListener("resize", invalidate);
+  visualViewport?.addEventListener("scroll", invalidate);
+  chrome.runtime.onMessage.addListener(stop);
+})();
