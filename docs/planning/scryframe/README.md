@@ -1,4 +1,10 @@
 ---
+
+Current entry point (2026-10-27): [Chrome Web Store release plan](release-plan-20261027.md),
+[board](kanban.md), [private 1.0.0 evidence](v10-private-closure-20261027.md),
+and [license/credits discussion](../../../products/scryframe/release-decisions.md).
+Historical M0 proposals below do not override accepted decisions or delivered work.
+
 title: "feat: Scryframe tabletop-first backlog and engineering foundation"
 date: 2026-10-20
 type: feat

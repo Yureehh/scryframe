@@ -243,7 +243,7 @@ None.
 
 | ID | User story / scope record | Epic | Priority | Size | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| <a id="scf-100"></a>[SCF-100](epics/e06.md#scf-100) | Select the hovered detection and abstain on uncertainty | E06 | P1 | M | SCF-099, SCF-068 (owner-approved private experimental route; SCF-088 accepts private baseline; SCF-121 gates public validation) |
+| <a id="scf-100"></a>[SCF-100](epics/e06.md#scf-100) | Select the hovered detection and abstain on uncertainty | E06 | P1 | M | SCF-099, SCF-068, SCF-088 (accepted private route) |
 | <a id="scf-088"></a>[SCF-088](epics/e04.md#scf-088) | Freeze the private development baseline; public validation in SCF-121 | E04 | P0 | S | SCF-087 |
 | <a id="scf-144"></a>[SCF-144](epics/e06.md#scf-144) | Choose a supported format before capture and filter its reference pool | E06 | P1 | M | SCF-107, SCF-109 |
 | <a id="scf-078"></a>[SCF-078](epics/e03.md#scf-078) | Refresh card data monthly and manually for new sets | E03 | P1 | S | SCF-077 |
@@ -307,34 +307,59 @@ None.
 
 ## Backlog
 
+Il piano Chrome Web Store richiesto dal proprietario distingue **11 storie di
+consegna**, **6 contenitori/revisioni di ambito** e **23 attività successive o
+condizionali**. Nessun elemento rinviato viene segnato Done o cancellato.
+Il piano di esecuzione è in [release 1.0](release-plan-20261027.md).
+
+### Prima uscita Chrome Web Store — 11 consegne
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-115"></a>[SCF-115](epics/e08.md#scf-115) | Produce a reproducible unpacked extension archive | E08 | P1 | M | SCF-041 |
+| <a id="scf-116"></a>[SCF-116](epics/e08.md#scf-116) | Complete attribution notices and artifact rights inventory | E08 | P1 | M | SCF-062, SCF-085, SCF-077, SCF-080 |
+| <a id="scf-117"></a>[SCF-117](epics/e08.md#scf-117) | Audit extension privacy permissions and trust boundaries | E08 | P1 | M | SCF-104, SCF-099 (bundled v1; remote updater deferred) |
+| <a id="scf-105"></a>[SCF-105](epics/e06.md#scf-105) | Test tabletop recognition across live and recorded players | E06 | P1 | M | SCF-101, SCF-102, SCF-104, SCF-100 |
+| <a id="scf-106"></a>[SCF-106](epics/e06.md#scf-106) | Explain unsupported and unknown conditions in the product | E06 | P1 | S | SCF-073, SCF-105 |
+| <a id="scf-118"></a>[SCF-118](epics/e08.md#scf-118) | Run the Chromium website and failure regression matrix | E08 | P1 | M | SCF-105, SCF-106, SCF-104 (bounded stop/restart; no long soak) |
+| <a id="scf-119"></a>[SCF-119](epics/e08.md#scf-119) | Prepare installation support and takedown procedures | E08 | P1 | S | SCF-115, SCF-116 |
+| <a id="scf-120"></a>[SCF-120](epics/e08.md#scf-120) | Conduct a bounded tabletop viewer beta | E08 | P1 | M | SCF-115, SCF-116, SCF-117, SCF-118, SCF-119 (baseline route; SCF-098 only for a new trained candidate) |
+| <a id="scf-121"></a>[SCF-121](epics/e08.md#scf-121) | Run the locked end-to-end tabletop release evaluation | E08 | P1 | M | SCF-088, SCF-041, SCF-118 |
+| <a id="scf-051"></a>[SCF-051](epics/e08.md#scf-051) | Authorize each artifact and public release channel | E08 | P1 | S | SCF-050 |
+| <a id="scf-122"></a>[SCF-122](epics/e08.md#scf-122) | Publish only the approved Chromium release artifacts | E08 | P1 | M | SCF-051 |
+
+### Contenitori e revisione dell'ambito — 6 record
+
+Non richiedono sei nuove implementazioni. SCF-137 conserva la revisione UX del
+comportamento già consegnato in SCF-100; il vecchio chooser non torna nella v1.
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-020"></a>[SCF-020](epics/e04.md#scf-020) | Complete the unchanged tabletop recognition baseline | E04 | P0 | L/refine | SCF-086, SCF-087, SCF-088 |
+| <a id="scf-031"></a>[SCF-031](epics/e05.md#scf-031) | Complete bounded Magic training and comparison | E05 | P1 | L/refine | SCF-097, SCF-098 |
+| <a id="scf-041"></a>[SCF-041](epics/e06.md#scf-041) | Complete the tabletop recognition extension MVP | E06 | P1 | L/refine | SCF-105, SCF-106, SCF-020 OR SCF-031 (selected route) |
+| <a id="scf-050"></a>[SCF-050](epics/e08.md#scf-050) | Complete measured Chromium beta preparation | E08 | P1 | L/refine | SCF-115, SCF-116, SCF-117, SCF-118, SCF-119, SCF-120, SCF-121 |
+| <a id="scf-060"></a>[SCF-060](epics/e10.md#scf-060) | Complete real Strixia and Lyceum presentation | E10 | P2 | L/refine | SCF-133, SCF-134, SCF-135 |
+| <a id="scf-137"></a>[SCF-137](epics/e06.md#scf-137) | Review delivered deliberate-hover UX in SCF-120; no duplicate implementation | E06 | P1 | M | SCF-100, SCF-101 |
+
+### Dopo la prima uscita o solo su evidenza — 23 record
+
+Port Firefox/Safari/Edge, altri formati/digitale, Strixia/Lyceum, manutenzione e
+training/ottimizzazioni non bloccano la prima uscita Chromium. Il rollback del
+pacchetto corrente resta una verifica SCF-115; l'updater completo resta SCF-112.
+
 | ID | User story / scope record | Epic | Priority | Size | Dependencies |
 | --- | --- | --- | --- | --- | --- |
 | <a id="scf-065"></a>[SCF-065](epics/e01.md#scf-065) | Map desktop browser capture and packaging feasibility | E01 | P0 | S | SCF-062 |
-| <a id="scf-020"></a>[SCF-020](epics/e04.md#scf-020) | Complete the unchanged tabletop recognition baseline | E04 | P0 | L/refine | SCF-086, SCF-087, SCF-088 |
-| <a id="scf-031"></a>[SCF-031](epics/e05.md#scf-031) | Complete bounded Magic training and comparison | E05 | P1 | L/refine | SCF-097, SCF-098 |
 | <a id="scf-096"></a>[SCF-096](epics/e05.md#scf-096) | Fine-tune the detector when localization errors justify it | E05 | P1 | M | SCF-030, SCF-093, SCF-094 |
 | <a id="scf-098"></a>[SCF-098](epics/e05.md#scf-098) | Compare the frozen candidate to the unchanged baseline | E05 | P1 | M | SCF-097, SCF-084, SCF-088 |
-| <a id="scf-041"></a>[SCF-041](epics/e06.md#scf-041) | Complete the tabletop recognition extension MVP | E06 | P1 | L/refine | SCF-105, SCF-106, SCF-020 OR SCF-031 (selected route) |
-| <a id="scf-137"></a>[SCF-137](epics/e06.md#scf-137) | Select a spatially unambiguous target after deliberate hover | E06 | P1 | M | SCF-100, SCF-101 |
 | <a id="scf-145"></a>[SCF-145](epics/e07.md#scf-145) | Expand format pools to Vintage, Historic and later selected formats | E07 | P2 | M | SCF-144, SCF-078 |
-| <a id="scf-105"></a>[SCF-105](epics/e06.md#scf-105) | Test tabletop recognition across live and recorded players | E06 | P1 | M | SCF-101, SCF-102, SCF-104, SCF-137 |
-| <a id="scf-106"></a>[SCF-106](epics/e06.md#scf-106) | Explain unsupported and unknown conditions in the product | E06 | P1 | S | SCF-073, SCF-105 |
 | <a id="scf-108"></a>[SCF-108](epics/e07.md#scf-108) | Validate digital gameplay as a separate secondary domain | E07 | P2 | M | SCF-041 |
 | <a id="scf-110"></a>[SCF-110](epics/e07.md#scf-110) | Profile browser inference and bank loading costs | E07 | P1 | M | SCF-041 |
 | <a id="scf-111"></a>[SCF-111](epics/e07.md#scf-111) | Verify stable long sessions and repeated activation | E07 | P1 | M | SCF-110 |
 | <a id="scf-112"></a>[SCF-112](epics/e07.md#scf-112) | Update and roll back model catalog and bank as one set | E07 | P1 | M | SCF-099, SCF-041 |
 | <a id="scf-113"></a>[SCF-113](epics/e07.md#scf-113) | Evaluate geometric verification only for residual errors | E07 | P2 | M | SCF-087, SCF-041 |
 | <a id="scf-114"></a>[SCF-114](epics/e07.md#scf-114) | Evaluate direct-video capture as a measured optimization | E07 | P2 | M | SCF-040, SCF-110 |
-| <a id="scf-050"></a>[SCF-050](epics/e08.md#scf-050) | Complete measured Chromium beta preparation | E08 | P1 | L/refine | SCF-110, SCF-111, SCF-112, SCF-115, SCF-116, SCF-117, SCF-118, SCF-119, SCF-120, SCF-121 |
-| <a id="scf-051"></a>[SCF-051](epics/e08.md#scf-051) | Authorize each artifact and public release channel | E08 | P1 | S | SCF-050 |
-| <a id="scf-115"></a>[SCF-115](epics/e08.md#scf-115) | Produce a reproducible unpacked extension archive | E08 | P1 | M | SCF-041 |
-| <a id="scf-116"></a>[SCF-116](epics/e08.md#scf-116) | Complete attribution notices and artifact rights inventory | E08 | P1 | M | SCF-062, SCF-085, SCF-077, SCF-080 |
-| <a id="scf-117"></a>[SCF-117](epics/e08.md#scf-117) | Audit extension privacy permissions and trust boundaries | E08 | P1 | M | SCF-104, SCF-112 |
-| <a id="scf-118"></a>[SCF-118](epics/e08.md#scf-118) | Run the Chromium website and failure regression matrix | E08 | P1 | M | SCF-105, SCF-106, SCF-111, SCF-112 |
-| <a id="scf-119"></a>[SCF-119](epics/e08.md#scf-119) | Prepare installation support and takedown procedures | E08 | P1 | S | SCF-115, SCF-116 |
-| <a id="scf-120"></a>[SCF-120](epics/e08.md#scf-120) | Conduct a bounded tabletop viewer beta | E08 | P1 | M | SCF-115, SCF-116, SCF-117, SCF-118, SCF-119 (baseline route; SCF-098 only for a new trained candidate) |
-| <a id="scf-121"></a>[SCF-121](epics/e08.md#scf-121) | Run the locked end-to-end tabletop release evaluation | E08 | P1 | M | SCF-088, SCF-041, SCF-118 |
-| <a id="scf-122"></a>[SCF-122](epics/e08.md#scf-122) | Publish only the approved Chromium release artifacts | E08 | P1 | M | SCF-051 |
 | <a id="scf-123"></a>[SCF-123](epics/e08.md#scf-123) | Maintain releases and respond to defects or rights requests | E08 | P2 | S | SCF-122, SCF-119, SCF-112 |
 | <a id="scf-124"></a>[SCF-124](epics/e09.md#scf-124) | Verify Edge using the existing Chromium implementation | E09 | P2 | M | SCF-041, SCF-065 |
 | <a id="scf-125"></a>[SCF-125](epics/e09.md#scf-125) | Prove Firefox capture and inference context feasibility | E09 | P2 | M | SCF-065, SCF-040 |
@@ -345,7 +370,6 @@ None.
 | <a id="scf-130"></a>[SCF-130](epics/e09.md#scf-130) | Validate Safari tabletop behavior and distribution requirements | E09 | P2 | M | SCF-129, SCF-116 |
 | <a id="scf-131"></a>[SCF-131](epics/e09.md#scf-131) | Certify advertised desktop browser and OS combinations | E09 | P2 | M | SCF-124, SCF-127, SCF-130 |
 | <a id="scf-132"></a>[SCF-132](epics/e09.md#scf-132) | Release each additional desktop port after separate review | E09 | P2 | M | SCF-051, SCF-124 OR SCF-127 OR SCF-130 (selected port), SCF-131 (relevant cells) |
-| <a id="scf-060"></a>[SCF-060](epics/e10.md#scf-060) | Complete real Strixia and Lyceum presentation | E10 | P2 | L/refine | SCF-133, SCF-134, SCF-135 |
 | <a id="scf-133"></a>[SCF-133](epics/e10.md#scf-133) | Present the real Scryframe product and releases | E10 | P2 | S | SCF-122 |
 | <a id="scf-134"></a>[SCF-134](epics/e10.md#scf-134) | Expose actual Scryframe experiment evidence in Lyceum | E10 | P2 | M | SCF-121 |
 | <a id="scf-135"></a>[SCF-135](epics/e10.md#scf-135) | Verify the extension stays independent of Strixia services | E10 | P2 | S | SCF-133, SCF-134 |

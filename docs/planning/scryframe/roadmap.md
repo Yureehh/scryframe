@@ -1,5 +1,15 @@
 # Scryframe delivery roadmap
 
+## Current route — 2026-10-27
+
+Private Chromium 1.0.0 is delivered; the first public destination is a searchable
+Chrome Web Store page, also installable by Brave users. Follow the
+[release plan](release-plan-20261027.md) and [canonical board](kanban.md).
+Eleven delivery stories remain for that release, not forty feature implementations.
+Six records summarize scope/review and 23 remain conditional or post-v1.
+The dated sequence below is historical and does not restart completed milestones.
+
+
 Current execution order is the [owner-approved beta plan](implementation-plan-beta-20261025.md):
 SCF-142 inventory → SCF-143 accepted acquisition → SCF-107 comparison/private build →
 SCF-109 faces → SCF-144 format → SCF-137/100 hover/spatial v1 → SCF-088 freeze →
