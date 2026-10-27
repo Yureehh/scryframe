@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Scryframe capture fixture</title><link rel="stylesheet" href="fixture.css"><script src="fixture.js" defer></script></head>
+<body>
+<main>
+<h1>Scryframe capture fixture</h1>
+<p>Generated shapes only. No card recognition, network services, audio or Magic artwork.</p>
+<div class="distractor" aria-label="Page distractor outside gameplay">Outside player</div>
+<div id="player"><video controls muted playsinline preload="auto" aria-label="Synthetic gameplay video"></video></div>
+<p id="readout" role="status">Loading video…</p>
+<p id="pointer">Pointer has not entered the document.</p>
+<div class="controls"><button id="start">Pause at 0 s</button><button id="middle">Pause at 4 s</button><button id="resize">Toggle player width</button><button id="fullscreen">Fullscreen player</button><button id="geometry">Geometry: normal</button></div>
+<p>Red target at 0 s: x=40–120, y=100–220. At 4 s: x=200–280, y=100–220. Cyan target: x=500–570, y=160–260. Coordinates are video pixels (640×360).</p>
+<section id="embed"><h2>Controlled embedded players</h2><p>Same-origin iframe: pixels may be captured, but this proof supports top-frame hover only.</p><iframe title="Same-origin synthetic player" src="index.html?embedded" allow="fullscreen"></iframe><h3>Cross-origin player</h3><p>Serve the same output on port 8766 to enable this frame. Its origin differs from port 8765.</p><iframe title="Cross-origin synthetic player" src="http://127.0.0.1:8766/index.html?embedded" allow="fullscreen"></iframe></section>
+</main>
+</body></html>

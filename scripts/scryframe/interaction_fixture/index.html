@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self'; object-src 'none'; base-uri 'none'">
+<title>Scryframe · interaction lab</title>
+<link rel="stylesheet" href="fixture.css"><script type="module" src="fixture.js"></script>
+</head>
+<body><main>
+<header><p class="eyebrow">SCRYFRAME / INTERACTION LAB</p><h1>A quieter way to read the board.</h1><p class="intro">Synthetic cards and supplied detections. No recognition models, capture, artwork downloads or telemetry.</p></header>
+<section class="toolbar" aria-label="Fixture controls">
+<label for="scene">Scene</label><select id="scene"></select>
+<button id="cut">Simulate camera cut / seek</button><button id="outline" aria-pressed="true">Outlines on</button>
+<button id="pause">Pause</button><button id="stop">Stop</button><button id="late">Queue delayed result (1 s)</button>
+</section>
+<div id="player" aria-label="Synthetic player"><div id="board" aria-label="Synthetic card table"></div><div class="player-controls">Synthetic player controls · remain accessible</div></div>
+<p id="scene-note"></p><p id="status" role="status" aria-live="polite">Ready</p>
+<aside id="preview" aria-label="Scryframe card preview" tabindex="-1" hidden></aside>
+<footer>Hover a card or Tab to one. Escape dismisses. Alt+Shift+H hides outlines; Alt+Shift+P pauses; Alt+Shift+S stops. Shortcuts ignore text inputs and inactive sessions. Pinning freezes a marked reference, not the current scene.</footer>
+</main></body></html>
