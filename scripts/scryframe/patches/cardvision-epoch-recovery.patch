@@ -1,0 +1,375 @@
+diff --git a/cardvision/train_recognizer/cli.py b/cardvision/train_recognizer/cli.py
+index 766cc5d..19f263f 100644
+--- a/cardvision/train_recognizer/cli.py
++++ b/cardvision/train_recognizer/cli.py
+@@ -36,6 +36,7 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
+     parser.add_argument("--epochs", type=int, metavar="N", help="train for N epochs instead of the config's")
+     parser.add_argument("--seed", type=int, metavar="S", help="the training seed, instead of the config's")
+     parser.add_argument("--workers", type=int, metavar="N", help="loader processes, instead of the config's")
++    parser.add_argument("--resume", metavar="CHECKPOINT", help="Scryframe exact epoch recovery snapshot")
+     parser.add_argument("--overwrite", action="store_true", help="replace a run already in the output folder")
+ 
+ 
+@@ -75,7 +76,7 @@ def _run(args: argparse.Namespace) -> int:
+             cfg[key] = value
+     from cardvision.train_recognizer.loop import train
+ 
+-    train(cfg, args.out, device=args.device, overwrite=args.overwrite)
++    train(cfg, args.out, device=args.device, overwrite=args.overwrite, resume=args.resume)
+     return 0
+ 
+ 
+diff --git a/cardvision/train_recognizer/dataset.py b/cardvision/train_recognizer/dataset.py
+index 253653d..84aed59 100644
+--- a/cardvision/train_recognizer/dataset.py
++++ b/cardvision/train_recognizer/dataset.py
+@@ -337,7 +337,8 @@ class TrainingSet(torch.utils.data.Dataset):
+         self.composition = composition
+         self.streams = dict(streams)
+         self.art = dict(art)
+-        self.art_ids = sorted(self.art)
++        # Scryframe: unseen references are retrieval inputs, never training occluders.
++        self.art_ids = sorted(classes)
+         self.patches = patches
+         self.label_of = {card_id: index for index, card_id in enumerate(classes)}
+         self.kind_of = {card.id: card.kind for card in catalog}
+diff --git a/cardvision/train_recognizer/loop.py b/cardvision/train_recognizer/loop.py
+index 32e6009..885e915 100644
+--- a/cardvision/train_recognizer/loop.py
++++ b/cardvision/train_recognizer/loop.py
+@@ -40,6 +40,8 @@ replaced by the file's before the first step. A run that starts from a word has
+ 
+ from __future__ import annotations
+ 
++import hashlib
++import importlib.metadata
+ import json
+ import platform
+ import random
+@@ -159,11 +161,13 @@ def versions() -> dict[str, str]:
+ 
+     return {"cardvision": __version__, "python": platform.python_version(), "torch": torch.__version__,
+             "torchvision": torchvision.__version__, "numpy": np.__version__, "pillow": PIL.__version__,
++            "opencv": importlib.metadata.version("opencv-python-headless"),
+             "platform": platform.platform(), "machine": platform.machine()}
+ 
+ 
+ def train(cfg: dict[str, Any], out_dir: str | Path, *, device: str | None = None, overwrite: bool = False,
+-          log: Callable[[str], None] | None = None) -> dict[str, Any]:
++          log: Callable[[str], None] | None = None, resume: str | Path | None = None,
++          stop_after_epoch: int | None = None) -> dict[str, Any]:
+     """Train a recognizer as a config says and write the run into ``out_dir``.
+ 
+     Returns the result: the best grid epoch and its scores, the scores before training (when
+@@ -186,12 +190,16 @@ def train(cfg: dict[str, Any], out_dir: str | Path, *, device: str | None = None
+         log_file.flush()
+ 
+     try:
+-        return _train(cfg, out_dir, device or pick_device(), say)
++        return _train(cfg, out_dir, device or pick_device(), say, resume, stop_after_epoch)
+     finally:
+         log_file.close()
+ 
+ 
+-def _train(cfg: dict[str, Any], out_dir: Path, device: str, say: Callable[[str], None]) -> dict[str, Any]:
++def _train(cfg: dict[str, Any], out_dir: Path, device: str, say: Callable[[str], None],
++           resume: str | Path | None = None, stop_after_epoch: int | None = None) -> dict[str, Any]:
++    from cardvision.train_recognizer import recovery
++    if cfg["workers"] != 0:
++        raise ConfigError("Scryframe epoch recovery requires workers=0")
+     from cardvision.composites.cards import KindSettings, load_kinds
+ 
+     seed = cfg["seed"]
+@@ -222,7 +230,7 @@ def _train(cfg: dict[str, Any], out_dir: Path, device: str, say: Callable[[str],
+     loader = make_loader(dataset, sampler, cfg["workers"])
+ 
+     epochs = cfg["epochs"]
+-    model = Encoder(init="random" if start else cfg["model"]["init"], dim=cfg["model"]["dim"])
++    model = Encoder(init="random" if start or resume else cfg["model"]["init"], dim=cfg["model"]["dim"])
+     if start:
+         model.load_state_dict(start[0])
+         say(f"started from {start[1]['init']} (SHA-256 {start[1]['sha256']}): the encoder's "
+@@ -279,7 +287,7 @@ def _train(cfg: dict[str, Any], out_dir: Path, device: str, say: Callable[[str],
+ 
+     val = cfg["validation"]
+     initial = None
+-    if val["at_start"]:
++    if val["at_start"] and not resume:
+         seen, unseen = score_seen(), score_unseen()
+         initial = {"epoch": 0, "top1Seen": seen, "top1Unseen": unseen, "criterion": criterion(seen, unseen)}
+         say(f"before training: top1-seen {seen:.3f} top1-unseen {unseen:.3f} criterion {initial['criterion']:.3f}")
+@@ -291,8 +299,21 @@ def _train(cfg: dict[str, Any], out_dir: Path, device: str, say: Callable[[str],
+ 
+     selection = Selection()
+     curve: list[dict[str, Any]] = [] if initial is None else [initial]
++    start_epoch = 0
++    best_model = None
++    if resume:
++        state = recovery.restore(Path(resume), step, record, selection)
++        start_epoch, curve, best_model = state["epoch"], state["curve"], state["best_model"]
++        initial = curve[0] if curve and curve[0].get("epoch") == 0 else None
++        if best_model is not None:
++            best = checkpoint(selection.best_epoch, selection.scores)
++            best["model"] = best_model
++            torch.save(best, out_dir / "best.pt")
++        record["resume"] = {"path": str(Path(resume).resolve()),
++                            "epoch": start_epoch, "sha256": hashlib.sha256(Path(resume).read_bytes()).hexdigest()}
++        say(f"resumed exact epoch boundary {start_epoch} from {resume}")
+     model.train()
+-    for epoch in range(epochs):
++    for epoch in range(start_epoch, epochs):
+         dataset.set_epoch(epoch)
+         sampler.set_epoch(epoch)
+         t0 = time.time()
+@@ -315,6 +336,7 @@ def _train(cfg: dict[str, Any], out_dir: Path, device: str, say: Callable[[str],
+             line += f" top1-seen {seen:.3f} top1-unseen {unseen:.3f} criterion {value:.3f}"
+             entry.update({"top1Seen": seen, "top1Unseen": unseen, "criterion": value})
+             if selection.offer(epoch + 1, seen, unseen):
++                best_model = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+                 torch.save(checkpoint(epoch + 1, selection.scores), out_dir / "best.pt")
+         elif val["log_unseen_every_epoch"]:
+             unseen = score_unseen()
+@@ -324,6 +346,12 @@ def _train(cfg: dict[str, Any], out_dir: Path, device: str, say: Callable[[str],
+         curve.append(entry)
+         say(line)
+         (out_dir / "curve.json").write_text(json.dumps(curve) + "\n", encoding="utf-8")
++        recovery.save(out_dir / f"recovery-epoch-{epoch + 1:05d}.pt",
++                      recovery.snapshot(step, record, epoch + 1, curve, selection, best_model))
++        if stop_after_epoch is not None and epoch + 1 >= stop_after_epoch and epoch + 1 < epochs:
++            record["result"] = {"interrupted": True, "completedEpoch": epoch + 1}
++            (out_dir / RUN_NAME).write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
++            return record["result"]
+     torch.save(checkpoint(epochs, curve[-1]), out_dir / "last.pt")
+     result = {"bestEpoch": selection.best_epoch, "bestCriterion": selection.best, "best": selection.scores,
+               "initial": initial, "wallMinutes": round((time.time() - started) / 60, 1),
+diff --git a/tests/test_train_recognizer_identity.py b/tests/test_train_recognizer_identity.py
+index e8d7abf..6ef17f3 100644
+--- a/tests/test_train_recognizer_identity.py
++++ b/tests/test_train_recognizer_identity.py
+@@ -7,7 +7,8 @@ keeps the classes of one identity from being negatives for each other.
+ 
+ Under the ``name`` rule, stated or left out, a run on the toy game must be exactly what it was
+ before a catalog could state a rule. The values below were recorded then: the classes, the
+-mask, the first batch the sampler draws and the loss of the first step. A second run with the
++mask, the first batch the sampler draws and the first-step loss. Scryframe updates only that loss reference after excluding
++unseen artwork from training occluders; the legacy value is recorded below. A second run with the
+ rule written out must repeat the first to the last bit: every batch, every loss, every weight.
+ """
+ 
+@@ -31,7 +32,8 @@ CLASSES = ["TOY-001", "TOY-002", "TOY-003", "TOY-003A", "TOY-004", "TOY-006", "T
+            "TOY-011", "TOY-013", "TOY-014", "TOY-016", "TOY-017", "TOY-018", "TOY-P01"]
+ MASK = [0, 4, 7, 7, 8, 13, 2, 6, 10, 11, 14, 5, 9, 12, 1, 3, 11]       # TOY-003 with TOY-003A, TOY-010 with TOY-P01
+ FIRST_BATCH = [2, 49, 108, 12, 6, 62, 148, 116, 124, 72, 130, 140, 80, 57, 52, 63]
+-FIRST_LOSS = 16.801116943359375
++# Scryframe: legacy 16.801116943359375 sampled held-out artwork as occluders.
++FIRST_LOSS = 16.824283599853516
+ 
+ 
+ @pytest.fixture(scope="module", autouse=True)
+diff --git a/cardvision/train_recognizer/recovery.py b/cardvision/train_recognizer/recovery.py
+new file mode 100644
+index 0000000..84f41cb
+--- /dev/null
++++ b/cardvision/train_recognizer/recovery.py
+@@ -0,0 +1,94 @@
++# SPDX-License-Identifier: Apache-2.0
++# Scryframe modification: epoch-boundary recovery of the upstream training state.
++"""Restricted, complete epoch snapshots; no claim of mid-epoch recovery."""
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++import random
++from pathlib import Path
++from typing import Any
++
++import numpy as np
++import torch
++
++
++def portable(value: Any) -> Any:
++    """Remove NumPy scalars without weakening restricted checkpoint loading."""
++    if isinstance(value, np.generic):
++        return value.item()
++    if isinstance(value, dict):
++        return {key: portable(item) for key, item in value.items()}
++    if isinstance(value, list):
++        return [portable(item) for item in value]
++    if isinstance(value, tuple):
++        return tuple(portable(item) for item in value)
++    return value
++
++
++def fingerprint(record: dict[str, Any]) -> str:
++    """Bind recovery to config, exact data, classes and device."""
++    keys = ("config", "inputs", "classes", "device", "versions", "stepsPerEpoch", "totalSteps")
++    binding = {k: record[k] for k in keys}
++    binding["trainingSource"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
++                                 for p in sorted(Path(__file__).parent.glob("*.py"))}
++    return hashlib.sha256(json.dumps(binding, sort_keys=True).encode()).hexdigest()
++
++
++def snapshot(step: Any, record: dict[str, Any], epoch: int, curve: list, selection: Any,
++             best_model: dict | None) -> dict:
++    """Capture everything that affects the next epoch with workers=0."""
++    if record["config"]["workers"] != 0:
++        raise ValueError("exact epoch recovery currently requires workers=0")
++    rng = np.random.get_state()
++    return portable({"format": "scryframe-epoch-recovery-v1", "fingerprint": fingerprint(record),
++            "epoch": epoch, "model": step.model.state_dict(), "head": step.head.state_dict(),
++            "optimizer": step.optimizer.state_dict(), "scheduler": step.scheduler.state_dict(),
++            "steps": step.steps, "bank": step.bank, "stats": step.stats,
++            "torch_rng": torch.get_rng_state(), "python_rng": random.getstate(),
++            "numpy_rng": [rng[0], rng[1].tolist(), rng[2], rng[3], rng[4]],
++            "mps_rng": torch.mps.get_rng_state() if record["device"] == "mps" else None,
++            "curve": curve, "best_model": best_model,
++            "selection": {"best": selection.best, "best_epoch": selection.best_epoch,
++                          "scores": selection.scores}})
++
++
++def save(path: Path, payload: dict) -> None:
++    """Publish a new snapshot atomically, refusing to replace evidence."""
++    if path.exists():
++        raise FileExistsError(path)
++    temp = path.with_suffix(".partial")
++    with temp.open("xb") as output:
++        torch.save(payload, output)
++        output.flush()
++        os.fsync(output.fileno())
++    # A hard link publishes exclusively; a pre-existing snapshot is never replaced.
++    os.link(temp, path)
++    temp.unlink()
++
++
++def restore(path: Path, step: Any, record: dict, selection: Any) -> dict:
++    """Restore a local snapshot with restricted loading and strict input binding."""
++    payload = torch.load(path, map_location="cpu", weights_only=True)
++    if payload.get("format") != "scryframe-epoch-recovery-v1" or payload.get("fingerprint") != fingerprint(record):
++        raise ValueError("recovery snapshot differs in config, data, runtime, device or schedule")
++    epoch = payload["epoch"]
++    if type(epoch) is not int or not 0 < epoch < record["config"]["epochs"]:
++        raise ValueError("recovery epoch must precede the configured final epoch")
++    step.model.load_state_dict(payload["model"])
++    step.head.load_state_dict(payload["head"])
++    step.optimizer.load_state_dict(payload["optimizer"])
++    step.scheduler.load_state_dict(payload["scheduler"])
++    step.steps = payload["steps"]
++    step.bank = payload["bank"].to(record["device"]) if payload["bank"] is not None else None
++    step.stats = payload["stats"]
++    for key, value in payload["selection"].items():
++        setattr(selection, key, value)
++    torch.set_rng_state(payload["torch_rng"])
++    random.setstate(payload["python_rng"])
++    rng = payload["numpy_rng"]
++    np.random.set_state((rng[0], np.array(rng[1], dtype=np.uint32), rng[2], rng[3], rng[4]))
++    if record["device"] == "mps":
++        torch.mps.set_rng_state(payload["mps_rng"])
++    return payload
+diff --git a/tests/test_scryframe_recovery.py b/tests/test_scryframe_recovery.py
+new file mode 100644
+index 0000000..4eeef71
+--- /dev/null
++++ b/tests/test_scryframe_recovery.py
+@@ -0,0 +1,101 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Scryframe: full upstream trainer recovery at an epoch boundary on owned toy data."""
++import json
++
++import pytest
++import torch
++
++import support_train_recognizer as support
++from cardvision.train_recognizer.config import parse_config
++from cardvision.train_recognizer.loop import train
++from cardvision.train_recognizer import recovery
++
++
++@pytest.mark.parametrize("device", ["cpu", "mps"])
++def test_full_trainer_resume_matches_uninterrupted(device, tmp_path):
++    if device == "mps" and not torch.backends.mps.is_available():
++        pytest.skip("MPS unavailable")
++    torch.set_num_threads(2)
++    toy = support.build_toy_data(tmp_path / "data", scenes=6)
++    doc = support.toy_document(toy, epochs=2, epoch={"base":32},
++                               validation={"every":1, "unseen_count":12})
++    cfg = parse_config(doc)
++    train(cfg, tmp_path / "full", device=device)
++    train(cfg, tmp_path / "partial", device=device, stop_after_epoch=1)
++    checkpoint = tmp_path / "partial/recovery-epoch-00001.pt"
++    result = train(cfg, tmp_path / "resumed", device=device, resume=checkpoint)
++    a = torch.load(tmp_path / "full/recovery-epoch-00002.pt", map_location="cpu", weights_only=True)
++    b = torch.load(tmp_path / "resumed/recovery-epoch-00002.pt", map_location="cpu", weights_only=True)
++    for field in ("model", "head"):
++        for name, value in a[field].items():
++            torch.testing.assert_close(value, b[field][name], atol=0, rtol=0)
++    def equal_state(left, right):
++        if isinstance(left, torch.Tensor):
++            torch.testing.assert_close(left, right, atol=0, rtol=0)
++        elif isinstance(left, dict):
++            assert left.keys() == right.keys()
++            for key in left:
++                equal_state(left[key], right[key])
++        elif isinstance(left, (list, tuple)):
++            assert len(left) == len(right)
++            for x, y in zip(left, right):
++                equal_state(x, y)
++        else:
++            assert left == right
++    for field in ("optimizer", "bank", "torch_rng", "numpy_rng", "python_rng", "mps_rng"):
++        equal_state(a[field], b[field])
++    assert a["steps"] == b["steps"]
++    assert a["scheduler"] == b["scheduler"]
++    assert a["selection"] == b["selection"]
++    assert [row.get("loss") for row in a["curve"]] == [row.get("loss") for row in b["curve"]]
++    assert (tmp_path / "resumed/best.pt").is_file()
++    bad_cfg = parse_config(support.toy_document(toy, epochs=3, epoch={"base":32},
++                                               validation={"every":1, "unseen_count":12}))
++    with pytest.raises(ValueError, match="differs"):
++        train(bad_cfg, tmp_path / "wrong-schedule", device=device, resume=checkpoint)
++    with pytest.raises(FileExistsError):
++        recovery.save(checkpoint, {})
++    assert checkpoint.is_file()
++    wrong_runtime = json.loads((tmp_path / "partial/run.json").read_text())
++    wrong_runtime["versions"]["torch"] = "different-version"
++    with pytest.raises(ValueError, match="runtime"):
++        recovery.restore(checkpoint, object(), wrong_runtime, object())
++    proof = {"device": device, "epoch_boundary": 1, "completed_epochs": 2,
++             "exact_encoder_head_loss_and_scheduler": True, "result": result}
++    print("RECOVERY_PROOF=" + json.dumps(proof))
++
++
++def test_held_out_art_cannot_be_sampled_as_a_training_occluder(tmp_path):
++    from cardvision.train_recognizer.sources import build_sources
++    from cardvision.train_recognizer.dataset import TrainingSet, compose, class_list
++    toy = support.build_toy_data(tmp_path / "data", scenes=2)
++    cfg = parse_config(support.toy_document(toy, epoch={"base":32}))
++    cache = tmp_path / "sources"
++    cache.mkdir()
++    sources = build_sources(cfg, cache, lambda text: None)
++    composition = compose(cfg, sources.streams, sources.catalog)
++    classes = class_list(composition)
++    data = TrainingSet(composition, sources.streams, sources.art, sources.patches,
++                       classes, sources.catalog, cfg)
++    assert set(support.UNSEEN) <= set(data.art)
++    assert set(data.art_ids) == set(classes)
++    assert set(data.art_ids).isdisjoint(support.UNSEEN)
++
++
++def test_resume_preserves_an_earlier_best_checkpoint(tmp_path, monkeypatch):
++    from cardvision.train_recognizer import loop
++    torch.set_num_threads(2)
++    toy = support.build_toy_data(tmp_path / "data", scenes=2)
++    cfg = parse_config(support.toy_document(toy, epochs=2, epoch={"base":32}))
++    scores = iter([0.0, 0.0, 0.8, 0.8])
++    monkeypatch.setattr(loop, "top1", lambda *args, **kwargs: next(scores))
++    train(cfg, tmp_path / "partial", device="cpu", stop_after_epoch=1)
++    scores = iter([0.2, 0.2])
++    monkeypatch.setattr(loop, "top1", lambda *args, **kwargs: next(scores))
++    result = train(cfg, tmp_path / "resumed", device="cpu",
++                   resume=tmp_path / "partial/recovery-epoch-00001.pt")
++    assert result["bestEpoch"] == 1
++    before = torch.load(tmp_path / "partial/best.pt", map_location="cpu", weights_only=True)
++    after = torch.load(tmp_path / "resumed/best.pt", map_location="cpu", weights_only=True)
++    for name, value in before["model"].items():
++        torch.testing.assert_close(value, after["model"][name], atol=0, rtol=0)
