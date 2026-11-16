@@ -1,0 +1,31 @@
+Scryframe — credits and artifact boundaries
+
+Based on the work of Raymond Yang / JuicyKaraageTCG: CardVision /
+RiftSight Vision provides the models and browser toolkit; Kenbunshoku was an
+implementation reference. CardVision revision:
+b6ab0dbe8d22d3a4d7ec06e4b4957ed94d1353bc.
+Kenbunshoku reference revision: 8a319d72ccf381836aaa8517c69b1a4756770f74.
+
+The original Riftbound YOLOX-Nano detector and MobileNetV3-Small 128-dimensional
+recognizer are used unchanged. Magic reference banks are separate derived inputs.
+Recognition uses local computer-vision neural networks for detection and image
+matching. It does not generate card images or text.
+Upstream code, model contributions and inherited training materials have distinct
+rights: retain and read cardvision-NOTICE.txt and models-NOTICE in this bundle.
+Apache-2.0 does not grant rights in third-party artwork or trademarks.
+
+ONNX Runtime Web 1.29.0: MIT and supplied third-party notices, retained alongside
+this file. Plus Jakarta Sans: SIL Open Font License 1.1, retained in fonts/.
+Card data and preview locations: Scryfall. Preview images preserve their artists'
+and Wizards of the Coast copyright notices. No affiliation is implied.
+
+Developed with support from AI tools. Icon concept provenance is recorded in the
+source repository. Original Scryframe code: Apache-2.0, copyright 2026 Yureeh
+(https://github.com/Yureehh). Documentation and original visual identity remain
+rights reserved to the extent applicable. Third-party rights remain unchanged.
+Private review packaging is not authorization to redistribute models or banks.
+Support and rights/removal requests: yureefabbri@gmail.com
+
+Unofficial-content notice
+
+Scryframe is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.

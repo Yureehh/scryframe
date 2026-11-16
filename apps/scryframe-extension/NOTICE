@@ -1,0 +1,16 @@
+Scryframe original source code
+Copyright 2026 Yureeh (https://github.com/Yureehh)
+
+Original program source, tests and build configuration in this directory are
+licensed under Apache License 2.0; see LICENSE. This notice makes no claim to
+third-party contributions or exclusively to AI-generated material.
+
+Documentation and original Scryframe visual identity are excluded from this
+code license and remain rights reserved to Yureeh to the extent applicable.
+Models, banks, catalogs, footage, card images, fonts, trademarks, vendored code
+and third-party notices retain their respective terms. Subdirectory licenses
+and explicit notices take precedence for those materials.
+
+Raymond Yang / JuicyKaraageTCG: CardVision / RiftSight Vision (models/toolkit);
+Kenbunshoku (browser implementation reference). See the product license
+inventory and preserved upstream notices for exact revisions and limitations.
