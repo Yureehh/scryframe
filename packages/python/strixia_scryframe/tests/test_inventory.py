@@ -210,3 +210,78 @@ def test_reversible_printing_uses_its_shared_face_oracle(tmp_path: Path) -> None
     assert len(identities) == 1
     assert identities[0]["id"] == "oracle:" + str(normal["oracle_id"])
     assert len(read(out / "references.jsonl")) == 3
+
+
+def test_pauper_pool_preserves_shared_references_and_related_tokens(
+    tmp_path: Path,
+) -> None:
+    shared = card(1, legalities={"modern": "legal", "pauper": "legal"})
+    token = card(9, layout="token", type_line="Token Creature", legalities={})
+    pauper = card(
+        2,
+        legalities={"modern": "not_legal", "pauper": "banned"},
+        all_parts=[{"id": token["id"], "component": "token"}],
+    )
+    source = tmp_path / "source.jsonl"
+    rows = [shared, pauper, card(3), token, card(4, lang="ja")]
+    source.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    modern = tmp_path / "modern"
+    freeze_inventory(source, modern)
+    first, second = tmp_path / "pauper-a", tmp_path / "pauper-b"
+    report = freeze_inventory(source, first, format_name="pauper")
+    source.write_text("".join(json.dumps(row) + "\n" for row in reversed(rows)))
+    freeze_inventory(source, second, format_name="pauper")
+    assert (first / "references.jsonl").read_bytes() == (
+        second / "references.jsonl"
+    ).read_bytes()
+    assert (first / "identities.jsonl").read_bytes() == (
+        second / "identities.jsonl"
+    ).read_bytes()
+    refs = read(first / "references.jsonl")
+    modern_shared = next(
+        r for r in read(modern / "references.jsonl") if r["printing_id"] == shared["id"]
+    )
+    assert modern_shared in refs
+    assert {r["printing_id"] for r in refs} == {shared["id"], pauper["id"], token["id"]}
+    assert report["tokens"] == 1 and report["banned_pauper"] == 1
+    assert report["acquisition"] == {"approved": False, "budget_required": True}
+    assert (
+        report["recipe"] != json.loads((modern / "manifest.json").read_text())["recipe"]
+    )
+    with pytest.raises(CatalogError, match="inventory format"):
+        freeze_inventory(source, tmp_path / "unsupported", format_name="unknown")
+    assert not (tmp_path / "unsupported").exists()
+
+
+@pytest.mark.parametrize(
+    "format_name",
+    [
+        "standard",
+        "pioneer",
+        "legacy",
+        "vintage",
+        "commander",
+        "historic",
+        "premodern",
+        "duel",
+    ],
+)
+def test_additional_format_inventory_keeps_old_printings_and_digital_scope(
+    tmp_path: Path, format_name: str
+) -> None:
+    legal = card(1, legalities={format_name: "restricted"})
+    old = card(2, oracle_id=legal["oracle_id"], legalities={})
+    digital = card(3, games=["arena"], legalities={format_name: "legal"})
+    excluded = card(4, lang="ja", legalities={format_name: "legal"})
+    source = tmp_path / "source.jsonl"
+    source.write_text(
+        "".join(json.dumps(row) + "\n" for row in [legal, old, digital, excluded])
+    )
+    output = tmp_path / "inventory"
+    report = freeze_inventory(source, output, format_name=format_name)
+    expected = {legal["id"], old["id"]}
+    if format_name == "historic":
+        expected.add(digital["id"])
+    assert {r["printing_id"] for r in read(output / "references.jsonl")} == expected
+    assert report["metadata_complete"] is True
+    assert report["acquisition"] == {"approved": False, "budget_required": True}

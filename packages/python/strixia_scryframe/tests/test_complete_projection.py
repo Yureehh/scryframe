@@ -92,3 +92,36 @@ def test_projection_rejects_modified_inventory_before_publication(
     with pytest.raises(CatalogError, match="hash"):
         export_projection(inventory, tmp_path / "out")
     assert not (tmp_path / "out").exists()
+
+
+def test_oversized_projection_header_is_rejected_before_reading_metadata(
+    tmp_path: Path,
+) -> None:
+    inventory = tmp_path / "inventory"
+    inventory.mkdir()
+    (inventory / "manifest.json").write_text(
+        json.dumps({"metadata_complete": True, "references": 85001, "files": {}})
+    )
+    with pytest.raises(CatalogError, match="reference count"):
+        export_projection(inventory, tmp_path / "too-large")
+    assert not (tmp_path / "too-large").exists()
+
+
+def test_current_large_format_passes_header_bound_before_hash_validation(
+    tmp_path: Path,
+) -> None:
+    inventory = tmp_path / "inventory"
+    inventory.mkdir()
+    (inventory / "manifest.json").write_text(
+        json.dumps(
+            {
+                "metadata_complete": True,
+                "references": 80647,
+                "files": {"identities.jsonl": "0" * 64, "references.jsonl": "0" * 64},
+            }
+        )
+    )
+    (inventory / "identities.jsonl").write_text("changed\n")
+    with pytest.raises(CatalogError, match="hash mismatch"):
+        export_projection(inventory, tmp_path / "output")
+    assert not (tmp_path / "output").exists()

@@ -5,12 +5,21 @@ import hashlib
 from pathlib import Path
 
 from strixia_scryframe.catalog import CatalogError, Json, _json_bytes, _load, _object
+from strixia_scryframe.inventory import INVENTORY_FORMATS
 
 FORMATS = ("modern", "standard", "pioneer")
 
 
-def freeze_format_pools(projection: Path, output: Path) -> dict[str, Json]:
+def freeze_format_pools(
+    projection: Path, output: Path, *, formats: tuple[str, ...] = FORMATS
+) -> dict[str, Json]:
     """Bind exact reference IDs to format metadata without images or model changes."""
+    if (
+        not formats
+        or len(set(formats)) != len(formats)
+        or any(value not in (*FORMATS, *INVENTORY_FORMATS) for value in formats)
+    ):
+        raise CatalogError("invalid selected formats")
     manifest = _object(
         _load((projection / "projection.json").read_text()), "projection"
     )
@@ -28,17 +37,17 @@ def freeze_format_pools(projection: Path, output: Path) -> dict[str, Json]:
     parent_formats: dict[str, set[str]] = {}
     for line in documents["parents.jsonl"].decode().splitlines():
         parent = _object(_load(line), "parent")
-        pid, formats = parent.get("id"), parent.get("formats")
+        pid, memberships = parent.get("id"), parent.get("formats")
         if (
             not isinstance(pid, str)
             or pid in parents
-            or not isinstance(formats, list)
-            or not all(isinstance(f, str) for f in formats)
+            or not isinstance(memberships, list)
+            or not all(isinstance(f, str) for f in memberships)
             or parent.get("kind") not in ("card", "token")
         ):
             raise CatalogError("invalid or duplicate format parent")
         parents[pid] = parent
-        parent_formats[pid] = {str(f) for f in formats}
+        parent_formats[pid] = {str(f) for f in memberships}
     bindings = _object(_load(documents["identity-bindings.json"].decode()), "bindings")
     rows = bindings.get("references")
     catalog = _object(_load(documents["cardvision.json"].decode()), "catalog")
@@ -46,7 +55,7 @@ def freeze_format_pools(projection: Path, output: Path) -> dict[str, Json]:
     if (
         not isinstance(rows, list)
         or not isinstance(cards, list)
-        or not 1 <= len(rows) <= 61000
+        or not 1 <= len(rows) <= 85000
     ):
         raise CatalogError("invalid format reference count")
     catalog_ids = [_object(card, "card").get("id") for card in cards]
@@ -55,8 +64,8 @@ def freeze_format_pools(projection: Path, output: Path) -> dict[str, Json]:
     ) != len(cards):
         raise CatalogError("invalid catalog IDs")
     seen: set[str] = set()
-    members: dict[str, list[Json]] = {format: [] for format in FORMATS}
-    represented: dict[str, set[str]] = {format: set() for format in FORMATS}
+    members: dict[str, list[Json]] = {format: [] for format in formats}
+    represented: dict[str, set[str]] = {format: set() for format in formats}
     for value in rows:
         row = _object(value, "reference binding")
         cid, pid = row.get("id"), row.get("parent_id")
@@ -68,14 +77,14 @@ def freeze_format_pools(projection: Path, output: Path) -> dict[str, Json]:
         ):
             raise CatalogError("invalid or duplicate format binding")
         seen.add(cid)
-        for format in FORMATS:
+        for format in formats:
             if format in parent_formats[pid]:
                 members[format].append(cid)
                 represented[format].add(pid)
     if seen != set(catalog_ids) or len(rows) != manifest.get("references"):
         raise CatalogError("format pool/catalog coverage mismatch")
     pools: dict[str, Json] = {}
-    for format in FORMATS:
+    for format in formats:
         if not members[format]:
             raise CatalogError(f"empty supported pool: {format}")
         pools[format] = {
@@ -94,6 +103,16 @@ def freeze_format_pools(projection: Path, output: Path) -> dict[str, Json]:
                 )
             ),
         }
+        restricted = sorted(
+            pid
+            for pid in represented[format]
+            if _object(parents[pid].get("legalities"), "legalities").get(format)
+            == "restricted"
+        )
+        if restricted:
+            _object(pools[format], "pool")["restricted_parents"] = list[Json](
+                restricted
+            )
     report: dict[str, Json] = {
         "schema": "scryframe-format-pools-v1",
         "projection_sha256": hashlib.sha256(
@@ -115,9 +134,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("projection", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--format",
+        action="append",
+        choices=tuple(dict.fromkeys((*FORMATS, *INVENTORY_FORMATS))),
+    )
     args = parser.parse_args()
     try:
-        result = freeze_format_pools(args.projection, args.output)
+        result = freeze_format_pools(
+            args.projection, args.output, formats=tuple(args.format or FORMATS)
+        )
     except (CatalogError, OSError) as exc:
         parser.exit(1, f"format export failed: {exc}\n")
     print(

@@ -10,7 +10,7 @@ def attach_preview_faces(
     details: list[Json], parents: Iterable[Json]
 ) -> list[dict[str, Json]]:
     """Preserve observed details; never turn split components or meld into a back."""
-    if not 1 <= len(details) <= 61000:
+    if not 1 <= len(details) <= 85000:
         raise CatalogError("preview reference count exceeds bound")
     rows = [_object(value, "card details") for value in details]
     wanted: set[str] = set()

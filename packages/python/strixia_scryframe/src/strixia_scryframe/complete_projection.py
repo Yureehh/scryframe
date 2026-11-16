@@ -31,7 +31,7 @@ def export_projection(inventory: Path, output: Path) -> dict[str, Json]:
     if (
         manifest.get("metadata_complete") is not True
         or type(count) is not int
-        or not 1 <= count <= 61000
+        or not 1 <= count <= 85000
     ):
         raise CatalogError("complete inventory reference count is invalid")
     for name in ("identities.jsonl", "references.jsonl"):
@@ -87,7 +87,7 @@ def export_projection(inventory: Path, output: Path) -> dict[str, Json]:
     with (inventory / "references.jsonl").open() as stream:
         for line in stream:
             references.append(_object(_load(line), "reference"))
-            if len(references) > 61000:
+            if len(references) > 85000:
                 raise CatalogError("reference count exceeds bound")
     references.sort(key=lambda r: (str(r.get("printing_id")), str(r.get("surface"))))
     if len(references) != count:

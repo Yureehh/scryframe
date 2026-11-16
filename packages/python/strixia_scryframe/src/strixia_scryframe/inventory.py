@@ -1,4 +1,4 @@
-"""Freeze a metadata-only Modern reference inventory from a local Scryfall JSONL."""
+"""Freeze a metadata-only reference inventory from a local Scryfall JSONL."""
 
 import argparse
 import hashlib
@@ -31,6 +31,18 @@ VISUAL_FIELDS = (
     "printed_text",
     "flavor_text",
     "promo_types",
+)
+INVENTORY_FORMATS = (
+    "modern",
+    "standard",
+    "pioneer",
+    "pauper",
+    "legacy",
+    "vintage",
+    "commander",
+    "historic",
+    "premodern",
+    "duel",
 )
 RECIPE: dict[str, Json] = {
     "schema": "scryframe-modern-inventory-v1",
@@ -85,9 +97,13 @@ def _identity(card: dict[str, Json]) -> str:
     return "oracle:" + oracle if oracle else "printing:" + str(printing)
 
 
-def _paper_english(card: dict[str, Json]) -> bool:
+def _english_printing(card: dict[str, Json], allowed_games: tuple[str, ...]) -> bool:
     games = card.get("games", [])
-    return card.get("lang") == "en" and isinstance(games, list) and "paper" in games
+    return (
+        card.get("lang") == "en"
+        and isinstance(games, list)
+        and any(game in games for game in allowed_games)
+    )
 
 
 def _formats(card: dict[str, Json]) -> list[str]:
@@ -145,8 +161,22 @@ def _rank(card: dict[str, Json]) -> tuple[bool, bool, bool, bool, str, str]:
     )
 
 
-def freeze_inventory(source: Path, output: Path) -> dict[str, Json]:
+def freeze_inventory(
+    source: Path, output: Path, *, format_name: str = "modern"
+) -> dict[str, Json]:
     """Publish a fresh hashed generation; read metadata only, never image pixels."""
+    if format_name not in INVENTORY_FORMATS:
+        raise CatalogError("invalid inventory format")
+    allowed_games = ("paper", "arena") if format_name == "historic" else ("paper",)
+    recipe = RECIPE
+    if format_name != "modern":
+        recipe = {key: value for key, value in RECIPE.items() if key != "modern"}
+        recipe.update(
+            schema="scryframe-format-inventory-v1",
+            format=format_name,
+            statuses=["legal", "banned", "restricted"],
+            games=list(allowed_games),
+        )
     digests: list[str] = []
     selected: set[str] = set()
     # Relation IDs may point to a non-English printing; resolve them before selecting
@@ -155,7 +185,9 @@ def freeze_inventory(source: Path, output: Path) -> dict[str, Json]:
     target_components: dict[str, str] = {}
     parent_formats: dict[str, set[str]] = {}
     for card in _rows(source, digests):
-        if not _paper_english(card) or "modern" not in _formats(card):
+        if not _english_printing(card, allowed_games) or format_name not in _formats(
+            card
+        ):
             continue
         parent = _identity(card)
         selected.add(parent)
@@ -191,7 +223,7 @@ def freeze_inventory(source: Path, output: Path) -> dict[str, Json]:
     deficits: list[dict[str, Json]] = []
     seen: set[str] = set()
     for card in _rows(source, digests):
-        if not _paper_english(card):
+        if not _english_printing(card, allowed_games):
             continue
         parent = _identity(card)
         if parent not in selected:
@@ -326,7 +358,12 @@ def freeze_inventory(source: Path, output: Path) -> dict[str, Json]:
                 }
             )
     for parent in sorted(selected - identities.keys()):
-        deficits.append({"id": parent, "reason": "missing_english_paper_printing"})
+        reason = (
+            "missing_english_supported_printing"
+            if format_name == "historic"
+            else "missing_english_paper_printing"
+        )
+        deficits.append({"id": parent, "reason": reason})
     for target in sorted(targets.keys() - resolved):
         deficits.append({"printing_id": target, "reason": "unresolved_relation"})
     for identity in identities.values():
@@ -344,15 +381,15 @@ def freeze_inventory(source: Path, output: Path) -> dict[str, Json]:
     }
     files: dict[str, Json] = {}
     report: dict[str, Json] = {
-        "recipe": RECIPE,
-        "recipe_sha256": hashlib.sha256(_json_bytes(RECIPE)).hexdigest(),
+        "recipe": recipe,
+        "recipe_sha256": hashlib.sha256(_json_bytes(recipe)).hexdigest(),
         "source_sha256": digests[0],
         "identities": len(identities),
         "printings": len(seen),
         "references": len(groups),
         "deficits": len(deficits),
-        "banned_modern": sum(
-            _object(i["legalities"], "legalities").get("modern") == "banned"
+        "banned_" + format_name: sum(
+            _object(i["legalities"], "legalities").get(format_name) == "banned"
             for i in identities.values()
         ),
         "tokens": sum(i["kind"] == "token" for i in identities.values()),
@@ -372,6 +409,8 @@ def freeze_inventory(source: Path, output: Path) -> dict[str, Json]:
         },
         "files": files,
     }
+    if format_name != "modern":
+        report["acquisition"] = {"approved": False, "budget_required": True}
     output.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=".scryframe-inventory-", dir=output.parent))
     published = False
@@ -399,8 +438,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--format", choices=INVENTORY_FORMATS, default="modern")
     args = parser.parse_args()
-    report = freeze_inventory(args.source, args.output)
+    report = freeze_inventory(args.source, args.output, format_name=args.format)
     print(_json_bytes(report).decode(), end="")
 
 
