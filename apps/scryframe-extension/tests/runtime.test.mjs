@@ -62,17 +62,23 @@ test('complete Modern assets fit finite per-file and aggregate limits',()=>{
   assert.equal(isRuntimeConfig(complete),true);
   const faces={...complete,files:{...complete.files,'assets/card-details.json':{bytes:34310741,sha256:'0'.repeat(64)}}};
   assert.equal(isRuntimeConfig(faces),true);
-  const limits=[1,16,16,32,8,8,36].map(n=>n*1024*1024);
+  const limits=[1,16,16,40,8,12,48].map(n=>n*1024*1024);
   for(const [i,name] of filenames.entries()){
     const atLimit={...config,files:{...config.files,[`assets/${name}`]:{bytes:limits[i],sha256:'0'.repeat(64)}}};
     assert.equal(isRuntimeConfig(atLimit),true,name);
     assert.equal(isRuntimeConfig({...atLimit,files:{...atLimit.files,[`assets/${name}`]:{bytes:limits[i]+1,sha256:'0'.repeat(64)}}}),false,name);
   }
-  const bytes=[1,2*1024*1024,2*1024*1024,32*1024*1024-1,4*1024*1024,8*1024*1024,32*1024*1024];
+  const bytes=[1,2*1024*1024,2*1024*1024,40*1024*1024-1,8*1024*1024,12*1024*1024,48*1024*1024];
   const aggregate={...config,files:Object.fromEntries(filenames.map((name,i)=>[`assets/${name}`,{bytes:bytes[i],sha256:'0'.repeat(64)}]))};
   assert.equal(isRuntimeConfig(aggregate),true);
   aggregate.files['assets/bank.json'].bytes++;
   assert.equal(isRuntimeConfig(aggregate),false);
+});
+
+test('measured complete Duel Commander assets fit the bounded pool configuration',()=>{
+  const measured=[2120,3701029,4015458,35882034,6940192,9852575,45686859];
+  const complete={...config,assetRoot:'assets/duel',files:Object.fromEntries(filenames.map((name,i)=>[`assets/duel/${name}`,{bytes:measured[i],sha256:'0'.repeat(64)}]))};
+  assert.equal(isRuntimeConfig(complete),true);
 });
 
 test('constructor, script and model failures remain recoverable without a retry loop',async()=>{
@@ -139,14 +145,63 @@ test('a worker cannot attach unbounded or executable outline data to an accepted
 });
 
 test('format asset roots stay local, exact and cannot mix pool paths',()=>{
-  for(const format of ['modern','standard','pioneer']){
+  for(const format of ['modern','standard','pioneer','pauper','legacy','vintage','commander','historic','premodern','duel']){
     const assetRoot=`assets/${format}`;
     const scoped={releaseId:config.releaseId,assetRoot,files:Object.fromEntries(filenames.map(name=>[`${assetRoot}/${name}`,{bytes:2,sha256:'0'.repeat(64)}]))};
     assert.equal(isRuntimeConfig(scoped),true);
     assert.equal(isRuntimeConfig({...scoped,assetRoot:'assets/modern/../standard'}),false);
     assert.equal(isRuntimeConfig({...scoped,assetRoot:'https://example.com'}),false);
-    assert.equal(isRuntimeConfig({...scoped,assetRoot:'assets/vintage'}),false);
+    assert.equal(isRuntimeConfig({...scoped,assetRoot:'assets/unknown'}),false);
     assert.equal(isRuntimeConfig({...scoped,files:config.files}),false);
     assert.equal(isRuntimeConfig({...scoped,extra:true}),false);
   }
+});
+
+test('release pins reject a partial or mixed update and permit a complete rollback offline',async()=>{
+  const encode=value=>new TextEncoder().encode(value);
+  const releases=await Promise.all(['old','new'].map(async generation=>{
+    const bodies=Object.fromEntries(filenames.map(name=>[`assets/${name}`,encode(JSON.stringify({generation,name}))]));
+    const files=Object.fromEntries(await Promise.all(Object.entries(bodies).map(async([path,bytes])=>[
+      path,{bytes:bytes.length,sha256:Buffer.from(await webcrypto.subtle.digest('SHA-256',bytes)).toString('hex')},
+    ])));
+    return {config:{releaseId:generation==='old'?'1111111111111111':'2222222222222222',files},bodies};
+  }));
+  const [old,next]=releases;
+  const root='chrome-extension://owned/';
+  const loadAll=async(release,bodies)=>{
+    const calls=[];
+    const load=pinnedFetch(release.config,root,async(url,options)=>{
+      const parsed=new URL(url);assert.equal(parsed.origin,new URL(root).origin);
+      assert.equal(parsed.protocol,'chrome-extension:');assert.equal(parsed.host,'owned');
+      assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');
+      const path=parsed.pathname.slice(1);calls.push(path);
+      return bodies[path]?new Response(bodies[path]):new Response(null,{status:404});
+    });
+    for(const name of filenames){const path=`assets/${name}`;await load(new URL(path,root).href);}
+    assert.deepEqual(calls,filenames.map(name=>`assets/${name}`));
+  };
+  await loadAll(old,old.bodies);
+  const partial={...next.bodies};delete partial['assets/bank.json'];
+  await assert.rejects(()=>loadAll(next,partial),/unavailable/);
+  await assert.rejects(()=>loadAll(next,{...next.bodies,'assets/recognizer.onnx':old.bodies['assets/recognizer.onnx']}),/hash/);
+  const interrupted=next.bodies['assets/bank.json'].subarray(0,3);
+  await assert.rejects(()=>loadAll(next,{...next.bodies,'assets/bank.json':interrupted}),/size/);
+  await loadAll(next,next.bodies);
+  // Each fresh loader rereads local package bytes; no remote service or persistent cache is needed.
+  await loadAll(old,old.bodies);
+});
+
+test('an interrupted local asset stream is cancelled and a fresh attempt can recover',async()=>{
+  const bytes=new TextEncoder().encode('{}');
+  const sha256=Buffer.from(await webcrypto.subtle.digest('SHA-256',bytes)).toString('hex');
+  const cfg={...config,files:{...config.files,'assets/release.json':{bytes:bytes.length,sha256}}};
+  let reads=0,cancelled=false;
+  const response={ok:true,body:{getReader:()=>({
+    read:async()=>{if(reads++===0)return {done:false,value:bytes.subarray(0,1)};throw Error('interrupted stream');},
+    cancel:async()=>{cancelled=true;},
+  })}};
+  await assert.rejects(()=>pinnedFetch(cfg,'chrome-extension://owned/',async()=>response)('chrome-extension://owned/assets/release.json'),/interrupted stream/);
+  assert.equal(cancelled,true);
+  const load=pinnedFetch(cfg,'chrome-extension://owned/',async()=>new Response(bytes));
+  assert.equal(new TextDecoder().decode(await (await load('chrome-extension://owned/assets/release.json')).arrayBuffer()),'{}');
 });

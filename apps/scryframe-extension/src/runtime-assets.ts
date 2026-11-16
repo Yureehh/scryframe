@@ -1,10 +1,13 @@
 import type {RuntimeConfig} from './runtime-protocol.js';
+import {runtimeStorage} from './runtime-storage.js';
+import {sharedAssetReader} from './shared-storage.js';
 export function pinnedFetch(config:RuntimeConfig,root:string,fetcher:typeof fetch=fetch) {
   const allowed=new Map(Object.entries(config.files).map(([path,pin])=>[new URL(path,root).href,pin]));
+  const shared=runtimeStorage?sharedAssetReader(runtimeStorage,root,fetcher):null;
   return async(url:string)=>{
     const pin=allowed.get(url);
     if(!pin)throw new Error('Unapproved runtime asset');
-    const response=await fetcher(url,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+    const response=shared?new Response(await shared(new URL(url).pathname.slice(1),pin.bytes)):await fetcher(url,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
     if(!response.ok || !response.body)throw new Error('Runtime asset unavailable');
     const reader=response.body.getReader();const bytes=new Uint8Array(pin.bytes);let size=0;
     try {

@@ -15,7 +15,7 @@ const config={releaseId:'0123456789abcdef',files:Object.fromEntries(['release.js
 config.files['assets/card-details.json']={bytes:2,sha256:createHash('sha256').update('[]').digest('hex')};
 const flush=async()=>{for(let i=0;i<3;i++)await new Promise(resolve=>setImmediate(resolve));};
 function worker(load,extra={}){
-  const messages=[];const context={fixtureLoad:load,postMessage:m=>messages.push(m),location:{href:'chrome-extension://owned/inference-worker.js'},URL,fetch:async()=>new Response('[]'),TextDecoder,crypto:{subtle:{digest:async(_,bytes)=>new Uint8Array(createHash('sha256').update(bytes).digest()).buffer}},AbortSignal,console:{error(){}},...extra};
+  const messages=[];const context={fixtureLoad:load,postMessage:m=>messages.push(m),location:{href:'chrome-extension://owned/inference-worker.js'},URL,fetch:async()=>new Response('[]'),TextDecoder,performance,crypto:{subtle:{digest:async(_,bytes)=>new Uint8Array(createHash('sha256').update(bytes).digest()).buffer}},AbortSignal,console:{error(){}},...extra};
   runInNewContext(bundled.outputFiles[0].text,context);
   return {messages,send:data=>context.onmessage({data})};
 }
@@ -57,7 +57,7 @@ class Frame {
 }
 class Canvas {
   constructor(width,height){this.width=width;this.height=height;}
-  getContext(){return {drawImage(){},getImageData:()=>({width:this.width,height:this.height})};}
+  getContext(){return {drawImage(){},translate(){},rotate(){},getImageData:()=>({width:this.width,height:this.height})};}
 }
 test('real worker crops a transient frame, analyzes once and suppresses a late result after disposal',async()=>{
   let finish,disposals=0,resets=0,calls=0;
@@ -108,7 +108,7 @@ test('sealed physical-face details survive worker selection; an unsafe reverse U
 });
 
 test('worker loads the selected format release and details without a Modern fallback',async()=>{
-  for(const format of ['modern','standard','pioneer']){
+  for(const format of ['modern','standard','pioneer','pauper','legacy','vintage','commander','historic','premodern','duel']){
     const assetRoot=`assets/${format}`;
     const scoped={releaseId:config.releaseId,assetRoot,files:Object.fromEntries(Object.entries(config.files).map(([path,pin])=>[path.replace('assets/',`${assetRoot}/`),pin]))};
     let loads=0;
@@ -119,5 +119,127 @@ test('worker loads the selected format release and details without a Modern fall
     w.send({type:'initialize',config:scoped});await flush();
     assert.equal(loads,1);assert.equal(w.messages.at(-1).phase,'ready');
     w.send({type:'dispose'});await flush();
+  }
+});
+
+test('local recovery finds a missing face, preserves coordinates and uses the sealed identity',async()=>{
+  const card={id:'owned:local',name:'Local fixture',manaCost:'',typeLine:'',oracleText:'',artist:'',imageUrl:null,pageUrl:null};
+  const bytes=JSON.stringify([card]);
+  const sealed={...config,files:{...config.files,'assets/card-details.json':{bytes:Buffer.byteLength(bytes),sha256:createHash('sha256').update(bytes).digest('hex')}}};
+  let calls=0;
+  const value={...release(),release:{...release().release,runtime:{analysisWidth:720}},pipeline:{reset(){},analyze:async frame=>{
+    calls++;
+    return {boxes:calls===1?[]:[{score:.9,box:[0,0,40,60],className:'face',face:{accepted:true,kept:true,cardId:card.id}}],hover:{cards:[]},frame:{width:frame.width,height:frame.height}};
+  }}};
+  const w=worker(async()=>value,{VideoFrame:Frame,OffscreenCanvas:Canvas,fetch:async()=>new Response(bytes)});
+  w.send({type:'initialize',config:sealed});await flush();
+  w.send({type:'analyze',id:1,frame:new Frame(),roi:{left:0,top:0,width:640,height:360},point:{x:10,y:20},videoTime:0});await flush();
+  assert.equal(calls,2);assert.equal(w.messages.at(-1).prediction.card.name,card.name);
+  assert.deepEqual(Array.from(w.messages.at(-1).boxes[0]),[0,0,40/640,60/360]);
+});
+test('existing ambiguous faces never trigger local zoom to select a convenient identity',async()=>{
+  let calls=0;
+  const value={...release(),release:{...release().release,runtime:{analysisWidth:720}},pipeline:{reset(){},analyze:async()=>{
+    calls++;return {boxes:[0,1].map(()=>({score:.9,box:[0,0,100,100],className:'face',face:null})),hover:{cards:[]},frame:{width:640,height:360}};
+  }}};
+  const w=worker(async()=>value,{VideoFrame:Frame,OffscreenCanvas:Canvas});
+  w.send({type:'initialize',config});await flush();
+  w.send({type:'analyze',id:1,frame:new Frame(),roi:{left:0,top:0,width:640,height:360},point:{x:10,y:20},videoTime:0});await flush();
+  assert.equal(calls,1);assert.equal(w.messages.at(-1).prediction.kind,'ambiguous');
+});
+test('empty local passes are bounded and a spent freshness budget starts no extra analysis',async()=>{
+  for(const expired of [false,true]){
+    let calls=0,clock=0;
+    const value={...release(),release:{...release().release,runtime:{analysisWidth:720}},pipeline:{reset(){},analyze:async frame=>{
+      calls++;if(expired)clock=2001;
+      return {boxes:[],hover:{cards:[]},frame:{width:frame.width,height:frame.height}};
+    }}};
+    const w=worker(async()=>value,{VideoFrame:Frame,OffscreenCanvas:Canvas,performance:{now:()=>clock}});
+    w.send({type:'initialize',config});await flush();
+    w.send({type:'analyze',id:1,frame:new Frame(),roi:{left:0,top:0,width:640,height:360},point:{x:10,y:20},videoTime:0});await flush();
+    assert.equal(calls,expired?1:3);assert.equal(w.messages.at(-1).prediction.kind,'unknown');
+  }
+});
+
+test('Stop during local recovery suppresses the local result and starts no further window',async()=>{
+  let calls=0,finish,disposed=0;
+  const value={...release(async()=>{disposed++;}),release:{...release().release,runtime:{analysisWidth:720}},pipeline:{reset(){},analyze:async frame=>{
+    calls++;
+    if(calls===1)return {boxes:[],hover:{cards:[]},frame:{width:frame.width,height:frame.height}};
+    return new Promise(resolve=>{finish=resolve;});
+  }}};
+  const w=worker(async()=>value,{VideoFrame:Frame,OffscreenCanvas:Canvas});
+  w.send({type:'initialize',config});await flush();
+  w.send({type:'analyze',id:1,frame:new Frame(),roi:{left:0,top:0,width:640,height:360},point:{x:10,y:20},videoTime:0});await flush();
+  assert.equal(calls,2);w.send({type:'dispose'});
+  finish({boxes:[],hover:{cards:[]},frame:{width:320,height:180}});await flush();
+  assert.equal(calls,2);assert.equal(disposed,1);
+  assert.equal(w.messages.some(m=>m.type==='analysis'),false);
+  assert.equal(w.messages.at(-1).type,'disposed');
+});
+
+test('a single rejected crop retries detection on a rotated frame without changing identity thresholds',async()=>{
+  const card={id:'owned:rotated',name:'Rotated fixture',manaCost:'',typeLine:'',oracleText:'',artist:'',imageUrl:null,pageUrl:null};
+  const bytes=JSON.stringify([card]);
+  const sealed={...config,files:{...config.files,'assets/card-details.json':{bytes:Buffer.byteLength(bytes),sha256:createHash('sha256').update(bytes).digest('hex')}}};
+  for(const mode of ['match','ambiguous','different-surface','expired','stop']){
+    let calls=0,clock=0,finish;const inputs=[];
+    const value={...release(),release:{...release().release,runtime:{analysisWidth:720}},pipeline:{reset(){},analyze:async(frame,time,point)=>{
+      inputs.push({width:frame.width,height:frame.height,point});calls++;
+      const box=calls===1?[300,180,140,100]:mode==='different-surface'?[180,150,100,300]:[180,200,100,140];
+      const face={accepted:calls>1,kept:calls>1,cardId:calls>1?card.id:null};
+      const result={boxes:[{score:.9,box,className:'face',face}],hover:{cards:[]},frame:{width:frame.width,height:frame.height}};
+      if(calls===1 && mode==='expired')clock=2001;
+      if(calls>1 && mode==='ambiguous')result.boxes.push({...result.boxes[0]});
+      if(calls>1 && mode==='stop')return new Promise(resolve=>{finish=()=>resolve(result);});
+      return result;
+    }}};
+    const w=worker(async()=>value,{VideoFrame:Frame,OffscreenCanvas:Canvas,fetch:async()=>new Response(bytes),performance:{now:()=>clock}});
+    w.send({type:'initialize',config:sealed});await flush();
+    w.send({type:'analyze',id:1,frame:new Frame(),roi:{left:0,top:0,width:640,height:360},point:{x:400,y:220},videoTime:0});await flush();
+    assert.equal(calls,mode==='expired'?1:2,mode);
+    if(mode==='expired'){assert.equal(w.messages.at(-1).prediction.kind,'unknown');continue;}
+    assert.deepEqual(JSON.parse(JSON.stringify(inputs[1])),{width:360,height:640,point:{x:220,y:240}});
+    if(mode==='stop'){
+      w.send({type:'dispose'});finish();await flush();
+      assert.equal(w.messages.some(m=>m.type==='analysis'),false);assert.equal(w.messages.at(-1).type,'disposed');continue;
+    }
+    const message=w.messages.at(-1);
+    if(mode==='match'){
+      assert.equal(message.prediction.card.name,card.name);
+      assert.equal(message.boxes.length,1);
+      const expected=[300/640,180/360,140/640,100/360];
+      message.boxes[0].forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<1e-9));
+    }else assert.equal(message.prediction.kind,'unknown',mode);
+  }
+});
+
+test('a tilted rejected face gets bounded local realignment after the quarter-turn fails',async()=>{
+  const card={id:'owned:tilted',name:'Tilted fixture',manaCost:'',typeLine:'',oracleText:'',artist:'',imageUrl:null,pageUrl:null};
+  const bytes=JSON.stringify([card]);
+  const sealed={...config,files:{...config.files,'assets/card-details.json':{bytes:Buffer.byteLength(bytes),sha256:createHash('sha256').update(bytes).digest('hex')}}};
+  for(const mode of ['match','ambiguous','expired','stop','unknown']){
+    let calls=0,clock=0,finish;
+    const value={...release(),release:{...release().release,runtime:{analysisWidth:720}},pipeline:{reset(){},analyze:async(frame,time,point)=>{
+      calls++;
+      if(calls===2 && mode==='expired')clock=2001;
+      const box=calls===1?[250,130,120,100]:[point.x-60,point.y-40,120,80];
+      const face={accepted:calls>2 && mode!=='unknown',kept:true,cardId:card.id};
+      const boxes=calls===2?[]:[{score:.9,box,className:'face',face}];
+      if(calls>2 && mode==='ambiguous')boxes.push({...boxes[0]});
+      const result={boxes,hover:{cards:[]},frame:{width:frame.width,height:frame.height}};
+      if(calls>2 && mode==='stop')return new Promise(resolve=>{finish=()=>resolve(result);});
+      return result;
+    }}};
+    const w=worker(async()=>value,{VideoFrame:Frame,OffscreenCanvas:Canvas,fetch:async()=>new Response(bytes),performance:{now:()=>clock}});
+    w.send({type:'initialize',config:sealed});await flush();
+    w.send({type:'analyze',id:1,frame:new Frame(),roi:{left:0,top:0,width:640,height:360},point:{x:310,y:180},videoTime:0});await flush();
+    if(mode==='stop'){
+      assert.equal(calls,3);w.send({type:'dispose'});finish();await flush();
+      assert.equal(w.messages.some(m=>m.type==='analysis'),false);continue;
+    }
+    assert.equal(calls,mode==='expired'?2:mode==='match'?3:4,mode);
+    assert.equal(w.messages.at(-1).prediction.kind,mode==='match'?'match':'unknown',mode);
+    if(mode==='match')assert.equal(w.messages.at(-1).prediction.card.id,card.id);
   }
 });

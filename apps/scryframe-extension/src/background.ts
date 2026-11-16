@@ -6,6 +6,8 @@ import {idlePrediction,recognitionStatus} from './recognition.js';
 import {fromPanel, panelMessage, type PanelState} from "./panel-protocol.js";
 import {isSample, isViewport} from "./geometry.js";
 import {captureVideoSource,videoSourceFrame} from './video-source.js';
+import {captureTabFrame} from './firefox-tab-source.js';
+import {isFirefoxBuild,captureContextExists,createCaptureContext,closeCaptureContext,openPreview,captureMessage,registerCapturePort,capturePortReady} from './browser-platform.js';
 
 import {captureStatus, contentMessage, endedMessage, fromContent, fromOffscreen, pointReply, geometryReply, type Status} from "./messages.js";
 let captureRevision=0;
@@ -13,12 +15,15 @@ type PopupTarget={nonce:string;tabId:number;windowId:number;documentId:string;ex
 let popupTarget:PopupTarget|null=null;
 let pendingPopupTarget:PopupTarget|null=null;
 const openPreviewWindows=new Map<number,number|undefined>();
+const previewPorts=new Map<number,chrome.runtime.Port>();
+let capturePreview:chrome.runtime.Port|null=null;
 let queue = Promise.resolve();
 let lifecycleGeneration = 0;
 let directRequest:{pointerKey:string}|null=null;
 let nextDirectAt=0;
 let unavailableDirect='';
 let outlineSession:string|null=null;
+let lastCaptureState:Status|null=null;
 let starting: {tabId:number; windowId:number|undefined; controller:AbortController} | null = null;
 function awaitStart(message: Record<string, unknown>, signal: AbortSignal) {
   return new Promise<unknown>((resolve, reject) => {
@@ -34,17 +39,18 @@ function awaitStart(message: Record<string, unknown>, signal: AbortSignal) {
   });
 }
 async function existing(): Promise<boolean> {
-  return (await chrome.runtime.getContexts({contextTypes:[chrome.runtime.ContextType.OFFSCREEN_DOCUMENT]})).length > 0;
+  return captureContextExists();
 }
 async function offscreen(message: Record<string, unknown>) {
-  return await chrome.runtime.sendMessage({target:"offscreen", ...message});
+  return await captureMessage({target:"offscreen", ...message});
 }
 async function readStatus(): Promise<Status> {
   const result: unknown = await offscreen({type:"status"});
   if (!captureStatus(result)) {
-    await chrome.offscreen.closeDocument();
+    await closeCaptureContext(true);
     throw new Error("Invalid capture state; capture closed");
   }
+  lastCaptureState=result;
   return result;
 }
 async function clearOutlines(state:Status){
@@ -73,16 +79,22 @@ async function badge(tabId: number, text: string, title: string) {
 async function stop() {
   captureRevision++;
   lifecycleGeneration++;
-  if (!(await existing())) return;
-  let state: Status | null = null;
+  capturePreview=null;
+  const present=await existing();
+  if (!present && !lastCaptureState) return;
+  let state: Status | null = lastCaptureState;
+  let runtimeStopped=!present;
   try {
-    state = await readStatus();
-    await offscreen({type:"stop"});
-    await clearOutlines(state);
+    if(present){
+      try{state=await readStatus();}catch{/* Stop must not depend on a successful status read. */}
+      const stopped=await offscreen({type:"stop"});
+      runtimeStopped=captureStatus(stopped) && stopped.phase==='stopped';
+    }
   } finally {
+    if(state)await clearOutlines(state).catch(()=>{});
     let closed = false;
     try {
-      await chrome.offscreen.closeDocument().catch(async error => {
+      await closeCaptureContext(!runtimeStopped).catch(async error => {
         if (await existing()) throw error;
       });
       closed = true;
@@ -91,10 +103,11 @@ async function stop() {
         await chrome.tabs.sendMessage(state.tabId, {type:"stop-pointer"}, {frameId:0}).catch(() => {});
         await badge(state.tabId, closed ? "" : "!", closed ? "stopped — click to capture this tab locally" : "could not confirm capture stopped").catch(() => {});
       }
+      lastCaptureState=null;
     }
   }
 }
-async function toggle(tab: chrome.tabs.Tab,format?:Format,expectedDocument?:string) {
+async function toggle(tab: chrome.tabs.Tab,format?:Format,expectedDocument?:string,previewPort?:chrome.runtime.Port) {
   if (tab.id === undefined) return;
   const unavailablePage = !tab.url || !/^https?:\/\//.test(tab.url);
   const controller = new AbortController();
@@ -106,6 +119,10 @@ async function toggle(tab: chrome.tabs.Tab,format?:Format,expectedDocument?:stri
       await stop();
       if (current.tabId === tab.id && !format) return;
     }
+    if(previewPort){
+      if(tab.windowId===undefined || previewPorts.get(tab.windowId)!==previewPort)throw new Error('Preview disconnected');
+      capturePreview=previewPort;
+    }
     check();
     if (unavailablePage) throw new Error("Not available on this page. Open a video tab to use Scryframe.");
     await badge(tab.id, "…", "starting local video-only capture");
@@ -116,14 +133,15 @@ async function toggle(tab: chrome.tabs.Tab,format?:Format,expectedDocument?:stri
     const documentId = measurement.documentId;
     if(expectedDocument && expectedDocument!==documentId)throw new Error("Capture target changed");
     const session = crypto.randomUUID();
-    await chrome.offscreen.createDocument({url:"offscreen.html", reasons:[chrome.offscreen.Reason.USER_MEDIA], justification:"Transient local video-only tab capture; no recording or upload"});
+    await createCaptureContext(tab.windowId);
     check();
-    const streamId = await chrome.tabCapture.getMediaStreamId({targetTabId:tab.id});
+    const streamId = isFirefoxBuild?'direct-video':await chrome.tabCapture.getMediaStreamId({targetTabId:tab.id});
     const result: unknown = await awaitStart({type:"start", streamId, tabId:tab.id, viewport, session, documentId,...(format?{format}:{})}, controller.signal);
     check();
     if (!captureStatus(result) || result.phase !== "ready" || result.session !== session || result.documentId !== documentId || result.tabId !== tab.id) {
       throw new Error("Capture did not become ready");
     }
+    lastCaptureState=result;
     await chrome.scripting.executeScript({target:{tabId:tab.id, documentIds:[documentId]}, files:["content.js"]});
     check();
     await chrome.tabs.sendMessage(tab.id, {type:"bind-pointer", session}, {documentId});
@@ -131,6 +149,7 @@ async function toggle(tab: chrome.tabs.Tab,format?:Format,expectedDocument?:stri
     await badge(tab.id, "ON", `local capture ready (${result.width}×${result.height}; ${result.videoTracks} video, ${result.audioTracks} audio) — click again to stop`);
     return true;
   } catch (error) {
+    if (!unavailablePage && !controller.signal.aborted) console.warn("Scryframe start failed: capture initialization");
     let cleanupFailed = false;
     try { await stop(); } catch { cleanupFailed = true; }
     let message = "Could not start capture. Open a video page and try again.";
@@ -178,7 +197,7 @@ chrome.action.onClicked.addListener(tab => {
   }
   // Invoke while the toolbar user gesture is live, before queued/async capture work.
   let panelReady:Promise<boolean>;
-  try {panelReady=chrome.sidePanel?.onClosed ? chrome.sidePanel.open({tabId:tab.id}).then(()=>true,()=>false) : Promise.resolve(false);}
+  try {panelReady=isFirefoxBuild || chrome.sidePanel?.onClosed ? openPreview(tab.id).then(()=>true,()=>false) : Promise.resolve(false);}
   catch {panelReady=Promise.resolve(false);}
   queue=queue.then(async()=>{
     if (await existing()) {
@@ -190,8 +209,30 @@ chrome.action.onClicked.addListener(tab => {
       await stop();
       await badge(tab.id!,"!","Preview panel unavailable — capture not started");return;
     }
-    await toggle(tab);
+    await toggle(tab,undefined,undefined,isFirefoxBuild && tab.windowId!==undefined?previewPorts.get(tab.windowId):undefined);
   }).catch(()=>{});
+});
+chrome.runtime.onConnect.addListener(port=>{
+  if(registerCapturePort(port,()=>{
+    captureRevision++;lifecycleGeneration++;starting?.controller.abort();
+    queue=queue.then(()=>stop()).catch(()=>{});
+  }))return;
+  if(port.name!=='scryframe-preview' || !port.sender || !fromPanel(port.sender)){port.disconnect();return;}
+  let windowId:number|undefined;
+  port.onMessage.addListener((message:unknown)=>{
+    if(windowId!==undefined)return;
+    if(!message || typeof message!=='object' || Array.isArray(message) || Object.keys(message).length!==1 || !('windowId' in message) || !Number.isSafeInteger(message.windowId) || (message.windowId as number)<0 || previewPorts.has(message.windowId as number)){port.disconnect();return;}
+    windowId=message.windowId as number;previewPorts.set(windowId,port);
+  });
+  port.onDisconnect.addListener(()=>{
+    if(windowId===undefined || previewPorts.get(windowId)!==port)return;
+    previewPorts.delete(windowId);
+    if(pendingPopupTarget?.windowId===windowId)captureRevision++;
+    if(starting?.windowId===windowId)starting.controller.abort();
+    if(capturePreview!==port)return;
+    capturePreview=null;
+    queue=queue.then(()=>stop()).catch(()=>{});
+  });
 });
 chrome.sidePanel?.onOpened?.addListener(info=>{
   if(info.path==="panel.html" || info.path==="/panel.html")openPreviewWindows.set(info.windowId,info.tabId);
@@ -236,11 +277,15 @@ async function previewState():Promise<PanelState> {
 async function popupPanelReady(target:PopupTarget):Promise<boolean>{
   for(let attempt=0;attempt<20;attempt++){
     if(target.revision!==captureRevision || target.expires<=Date.now())return false;
+    if(isFirefoxBuild){
+      if(previewPorts.has(target.windowId) && capturePortReady(target.windowId))return true;
+      await new Promise(resolve=>setTimeout(resolve,50));continue;
+    }
     const contexts=await chrome.runtime.getContexts({contextTypes:[chrome.runtime.ContextType.SIDE_PANEL]});
     if(target.revision!==captureRevision)return false;
-    // Some side-panel contexts have no window ID; only a browser event can bind them.
+    // Edge omits window IDs/events; the exact panel can attest its own window over a live port.
     const openedHere=openPreviewWindows.has(target.windowId) && (openPreviewWindows.get(target.windowId)===undefined || openPreviewWindows.get(target.windowId)===target.tabId);
-    if(contexts.some(context=>context.contextType===chrome.runtime.ContextType.SIDE_PANEL && (context.windowId===target.windowId || (context.windowId===-1 && openedHere)) && context.documentUrl===chrome.runtime.getURL('panel.html')))return true;
+    if(contexts.some(context=>context.contextType===chrome.runtime.ContextType.SIDE_PANEL && (context.windowId===target.windowId || (context.windowId===-1 && (openedHere || previewPorts.has(target.windowId)))) && context.documentUrl===chrome.runtime.getURL('panel.html')))return true;
     await new Promise(resolve=>setTimeout(resolve,50));
   }
   return false;
@@ -259,7 +304,7 @@ chrome.runtime.onMessage.addListener((message:unknown, sender, reply) => {
         if(current?.id!==tab.id || current.windowId!==tab.windowId){reply(null);return;}
         const target={nonce:crypto.randomUUID(),tabId:tab.id,windowId:tab.windowId,documentId:measurement.documentId,expires:Date.now()+60000,revision:captureRevision};
         popupTarget=target;
-        reply({nonce:target.nonce,tabId:target.tabId,formats:supported});
+        reply({nonce:target.nonce,tabId:target.tabId,windowId:target.windowId,documentId:target.documentId,expires:target.expires,formats:supported});
       })().catch(()=>reply(null));return true;
     }
     const target=popupTarget;popupTarget=null;
@@ -268,10 +313,10 @@ chrome.runtime.onMessage.addListener((message:unknown, sender, reply) => {
       if(target.revision!==captureRevision || target.expires<=Date.now()){reply({ok:false});return;}
       pendingPopupTarget=target;
       try{
-        if(!(await popupPanelReady(target))){reply({ok:false});return;}
+        if(!(await popupPanelReady(target))){console.warn('Scryframe start failed: authorized preview unavailable');reply({ok:false});return;}
         const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});
         if(target.revision!==captureRevision || !tab || tab.id!==target.tabId || tab.windowId!==target.windowId){reply({ok:false});return;}
-        reply({ok:(await toggle(tab,message.format,target.documentId))===true});
+        reply({ok:(await toggle(tab,message.format,target.documentId,previewPorts.get(target.windowId)))===true});
       }finally{if(pendingPopupTarget===target)pendingPopupTarget=null;}
     }).catch(()=>reply({ok:false}));return true;
   }
@@ -295,7 +340,7 @@ chrome.runtime.onMessage.addListener((message:unknown, sender, reply) => {
         const state=await readStatus();
         if(state.session!==message.session){reply(null);return;}
         await offscreen({type:'recognition-control',session:message.session,paused:message.paused});
-        if(state.tabId!==null && state.documentId)await chrome.tabs.sendMessage(state.tabId,{type:'reset-hover',session:state.session},{documentId:state.documentId}).catch(()=>{});
+        if(state.tabId!==null && state.documentId)await chrome.tabs.sendMessage(state.tabId,{type:'reset-hover',session:state.session,paused:message.paused},{documentId:state.documentId}).catch(()=>{});
         if(message.paused)await clearOutlines(state);
         reply(await previewState());
       }).catch(()=>reply(null));return true;
@@ -327,7 +372,7 @@ chrome.runtime.onMessage.addListener((message:unknown, sender, reply) => {
       lifecycleGeneration++;
       await chrome.tabs.sendMessage(m.tabId, {type:"stop-pointer"}, {frameId:0}).catch(() => {});
       await badge(m.tabId, "", "stream ended — click to start again").catch(() => {});
-      await chrome.offscreen.closeDocument();
+      await closeCaptureContext();
     }).catch(() => {}); return;
   }
   if (!fromContent(sender) || !contentMessage(message)) return;
@@ -366,14 +411,26 @@ chrome.runtime.onMessage.addListener((message:unknown, sender, reply) => {
     if(p && response.requestFrame && isSample(m.sample) && !directRequest && performance.now()>=nextDirectAt){
       const request={pointerKey};directRequest=request;nextDirectAt=performance.now()+500;
       try{
-        const [capture]=await chrome.scripting.executeScript({target:{tabId:sourceTab,documentIds:[sender.documentId!]},world:'ISOLATED',func:captureVideoSource,args:[m.sample]});
+        const capturedTab=isFirefoxBuild?await chrome.tabs.get(sourceTab):null;
+        const [capture]=isFirefoxBuild && source==='tab'?[]:await chrome.scripting.executeScript({target:{tabId:sourceTab,documentIds:[sender.documentId!]},world:'ISOLATED',func:captureVideoSource,args:[m.sample]});
         if(generation!==lifecycleGeneration)return;
         const latest=await readStatus();
         if(latest.phase!=='ready' || latest.session!==m.session || latest.documentId!==sender.documentId || latest.geometryGeneration!==m.geometryGeneration || latest.sequence!==m.sequence)return;
         const value:unknown=capture?.documentId===sender.documentId?capture.result:null;
         const frame=videoSourceFrame(value)?value:null;
-        if(!frame){unavailableDirect=directKey;if(outlineSession===m.session){await sourceFailed(latest);return;}}
-        await offscreen({type:'video-frame',session:m.session,documentId:sender.documentId,sequence:m.sequence,geometryGeneration:m.geometryGeneration,sample:m.sample,frame});
+        let tabFrame=null;
+        if(!frame && isFirefoxBuild && outlineSession!==m.session && capturedTab?.windowId!==undefined){
+          tabFrame=await captureTabFrame(sourceTab,capturedTab.windowId,sender.documentId!,m.sample);
+          if(tabFrame)unavailableDirect=directKey;
+        }
+        if(generation!==lifecycleGeneration)return;
+        if(isFirefoxBuild){
+          const active=await readStatus();
+          if(active.session!==m.session || active.documentId!==sender.documentId || active.geometryGeneration!==m.geometryGeneration || active.sequence!==m.sequence)return;
+        }
+        const input=frame??tabFrame;
+        if(!input){unavailableDirect=directKey;if(outlineSession===m.session){await sourceFailed(latest);return;}}
+        await offscreen({type:'video-frame',session:m.session,documentId:sender.documentId,sequence:m.sequence,geometryGeneration:m.geometryGeneration,sample:m.sample,frame:input});
         const analyzed=await readStatus();
         if(analyzed.outlineFault)await clearOutlines(analyzed);else await publishOutlines(analyzed);
       }catch{

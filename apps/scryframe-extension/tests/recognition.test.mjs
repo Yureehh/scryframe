@@ -5,6 +5,9 @@ const card={id:'face-1',name:'Owned fictional card',manaCost:'{G}',typeLine:'Cre
 test('prediction validates bounded text and exact safe display origins',()=>{
   assert.equal(prediction({kind:'match',card}),true);
   assert.equal(prediction({kind:'match',card:{...card,bannedInFormat:true}}),true);
+  assert.equal(prediction({kind:'match',card:{...card,restrictedInFormat:true}}),true);
+  assert.equal(prediction({kind:'match',card:{...card,bannedInFormat:true,restrictedInFormat:true}}),false);
+  for(const value of [false,'restricted',{},null])assert.equal(prediction({kind:'match',card:{...card,restrictedInFormat:value}}),false);
   for(const value of [false,'banned',{},null])assert.equal(prediction({kind:'match',card:{...card,bannedInFormat:value}}),false);
   for(const bad of [{...card,imageUrl:'https://evil.invalid/a.jpg'},{...card,pageUrl:'javascript:alert(1)'},{...card,name:'x'.repeat(501)},{...card,pageUrl:'https://user@scryfall.com/card/a'}])assert.equal(prediction({kind:'match',card:bad}),false);
   assert.equal(prediction({kind:'unknown',card}),false);

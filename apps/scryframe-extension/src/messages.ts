@@ -1,6 +1,8 @@
 import {isFormat,type Format} from './popup-protocol.js';
 import {isSample, isViewport, type PointerSample} from "./geometry.js";
 import {videoSourceFrame,type VideoSourceFrame} from './video-source.js';
+import {isFirefoxBuild} from './browser-platform.js';
+import type {TabSourceFrame} from './firefox-tab-source.js';
 
 type Viewport = {width:number; height:number};
 type Binding = {session:string; documentId:string};
@@ -14,7 +16,7 @@ export type OffscreenMessage =
   | ({target:"offscreen"; type:"start";format?:Format; streamId:string; tabId:number; viewport:Viewport} & Binding)
   | ({target:"offscreen"; type:"geometry"} & Binding & Geometry)
   | ({target:"offscreen"; type:"pointer";source?:'tab'|'video'} & Binding & Pointer)
-  | ({target:'offscreen';type:'video-frame';sequence:number;geometryGeneration:number;frame:VideoSourceFrame|null;sample:PointerSample} & Binding);
+  | ({target:'offscreen';type:'video-frame';sequence:number;geometryGeneration:number;frame:VideoSourceFrame|TabSourceFrame|null;sample:PointerSample} & Binding);
 export type ContentMessage =
   | ({target:"background"; type:"geometry"; session:string} & Geometry)
   | ({target:"background"; type:"pointer"; session:string; reason?:"outside" | "unsupported" | "embedded" | "unavailable"} & Pointer);
@@ -41,7 +43,7 @@ function sample(value: unknown): value is PointerSample | null {
     [value.width, value.height, value.videoWidth, value.videoHeight].every(n => n > 0 && n <= 32768);
 }
 export function fromWorker(sender: chrome.runtime.MessageSender) {
-  return sender.id === chrome.runtime.id && !sender.tab && sender.url === chrome.runtime.getURL("background.js");
+  return sender.id === chrome.runtime.id && !sender.tab && sender.url === chrome.runtime.getURL(isFirefoxBuild?'background.html':'background.js');
 }
 export function fromOffscreen(sender: chrome.runtime.MessageSender) {
   return sender.id === chrome.runtime.id && !sender.tab && sender.url === chrome.runtime.getURL("offscreen.html");
@@ -62,7 +64,7 @@ export function offscreenMessage(value: unknown): value is OffscreenMessage {
   if(value.type==="recognition-control")return keys(value,["target","type","session","paused"]) && token(value.session) && typeof value.paused==="boolean";
   if (value.type === "status" || value.type === "runtime-status" || value.type === "recognition-status" || value.type === "outline-status" || value.type === "stop" || value.type === "pause" || value.type === "resume") return keys(value, ["target", "type"]);
   if (!token(value.session) || !token(value.documentId)) return false;
-  if(value.type==='video-frame')return integer(value.sequence,1) && integer(value.geometryGeneration) && value.sample!==null && sample(value.sample) && (value.frame===null || videoSourceFrame(value.frame)) && keys(value,['target','type','session','documentId','sequence','geometryGeneration','sample','frame']);
+  if(value.type==='video-frame')return integer(value.sequence,1) && integer(value.geometryGeneration) && value.sample!==null && sample(value.sample) && (value.frame===null || videoSourceFrame(value.frame) || (isFirefoxBuild && record(value.frame) && value.frame.source==='tab' && videoSourceFrame({...value.frame,source:'video'}))) && keys(value,['target','type','session','documentId','sequence','geometryGeneration','sample','frame']);
   if (value.type === "start") return (value.format===undefined || isFormat(value.format)) && token(value.streamId, 2048) && integer(value.tabId, 0, 2147483647) && viewport(value.viewport) && keys(value, ["target", "type", "session", "documentId", "streamId", "tabId", "viewport","format"]);
   if (value.type === "geometry") return integer(value.geometryGeneration, 1) && viewport(value.viewport) && keys(value, ["target", "type", "session", "documentId", "geometryGeneration", "viewport"]);
   return value.type === "pointer" && (value.source===undefined || value.source==='tab' || value.source==='video') && integer(value.geometryGeneration) && integer(value.sequence, 1) && sample(value.sample) && keys(value, ["target", "type", "session", "documentId", "geometryGeneration", "sequence", "sample","source"]);
@@ -75,7 +77,7 @@ export function captureStatus(value: unknown): value is Status {
   if (value.phase === "stopped") {
     if (value.tabId !== null || value.session !== null || value.documentId !== null || value.videoTracks !== 0 || value.geometryReady !== false) return false;
   } else if (!integer(value.tabId, 0, 2147483647) || !token(value.session) || !token(value.documentId) || value.ended !== null) return false;
-  if ((value.phase === "ready" || value.phase === "paused") && (value.videoTracks !== 1 || !integer(value.width, 1, 32768) || !integer(value.height, 1, 32768))) return false;
+  if ((value.phase === "ready" || value.phase === "paused") && (!(value.videoTracks===1 || (isFirefoxBuild && (value.source==='video' || value.source==='tab') && value.videoTracks===0)) || !integer(value.width, 1, 32768) || !integer(value.height, 1, 32768))) return false;
   if (value.phase === "paused" && value.geometryReady !== false) return false;
   return (value.tabId === null || integer(value.tabId, 0, 2147483647)) && (value.session === null || token(value.session)) &&
     (value.documentId === null || token(value.documentId)) && integer(value.sequence) && integer(value.geometryGeneration) && typeof value.geometryReady === "boolean" &&

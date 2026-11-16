@@ -2,17 +2,24 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 const runtime={phase:'disabled',releaseId:null,detector:null,recognizer:null,references:0};
 import {readFile} from 'node:fs/promises';
+import {build} from 'esbuild';
 import vm from 'node:vm';
 import {panelState} from '../dist/panel-protocol.js';
-const source=(await readFile(new URL('../dist/panel.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
+const compiled=await build({entryPoints:['src/panel.ts'],bundle:true,write:false,format:'iife',platform:'browser',plugins:[{
+ name:'panel-fixture',setup(b){
+  b.onResolve({filter:/(runtime-config|card-image|panel-protocol)\.js$/},args=>({path:args.path,namespace:'fixture'}));
+  b.onLoad({filter:/.*/,namespace:'fixture'},args=>({contents:args.path.includes('runtime-config')?'export const runtimeFormats=globalThis.runtimeFormats;':args.path.includes('panel-protocol')?'export const panelState=globalThis.panelState;':'export const loadCardImage=(...args)=>globalThis.loadCardImage(...args);',loader:'js'}));
+ },
+}]});
+const source=compiled.outputFiles[0].text;
 const ready={phase:'ready',session:'session-1',geometryReady:true,width:1000,height:700,runtime,recognition:{kind:'idle',card:null},validForMs:0,recognitionPaused:false};
 const stopped={phase:'stopped',session:null,geometryReady:false,width:0,height:0,runtime,recognition:{kind:'idle',card:null},validForMs:0,recognitionPaused:false};
 async function fixture(loader=async()=>{throw new Error('not requested');}) {
   const elements=new Map();let poll;const replies=[];const events={};const revoked=[];
-  const context={runtimeFormats:{modern:{releaseId:"1111111111111111"},standard:{releaseId:"2222222222222222"},pioneer:{releaseId:"3333333333333333"}},panelState,URL:{createObjectURL:()=> 'blob:owned',revokeObjectURL:url=>revoked.push(url)},AbortController,setTimeout,clearTimeout,loadCardImage:loader,document:{body:{dataset:{}},querySelector:id=>{
+  const context={runtimeFormats:{modern:{releaseId:"1111111111111111"},standard:{releaseId:"2222222222222222"},pioneer:{releaseId:"3333333333333333"},vintage:{releaseId:"4444444444444444"},duel:{releaseId:"5555555555555555"}},panelState,URL:{createObjectURL:()=> 'blob:owned',revokeObjectURL:url=>revoked.push(url)},AbortController,setTimeout,clearTimeout,loadCardImage:loader,document:{body:{dataset:{}},querySelector:id=>{
     if(!elements.has(id)) elements.set(id,{textContent:'',hidden:['#preview','#card-image','#card-link','#load-image','#pause'].includes(id),disabled:false,decode:async()=>{},naturalWidth:640,naturalHeight:890,contains:()=>false,focus(){this.focused=true;},setAttribute(name,value){this[name]=value;},removeAttribute(name){delete this[name];},addEventListener:(type,fn)=>elements.get(id)[type]=fn});
     return elements.get(id);
-  }},chrome:{runtime:{sendMessage:m=>new Promise((resolve,reject)=>replies.push({m,resolve,reject}))},windows:{getCurrent:async()=>({id:7})},sidePanel:{close:async options=>{context.closed=options;}}},
+  }},chrome:{runtime:{connect:options=>{context.portName=options.name;return {postMessage:message=>{context.portMessage=message;},onDisconnect:{addListener:fn=>{context.portDisconnect=fn;}},disconnect:()=>{context.portDisconnected=true;context.portDisconnect?.();}};},sendMessage:m=>new Promise((resolve,reject)=>replies.push({m,resolve,reject}))},windows:{getCurrent:async()=>({id:7})},sidePanel:{close:async options=>{context.closed=options;}}},
   setInterval:(fn,ms)=>{context.pollMs=ms;poll=fn;return 1;},clearInterval:()=>{},window:{addEventListener:(name,fn)=>events[name]=fn}};
   vm.runInNewContext(source,context);
   replies.shift().resolve(ready);await drain();
@@ -46,6 +53,14 @@ test('active panel describes capture honestly without duplicating browser brandi
   assert.ok(html.indexOf('id="stop"')<html.indexOf('id="close"'));
   assert.doesNotMatch(html,/id="runtime"|id="diagnostics"|id="card-text"|On your device/);
   assert.match(html,/id="stop"[^>]*aria-label="Stop capture"/);
+  const creditsPath=html.match(/href="(legal\/[^"?#]+)"/)?.[1];
+  assert.ok(creditsPath,'The panel must expose its bundled credits');
+  const credits=await readFile(new URL(`../dist/${creditsPath}`,import.meta.url),'utf8');
+  assert.match(credits,/Scryframe is unofficial Fan Content/);
+  const support=html.match(/<a class="support-link"[^>]+>/)?.[0];
+  assert.ok(support);
+  assert.match(support,/href="https:\/\/ko-fi.com\/yureeh"/);
+  assert.match(support,/rel="noopener noreferrer" referrerpolicy="no-referrer"/);
 });
 
 const card={id:'a',name:'<img src=x onerror=alert(1)>',manaCost:'{G}',typeLine:'Creature',oracleText:'Safe plain text',artist:'Artist',imageUrl:null,pageUrl:'https://scryfall.com/card/set/1/name'};
@@ -85,7 +100,7 @@ test('geometry waiting cannot leave a usable-looking live prediction',async()=>{
   const f=await fixture();f.poll();f.replies.shift().resolve({...match,geometryReady:false});await drain();
   assert.equal(f.elements.get('#preview').hidden,true);
   assert.equal(f.elements.get('#heading').textContent,'Waiting for the video.');
-  assert.match(f.elements.get('#description').textContent,/Play the video/);
+  assert.match(f.elements.get('#description').textContent,/Make sure a video is visible/);
 });
 
 test('pin retains a labeled reference through new predictions, seeks and tab pause but clears on navigation',async()=>{
@@ -279,7 +294,7 @@ test('double-faced preview opens the observed side, flips while pinned, and rese
   assert.equal(f.elements.get('#card-image').alt,`Full card: ${card.name}`);
   f.events.pagehide();
 });
-for(const [format,releaseId] of [['Modern','1111111111111111'],['Standard','2222222222222222'],['Pioneer','3333333333333333']])test(`ban notice names ${format}, stays pinned and clears with Stop`,async()=>{
+for(const [format,releaseId] of [['Modern','1111111111111111'],['Standard','2222222222222222'],['Pioneer','3333333333333333'],['Duel Commander','5555555555555555']])test(`ban notice names ${format}, stays pinned and clears with Stop`,async()=>{
  const f=await fixture();
  const activeRuntime={phase:'ready',releaseId,detector:'webgpu',recognizer:'webgpu',references:500};
  f.poll();f.replies.shift().resolve({...match,runtime:activeRuntime,recognition:{kind:'match',card:{...card,bannedInFormat:true}}});await drain();
@@ -325,4 +340,103 @@ test('loading and failed models never invite hovering as though recognition were
   assert.match(f.elements.get('#heading').textContent,phase==='loading'?/Preparing recognition/:/Couldn.t start recognition/);
   assert.equal(f.elements.get('#stop').disabled,false);f.events.pagehide();
  }
+});
+
+test('persistent failures replace even a pinned or actively read preview with an actionable state',async()=>{
+ for(const reading of ['pin','pointer']){
+  for(const failure of ['loading','runtime','recognition','video']){
+   const f=await fixture();f.poll();f.replies.shift().resolve(match);await drain();
+   if(reading==='pin')f.elements.get('#pin').click();else f.elements.get('#preview').pointerenter();
+   const state={...match,recognition:{kind:'idle',card:null},validForMs:0};
+   if(failure==='loading')state.runtime={...match.runtime,phase:'loading',detector:null,recognizer:null,references:0};
+   if(failure==='runtime')state.runtime={...match.runtime,phase:'failed',detector:null,recognizer:null,references:0};
+   if(failure==='recognition')state.recognition={kind:'failed',card:null};
+   if(failure==='video'){state.recognitionPaused=true;state.outlines={enabled:false,available:false,failed:true};}
+   f.poll();f.replies.shift().resolve(state);await drain();
+   assert.equal(f.elements.get('#preview').hidden,true,`${reading}/${failure}`);
+   assert.equal(f.elements.get('#heading').hidden,false);
+   assert.equal(f.elements.get('#stop').disabled,false);
+   if(failure==='loading')assert.equal(f.elements.get('#heading').textContent,'Preparing recognition…');
+   else assert.match(f.elements.get('#description').textContent,/Stop and start/);
+   f.events.pagehide();
+  }
+ }
+});
+
+test('empty recognition states explain the next action without guessing a failure cause',async()=>{
+ const f=await fixture();
+ for(const [kind,heading,description] of [
+  ['idle','Move over a card.','Hover a card in the video.'],
+  ['processing','Looking at this card…','Keep the pointer still for a moment.'],
+  ['unknown','Card not identified.','Try another card or a clearer frame.'],
+  ['ambiguous','Overlapping cards.','Move onto an exposed part of one card.'],
+  ['failed','Recognition unavailable.','Stop and start Scryframe to try again.'],
+ ]){
+  f.poll();f.replies.shift().resolve({...match,recognition:{kind,card:null},validForMs:0});await drain();
+  assert.equal(f.elements.get('#heading').textContent,heading);
+  assert.equal(f.elements.get('#description').textContent,description);
+ }
+ f.events.pagehide();
+});
+
+test('switching tabs cannot turn a runtime failure into an ordinary paused state',async()=>{
+ const f=await fixture();f.poll();f.replies.shift().resolve(match);await drain();f.elements.get('#pin').click();
+ f.poll();f.replies.shift().resolve({...match,phase:'paused',geometryReady:false,runtime:{...match.runtime,phase:'failed',detector:null,recognizer:null,references:0},recognition:{kind:'idle',card:null},validForMs:0});await drain();
+ assert.equal(f.elements.get('#preview').hidden,true);
+ assert.equal(f.elements.get('#heading').textContent,'Couldn’t start recognition.');
+ assert.match(f.elements.get('#description').textContent,/Stop and start/);
+ f.events.pagehide();
+});
+
+test('revisiting a card reuses its bounded session image cache and Stop clears it',async()=>{
+  let calls=0;const f=await fixture(async()=>{calls++;return new Blob(['image']);});
+  const state=id=>({...match,recognition:{kind:'match',card:{...card,id,imageUrl:`https://cards.scryfall.io/normal/front/${id}.jpg`}}});
+  for(const id of ['a','b','a']){f.poll();f.replies.shift().resolve(state(id));await drain();}
+  assert.equal(calls,2);
+  assert.equal(f.elements.get('#card-image').hidden,false);
+  const stop=f.elements.get('#stop').click();f.replies.shift().resolve(stopped);await stop;
+  f.poll();f.replies.shift().resolve({...state('a'),session:'session-2'});await drain();
+  assert.equal(calls,3);
+});
+
+test('session image cache evicts older cards and never restores another session download',async()=>{
+  let calls=0;const f=await fixture(async()=>{calls++;return new Blob(['image']);});
+  const state=id=>({...match,recognition:{kind:'match',card:{...card,id,imageUrl:`https://cards.scryfall.io/normal/front/${id}.jpg`}}});
+  for(const id of ['a','b','c','d','a','e','b']){f.poll();f.replies.shift().resolve(state(id));await drain();}
+  assert.equal(calls,6); // Revisit a keeps it recent; b is evicted on e.
+  f.poll();f.replies.shift().resolve({...state('a'),session:'new-session'});await drain();
+  assert.equal(calls,7);
+});
+
+test('Vintage restricted notice stays distinct from banned and clears on Stop',async()=>{
+ const f=await fixture();const activeRuntime={phase:'ready',releaseId:'4444444444444444',detector:'webgpu',recognizer:'webgpu',references:500};
+ f.poll();f.replies.shift().resolve({...match,runtime:activeRuntime,recognition:{kind:'match',card:{...card,restrictedInFormat:true}}});await drain();
+ assert.equal(f.elements.get('#format-status').hidden,false);
+ assert.equal(f.elements.get('#format-status').textContent,'Restricted in Vintage');
+ f.elements.get('#pin').click();f.poll();f.replies.shift().resolve({...ready,runtime:activeRuntime});await drain();
+ assert.equal(f.elements.get('#format-status').textContent,'Restricted in Vintage');
+ const stop=f.elements.get('#stop').click();f.replies.shift().resolve(stopped);await stop;
+ assert.equal(f.elements.get('#format-status').hidden,true);
+});
+
+test('Duel Commander restricted status describes the commander role, not a one-copy rule',async()=>{
+ const f=await fixture();const activeRuntime={phase:'ready',releaseId:'5555555555555555',detector:'webgpu',recognizer:'webgpu',references:500};
+ f.poll();f.replies.shift().resolve({...match,runtime:activeRuntime,recognition:{kind:'match',card:{...card,restrictedInFormat:true}}});await drain();
+ assert.equal(f.elements.get('#format-status').hidden,false);
+ assert.equal(f.elements.get('#format-status').textContent,'Banned as commander in Duel Commander');
+ f.events.pagehide();
+});
+
+
+test('preview attests its own window and pagehide disconnects its capture owner',async()=>{
+ const f=await fixture();
+ assert.equal(f.context.portName,'scryframe-preview');assert.equal(f.context.portMessage.windowId,7);
+ f.events.pagehide();assert.equal(f.context.portDisconnected,true);
+ const request=f.replies.find(value=>value.m.type==='panel-stop');
+ assert.equal(request.m.session,'session-1');request.resolve(stopped);await drain();
+});
+test('lost background port requests Stop for only the currently displayed session',async()=>{
+ const f=await fixture();f.context.portDisconnect();
+ assert.deepEqual(f.replies.map(value=>value.m.type),['panel-stop']);
+ assert.equal(f.replies[0].m.session,'session-1');f.replies[0].resolve(stopped);await drain();
 });

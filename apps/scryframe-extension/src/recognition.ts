@@ -2,7 +2,7 @@ import {guardHoverSelection} from './hover-selection.js';
 import type {PointerSample} from './geometry.js';
 export const MAX_RESULT_AGE_MS=2000;
 export type CardFace={name:string;artist:string;imageUrl:string|null};
-export type CardDetails={id:string;name:string;manaCost:string;typeLine:string;oracleText:string;artist:string;imageUrl:string|null;pageUrl:string|null;parentId?:string;otherFace?:CardFace;bannedInFormat?:true};
+export type CardDetails={id:string;name:string;manaCost:string;typeLine:string;oracleText:string;artist:string;imageUrl:string|null;pageUrl:string|null;parentId?:string;otherFace?:CardFace;bannedInFormat?:true;restrictedInFormat?:true};
 export type Prediction={kind:'idle'|'processing'|'unknown'|'ambiguous'|'match'|'failed';card:CardDetails|null};
 export const idlePrediction=():Prediction=>({kind:'idle',card:null});
 export function displayUrl(value:unknown,host:string):value is string {
@@ -16,13 +16,14 @@ export function cardDetails(value:unknown):value is CardDetails {
   if(!value || typeof value!=='object' || Array.isArray(value))return false;
   const c=value as Record<string,unknown>;
   if(c.bannedInFormat!==undefined && c.bannedInFormat!==true)return false;
+  if(c.restrictedInFormat!==undefined && c.restrictedInFormat!==true || c.bannedInFormat && c.restrictedInFormat)return false;
   if(c.parentId!==undefined && (typeof c.parentId!=='string' || !c.parentId || c.parentId.length>500))return false;
   if(c.otherFace!==undefined){
     if(!c.parentId || !c.otherFace || typeof c.otherFace!=='object' || Array.isArray(c.otherFace))return false;
     const face=c.otherFace as Record<string,unknown>;
     if(Object.keys(face).sort().join(',')!=='artist,imageUrl,name' || typeof face.name!=='string' || !face.name || face.name.length>500 || typeof face.artist!=='string' || face.artist.length>500 || (face.imageUrl!==null && !cardImageUrl(face.imageUrl)))return false;
   }
-  return Object.keys(c).length===8+Number(c.parentId!==undefined)+Number(c.otherFace!==undefined)+Number(c.bannedInFormat!==undefined) && ['id','name','manaCost','typeLine','oracleText','artist'].every(key=>typeof c[key]==='string' && c[key].length<=(key==='oracleText'?10000:500)) && !!c.id && !!c.name &&
+  return Object.keys(c).length===8+Number(c.parentId!==undefined)+Number(c.otherFace!==undefined)+Number(c.bannedInFormat!==undefined)+Number(c.restrictedInFormat!==undefined) && ['id','name','manaCost','typeLine','oracleText','artist'].every(key=>typeof c[key]==='string' && c[key].length<=(key==='oracleText'?10000:500)) && !!c.id && !!c.name &&
     (c.imageUrl===null || cardImageUrl(c.imageUrl)) &&
     (c.pageUrl===null || (displayUrl(c.pageUrl,'scryfall.com') && new URL(c.pageUrl).pathname.startsWith('/card/')));
 }

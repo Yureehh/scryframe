@@ -1,5 +1,6 @@
 import {OutlineView} from './outline-view.js';
 import {outlinePacket} from './outlines.js';
+import {fromWorker} from './messages.js';
 // Isolated world only; geometry reports never accept page messages or forward URLs.
 (() => {
   const marker = "scryframe-pointer-proof";
@@ -18,8 +19,39 @@ import {outlinePacket} from './outlines.js';
   let trackedVideo: HTMLVideoElement | null = null;
   let observedSize = "";
   const outlines=new OutlineView(()=>trackedVideo);
+  const twitch=location.hostname==='www.twitch.tv' || location.hostname==='twitch.tv';
+  const overlayStyles=new Map<HTMLIFrameElement,{value:string;priority:string}>();
+  let overlayPriority=true;
+  const overlayObserver=new MutationObserver(()=>syncOverlayPriority());
+  function restoreOverlay(frame:HTMLIFrameElement,style:{value:string;priority:string}) {
+    if(frame.style.getPropertyValue('pointer-events')==='none' && frame.style.getPropertyPriority('pointer-events')==='important'){
+      if(style.value)frame.style.setProperty('pointer-events',style.value,style.priority);
+      else frame.style.removeProperty('pointer-events');
+    }
+    overlayStyles.delete(frame);
+  }
+  function syncOverlayPriority() {
+    const frames=new Set<HTMLIFrameElement>();
+    if(twitch && session && overlayPriority){
+      for(const frame of document.querySelectorAll<HTMLIFrameElement>('.extensions-video-overlay-size-container iframe.extension-view__iframe')){
+        try{
+          if(new URL(frame.src).origin==='https://supervisor.ext-twitch.tv' && frame.closest('.video-player')?.querySelector('video') instanceof HTMLVideoElement)frames.add(frame);
+        }catch{/* Ignore frames without a valid supervisor origin. */}
+      }
+    }
+    for(const [frame,style] of overlayStyles)if(!frames.has(frame))restoreOverlay(frame,style);
+    for(const frame of frames){
+      if(!overlayStyles.has(frame))overlayStyles.set(frame,{value:frame.style.getPropertyValue('pointer-events'),priority:frame.style.getPropertyPriority('pointer-events')});
+      // Twitch's full-player overlay owns mouse events; retain its pixels, not its hit-test.
+      frame.style.setProperty('pointer-events','none','important');
+    }
+  }
+  function setOverlayPriority(enabled:boolean) {
+    overlayPriority=enabled;overlayObserver.disconnect();syncOverlayPriority();
+    if(twitch && session && enabled)overlayObserver.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','class']});
+  }
   let lastOutline=0;
-  const refreshTimer=setInterval(()=>{if(pointer && session)report(pointer);},500);
+  const refreshTimer=setInterval(()=>{if(pointer && session)report(pointer);},100);
   function mediaChanged(){send(null);invalidate();}
   function watchMedia(video:HTMLVideoElement,add:boolean){
     for(const event of ['seeking','seeked','emptied','loadedmetadata','playing']){
@@ -31,11 +63,15 @@ import {outlinePacket} from './outlines.js';
     const size = rect ? `${rect.left},${rect.top},${rect.width},${rect.height}` : "";
     if (size !== observedSize) { observedSize = size; invalidate(); }
   });
-  const mutationObserver = new MutationObserver(() => invalidate());
-  const send = (sample: unknown, reason = "outside") => { if (session) void chrome.runtime.sendMessage({target:"background", type:"pointer", sample, reason, session, geometryGeneration, sequence:++sequence}).catch(() => cleanup()); };
+  const mutationObserver = new MutationObserver(() => {if(pointer && session && report(pointer)===false)invalidate();});
+  const send = (sample: unknown, reason = "outside") => {
+    if(sample===null)outlines.clear();
+    try{if(session)void chrome.runtime.sendMessage({target:"background",type:"pointer",sample,reason,session,geometryGeneration,sequence:++sequence}).catch(()=>cleanup());}
+    catch{cleanup();}
+  };
   function restartHover() {
     clearTimeout(hoverTimer);hoverTimer=undefined;hoverAnchor=pointer;hoverSince=performance.now();
-    if(pointer && session)hoverTimer=setTimeout(()=>{hoverTimer=undefined;if(pointer && session)report(pointer);},350);
+    if(pointer && session)hoverTimer=setTimeout(()=>{hoverTimer=undefined;if(pointer && session)report(pointer);},120);
   }
   function invalidate() {
     outlines.clear();
@@ -76,35 +112,36 @@ import {outlinePacket} from './outlines.js';
       invalidate();return;
     }
     if(video.seeking || video.readyState<2){send(null);return;}
-    if (visualViewport && (visualViewport.scale !== 1 || visualViewport.offsetLeft !== 0 || visualViewport.offsetTop !== 0)) { send(null, "unsupported"); return; }
+    if (visualViewport && (visualViewport.scale !== 1 || visualViewport.offsetLeft !== 0 || visualViewport.offsetTop !== 0)) { send(null, "unsupported"); return false; }
     for (let element: Element | null = video; element; element = element.parentElement) {
       const transform = getComputedStyle(element).transform;
       // Some players retain scale(1); its computed identity leaves coordinates unchanged.
-      if (transform !== "none" && transform.replace(/\s/g, "") !== "matrix(1,0,0,1,0,0)") { send(null, "unsupported"); return; }
+      if (transform !== "none" && transform.replace(/\s/g, "") !== "matrix(1,0,0,1,0,0)") { send(null, "unsupported"); return false; }
     }
     const style = getComputedStyle(video);
-    if (!["contain", "cover", "fill"].includes(style.objectFit) || style.objectPosition !== "50% 50%" || [style.borderLeftWidth, style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.paddingLeft, style.paddingTop, style.paddingRight, style.paddingBottom].some(value => parseFloat(value) !== 0)) { send(null, "unsupported"); return; }
+    if (!["contain", "cover", "fill"].includes(style.objectFit) || style.objectPosition !== "50% 50%" || [style.borderLeftWidth, style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.paddingLeft, style.paddingTop, style.paddingRight, style.paddingBottom].some(value => parseFloat(value) !== 0)) { send(null, "unsupported"); return false; }
     const rect = video.getBoundingClientRect();
     const position=`${rect.left},${rect.top},${rect.width},${rect.height}`;
     if(position!==observedSize){observedSize=position;invalidate();return;}
     // fill is supported only when it preserves the source aspect ratio.
-    if (style.objectFit === "fill" && Math.abs(rect.width / rect.height / (video.videoWidth / video.videoHeight) - 1) > 0.01) { send(null); return; }
-    if(!hoverAnchor || performance.now()-hoverSince<350){send(null);return;}
+    if (style.objectFit === "fill" && Math.abs(rect.width / rect.height / (video.videoWidth / video.videoHeight) - 1) > 0.01) { send(null); return false; }
+    if(!hoverAnchor || performance.now()-hoverSince<120){send(null);return;}
     send({x:event.clientX, y:event.clientY, viewportWidth:innerWidth, viewportHeight:innerHeight,
       left:rect.left, top:rect.top, width:rect.width, height:rect.height, videoWidth:video.videoWidth, videoHeight:video.videoHeight, videoTime:Number.isFinite(video.currentTime)?video.currentTime:0, fit:style.objectFit === "cover" ? "cover" : "contain"});
   }
   function stop(message: unknown, sender: chrome.runtime.MessageSender,reply?:(value:unknown)=>void) {
-    if (sender.id !== chrome.runtime.id || sender.tab || sender.url !== chrome.runtime.getURL("background.js") || message === null || typeof message !== "object") return;
-    const m = message as {type?:unknown; session?:unknown;packet?:unknown};
+    if (!fromWorker(sender) || message === null || typeof message !== "object") return;
+    const m = message as {type?:unknown; session?:unknown;packet?:unknown;paused?:unknown};
     if(m.type==='clear-outlines' && Object.keys(m).length===2 && m.session===session){outlines.clear();reply?.({cleared:true});return;}
     if(m.type==='draw-outlines' && Object.keys(m).length===2 && outlinePacket(m.packet) && m.packet.session===session && m.packet.geometryGeneration===geometryGeneration && m.packet.sequence>=lastOutline && m.packet.sequence<=sequence){
       lastOutline=m.packet.sequence;reply?.({drawn:outlines.draw(m.packet,pointer)});return;
     }
-    if(m.type==='reset-hover' && Object.keys(m).length===2 && m.session===session){restartHover();send(null);outlines.highlight(null);return;}
+    if(m.type==='reset-hover' && Object.keys(m).length===3 && typeof m.paused==='boolean' && m.session===session){setOverlayPriority(!m.paused);restartHover();send(null);outlines.highlight(null);return;}
     if (m.type === "refresh-pointer" && Object.keys(m).length === 1) { pointer = null; invalidate(); }
     if (m.type === "stop-pointer" && Object.keys(m).length === 1) cleanup();
     if (m.type === "bind-pointer" && typeof m.session === "string" && m.session.length > 0 && m.session.length <= 128 && Object.keys(m).length === 2 && session === null) {
       session = m.session;
+      setOverlayPriority(true);
       // Opening browser UI can resize the tab before this listener is installed.
       invalidate();
     }
@@ -118,6 +155,7 @@ import {outlinePacket} from './outlines.js';
   function blur() { clearPointer(document.activeElement instanceof HTMLIFrameElement ? "embedded" : "unavailable"); }
   function cleanup() {
     outlines.clear();session = null;
+    setOverlayPriority(false);
     clearTimeout(pointerTimer);clearTimeout(hoverTimer);clearInterval(refreshTimer);
     if(trackedVideo)watchMedia(trackedVideo,false);
     resizeObserver.disconnect(); mutationObserver.disconnect();
@@ -130,6 +168,7 @@ import {outlinePacket} from './outlines.js';
     document.removeEventListener("pointerleave", leave);
     document.removeEventListener("pointerout", out, true);
     window.removeEventListener("blur", blur);
+    window.removeEventListener("pagehide", cleanup);
     document.removeEventListener(marker, cleanup);
     chrome.runtime.onMessage.removeListener(stop);
   }
@@ -138,6 +177,7 @@ import {outlinePacket} from './outlines.js';
   document.addEventListener("pointerleave", leave);
   document.addEventListener("pointerout", out, true);
   window.addEventListener("blur", blur);
+  window.addEventListener("pagehide", cleanup);
   window.addEventListener("resize", invalidate);
   document.addEventListener("scroll", invalidate, true);
   document.addEventListener("fullscreenchange", invalidate);

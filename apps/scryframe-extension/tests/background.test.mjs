@@ -7,13 +7,14 @@ const badges = new Map(), titles = new Map(), pointerStops = [];
 const forwarded = [];
 let captures = 0;
 const recognitionControls=[];
+const hoverResets=[];
 let delayPointerStatus = false;
 let holdNextStatus = false;
 let releaseStatus;
 globalThis.chrome = {
   runtime:{id:'owned',ContextType:{OFFSCREEN_DOCUMENT:'OFFSCREEN_DOCUMENT'},
     getContexts:async () => present ? [{}] : [], getURL:path => `chrome-extension://owned/${path}`,
-    onMessage:{addListener:fn => incoming = fn},
+    onConnect:{addListener:()=>{}},onMessage:{addListener:fn => incoming = fn},
     sendMessage:async m => {
       if(m.type==='recognition-control'){recognitionControls.push(m);return m.paused;}
       if (m.type === 'recognition-status') return {recognition:{kind:'idle',card:null},validForMs:0,recognitionPaused:false};
@@ -34,7 +35,7 @@ globalThis.chrome = {
   tabCapture:{getMediaStreamId:async () => {captures++; return 'token';}},
   scripting:{executeScript:async () => [{documentId:'document-1',result:{width:1000,height:700}}]},
   action:{onClicked:{addListener:fn => click = fn},setBadgeText:async m => badges.set(m.tabId,m.text),setTitle:async m => titles.set(m.tabId,m.title)},
-  tabs:{get:async id=>({id,windowId:1}),query:async () => [{id:1}],onActivated:{addListener:fn => activated = fn},onRemoved:{addListener:fn => removed = fn},onUpdated:{addListener:fn => updated = fn},sendMessage:async (id,m) => { if (m.type === 'stop-pointer') pointerStops.push(id); }},
+  tabs:{get:async id=>({id,windowId:1}),query:async () => [{id:1}],onActivated:{addListener:fn => activated = fn},onRemoved:{addListener:fn => removed = fn},onUpdated:{addListener:fn => updated = fn},sendMessage:async (id,m,options) => { if (m.type === 'stop-pointer') pointerStops.push(id);if(m.type==='reset-hover')hoverResets.push({id,message:m,options}); }},
 };
 await import('../dist/background.js');
 async function drain() { for (let i = 0; i < 30; i++) await new Promise(resolve => setImmediate(resolve)); }
@@ -330,6 +331,9 @@ test('only an exact panel with the current session can pause recognition',async(
   incoming(command,{id:'owned',url:tab.url,tab:{id:1},frameId:0,documentId:'document-1'},()=>{throw new Error('Page control accepted');});
   incoming({...command,session:'old'},panel,()=>{});await drain();assert.equal(recognitionControls.length,before);
   incoming(command,panel,()=>{});await drain();assert.equal(recognitionControls.length,before+1);assert.equal(recognitionControls.at(-1).session,state.session);
+  assert.deepEqual(hoverResets.at(-1),{id:1,message:{type:'reset-hover',session:state.session,paused:true},options:{documentId:'document-1'}});
+  incoming({...command,paused:false},panel,()=>{});await drain();
+  assert.equal(hoverResets.at(-1).message.paused,false);
   click(tab);await drain();
 });
 

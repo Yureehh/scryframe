@@ -2,9 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scryframe</title><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="popup.css"></head>
 <body><main>
 <header><img src="icons/icon-48.png" alt="" width="28" height="28"><span>Scryframe</span></header>
-<label for="format">Format</label>
-<select id="format" disabled><option value="modern">Modern</option><option value="standard">Standard</option><option value="pioneer">Pioneer</option></select>
-<p id="catalog-info" title="Snapshot date. Banned cards are included for historical games."></p>
+<p class="tagline">Your format. In focus.</p>
+<label for="format">Watching</label>
+<select id="format" disabled><option value="modern">Modern</option><option value="standard">Standard</option><option value="pioneer">Pioneer</option><option value="pauper">Pauper</option><option value="legacy">Legacy</option><option value="vintage">Vintage</option><option value="commander">Commander</option><option value="historic">Historic</option><option value="premodern">Premodern</option><option value="duel">Duel Commander</option></select>
+<p id="catalog-info" title="Card data snapshot. Banned cards remain available for historical games."></p>
 <button id="start" type="button" disabled>Start</button>
 <p id="message" role="status" aria-live="polite"></p>
+<a class="support-link" href="https://ko-fi.com/yureeh" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="Optional support for Yureeh / Strixia. Scryframe stays free."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h12v7a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 8h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v2m4-2v2"/></svg><span>Buy me a coffee</span></a>
 </main><script type="module" src="popup.js"></script></body></html>

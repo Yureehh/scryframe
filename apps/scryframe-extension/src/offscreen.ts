@@ -6,6 +6,8 @@ import {RuntimeHost} from "./runtime-host.js";
 import {runtimeConfig} from "./runtime-config.js";
 import {isSample, mapPointer} from "./geometry.js";
 import type {VideoSourceFrame} from './video-source.js';
+import {isFirefoxBuild} from './browser-platform.js';
+import type {TabSourceFrame} from './firefox-tab-source.js';
 
 import {fromWorker, offscreenMessage} from "./messages.js";
 
@@ -23,6 +25,7 @@ let geometryGeneration = 0;
 let geometryReady = false;
 let minimumTimestamp = -Infinity;
 let frame: {width:number; height:number; timestamp:number} | null = null;
+let directViewport={width:0,height:0};
 let geometryAbort = new AbortController();
 let geometryQueue = Promise.resolve();
 let recognition:Prediction=idlePrediction();
@@ -40,8 +43,8 @@ let lastAnalysisAt=-Infinity;
 function canAnalyze(){return !recognitionPaused && !analyzing && inference.state.phase==='ready' && phase==='ready' && geometryReady && performance.now()-lastAnalysisAt>=500;}
 function blockOutlinedSource(){outlineFault=true;outlinesEnabled=false;recognitionPaused=true;outlines=null;clearRecognition();}
 function clearRecognition(){recognition=idlePrediction();expires=0;pointerGeneration++;lastPointer='';}
-async function recognize(sample:PointerSample,direct?:VideoSourceFrame){
-  if(!canAnalyze() || !stream || outlineFault)return;
+async function recognize(sample:PointerSample,direct?:VideoSourceFrame|TabSourceFrame){
+  if(!canAnalyze() || (!stream && !isFirefoxBuild) || (isFirefoxBuild && !direct) || outlineFault)return;
   const age=direct?Date.now()-direct.capturedAt:0;
   if(age<0 || age>=MAX_RESULT_AGE_MS)return;
   analyzing=true;lastAnalysisAt=performance.now();
@@ -56,18 +59,23 @@ async function recognize(sample:PointerSample,direct?:VideoSourceFrame){
       bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
       if(bitmap.width!==direct.width || bitmap.height!==direct.height)throw new Error('Decoded source dimensions differ');
       snapshot=new VideoFrame(bitmap,{timestamp:0});
-    }else await freshFrame(media,{width:sample.viewportWidth,height:sample.viewportHeight},geometryAbort.signal,current=>{snapshot=current.clone();});
+    }else if(media)await freshFrame(media,{width:sample.viewportWidth,height:sample.viewportHeight},geometryAbort.signal,current=>{snapshot=current.clone();});
     if(!snapshot)return;
     if(token!==generation || epoch!==geometryGeneration || pointToken!==pointerGeneration || phase!=='ready'){snapshot.close();return;}
     const roi=direct?{left:0,top:0,width:direct.width,height:direct.height}:videoRegion(sample);
     const mapped=direct?mapPointer(sample,frame!.width,frame!.height):null;
     if(direct && !mapped)return;
-    const point=direct?{x:mapped!.videoX*direct.width/sample.videoWidth,y:mapped!.videoY*direct.height/sample.videoHeight}:{x:sample.x-roi.left,y:sample.y-roi.top};
+    let point=direct?{x:mapped!.videoX*direct.width/sample.videoWidth,y:mapped!.videoY*direct.height/sample.videoHeight}:{x:sample.x-roi.left,y:sample.y-roi.top};
+    if(direct?.source==='tab'){
+      const region=videoRegion(sample),sx=direct.width/sample.viewportWidth,sy=direct.height/sample.viewportHeight;
+      Object.assign(roi,{left:region.left*sx,top:region.top*sy,width:region.width*sx,height:region.height*sy});
+      point={x:(sample.x-region.left)*sx,y:(sample.y-region.top)*sy};
+    }
     if(performance.now()-started>=MAX_RESULT_AGE_MS)return;
-    source=direct?'video':'tab';
+    source=direct?.source??'tab';
     const result=await inference.analyze(snapshot,roi,point,direct?.videoTime??sample.videoTime??0);
     if(token!==generation || epoch!==geometryGeneration || phase!=='ready')return;
-    if(direct && result && outlinesEnabled && !recognitionPaused && session && performance.now()-started<MAX_RESULT_AGE_MS)outlines={session,geometryGeneration:epoch,sequence,sample,boxes:result.boxes,expiresAt:direct.capturedAt+MAX_RESULT_AGE_MS};
+    if(direct?.source==='video' && result && outlinesEnabled && !recognitionPaused && session && performance.now()-started<MAX_RESULT_AGE_MS)outlines={session,geometryGeneration:epoch,sequence,sample,boxes:result.boxes,expiresAt:direct.capturedAt+MAX_RESULT_AGE_MS};
     if(pointToken!==pointerGeneration)return;
     recognition=!result?{kind:'failed',card:null}:performance.now()-started<MAX_RESULT_AGE_MS?result.prediction:idlePrediction();
     expires=started+MAX_RESULT_AGE_MS;
@@ -134,8 +142,8 @@ function stop() {
   session = null; documentId = null; sequence = 0;
   return inference.stop();
 }
-function status() { return {tabId, phase, ended, session, documentId, sequence, geometryGeneration, geometryReady,source,outlinesEnabled,outlineFault, videoTracks:stream?.getVideoTracks().length ?? 0, audioTracks:stream?.getAudioTracks().length ?? 0, width:video.videoWidth, height:video.videoHeight}; }
-chrome.runtime.onMessage.addListener((message: unknown, sender, reply) => {
+function status() { return {tabId, phase, ended, session, documentId, sequence, geometryGeneration, geometryReady,source,outlinesEnabled,outlineFault, videoTracks:stream?.getVideoTracks().length ?? 0, audioTracks:stream?.getAudioTracks().length ?? 0, width:isFirefoxBuild?directViewport.width:video.videoWidth, height:isFirefoxBuild?directViewport.height:video.videoHeight}; }
+function receive(message: unknown, sender:chrome.runtime.MessageSender, reply:(value:unknown)=>void) {
   if (!fromWorker(sender) || !offscreenMessage(message)) return;
   const m = message;
   if (m.type === "status") { reply(status()); return; }
@@ -166,19 +174,24 @@ chrome.runtime.onMessage.addListener((message: unknown, sender, reply) => {
     reply(status()); return;
   }
   if (m.type === "geometry") {
-    if (phase !== "ready" || m.session !== session || m.documentId !== documentId || typeof m.geometryGeneration !== "number" || !Number.isSafeInteger(m.geometryGeneration) || m.geometryGeneration <= geometryGeneration || !stream) { reply({ready:false}); return; }
+    if (phase !== "ready" || m.session !== session || m.documentId !== documentId || typeof m.geometryGeneration !== "number" || !Number.isSafeInteger(m.geometryGeneration) || m.geometryGeneration <= geometryGeneration || (!stream && !isFirefoxBuild)) { reply({ready:false}); return; }
     const epoch = m.geometryGeneration, viewport = m.viewport, media = stream, token = generation;
     invalidateGeometry(epoch);
+    if(isFirefoxBuild){directViewport=viewport;frame={...viewport,timestamp:epoch};geometryReady=true;reply({ready:true,geometryGeneration:epoch});return;}
     const signal = geometryAbort.signal;
     geometryQueue = geometryQueue.then(async () => {
-      try { reply({ready:await configure(media, viewport, token, epoch, signal), geometryGeneration:epoch}); }
+      try { reply({ready:media!==null && await configure(media, viewport, token, epoch, signal), geometryGeneration:epoch}); }
       catch { reply({ready:false, geometryGeneration:epoch}); }
     });
     return true;
   }
   if(m.type==='video-frame'){
     if(m.session!==session || m.documentId!==documentId || m.geometryGeneration!==geometryGeneration || m.sequence!==sequence || !isSample(m.sample)){reply(null);return;}
-    if(m.frame===null){outlinesEnabled=false;outlines=null;if(outlineExposed){blockOutlinedSource();reply({source});return;}}
+    if(m.frame===null){outlinesEnabled=false;outlines=null;if(outlineExposed || isFirefoxBuild){blockOutlinedSource();reply({source});return;}}
+    if(m.frame?.source==='tab'){
+      if(outlineExposed){blockOutlinedSource();reply({source});return;}
+      outlinesEnabled=false;outlines=null;
+    }
     void recognize(m.sample,m.frame??undefined).then(()=>reply({source}),()=>reply(null));return true;
   }
   if (m.type === "pointer") {
@@ -190,7 +203,7 @@ chrome.runtime.onMessage.addListener((message: unknown, sender, reply) => {
     if(key!==lastPointer){clearRecognition();lastPointer=key;}
     if(point && isSample(m.sample)){if(m.source!=='video')void recognize(m.sample);}
     else clearRecognition();
-    reply({point, session, documentId, sequence, frameGeneration, geometryGeneration,requestFrame:!!point && m.source==='video' && canAnalyze()}); return;
+    reply({point, session, documentId, sequence, frameGeneration, geometryGeneration,requestFrame:!!point && (m.source==='video' || isFirefoxBuild) && canAnalyze()}); return;
   }
   if (m.type !== "start") return;
   const selected=m.format===undefined?runtimeConfig:formatRuntime(m.format);
@@ -200,6 +213,10 @@ chrome.runtime.onMessage.addListener((message: unknown, sender, reply) => {
   inference=new RuntimeHost(selected??null);
   phase = "starting"; tabId = m.tabId as number;
   session = m.session; documentId = m.documentId;
+  if(isFirefoxBuild){
+    directViewport=viewport;frame={...viewport,timestamp:0};geometryReady=true;source='video';
+    phase='ready';inference.start(m.session);reply(status());return;
+  }
   const token = generation;
   const videoConstraints = {mandatory:{chromeMediaSource:"tab", chromeMediaSourceId:m.streamId}} as unknown as MediaTrackConstraints;
   void navigator.mediaDevices.getUserMedia({audio:false, video:videoConstraints}).then(async media => {
@@ -219,4 +236,21 @@ chrome.runtime.onMessage.addListener((message: unknown, sender, reply) => {
     reply({error:error instanceof Error && (error.message.startsWith("No matching fresh capture frame:") || error.message === "Fresh track frames unavailable") ? `${error.message}; capture stopped` : "Video capture unavailable or denied"});
   });
   return true;
-});
+}
+if(!isFirefoxBuild)chrome.runtime.onMessage.addListener(receive);
+else{
+  const port=chrome.runtime.connect({name:'scryframe-runtime'});
+  port.onDisconnect.addListener(()=>{void stop();});
+  port.onMessage.addListener((value:unknown)=>{
+    if(!value || typeof value!=='object' || Array.isArray(value))return;
+    const packet=value as Record<string,unknown>;
+    if(Object.keys(packet).sort().join(',')!=='id,message' || !Number.isSafeInteger(packet.id) || (packet.id as number)<1)return;
+    receive(packet.message,{id:chrome.runtime.id,url:chrome.runtime.getURL('background.html')},result=>{
+      try{port.postMessage({id:packet.id,result});}catch{void stop();}
+    });
+  });
+  void chrome.windows.getCurrent().then(current=>{
+    if(current.id===undefined)throw Error('Preview window unavailable');
+    port.postMessage({windowId:current.id});
+  }).catch(()=>{port.disconnect();void stop();});
+}

@@ -2,6 +2,7 @@ import {runtimeFormats} from './runtime-config.js';
 import {loadCardImage} from './card-image.js';
 import {panelState, type PanelState} from './panel-protocol.js';
 import type {CardDetails} from './recognition.js';
+import {closePreview} from './browser-platform.js';
 const heading=document.querySelector<HTMLElement>('#heading')!;
 const status=document.querySelector<HTMLElement>('#status')!;
 const description=document.querySelector<HTMLElement>('#description')!;
@@ -40,6 +41,8 @@ for(const surface of [preview,pin]){
 }
 let selectedImage:string|null=null;
 let imageUrl:string|null=null;
+// Session-only: four validated images, at most 12 MiB; never persisted or prefetched.
+const imageCache=new Map<string,Blob>();
 let imageAbort=new AbortController();
 let imageDownload:{url:string;session:string|null;controller:AbortController;promise:Promise<Blob>}|null=null;
 function cancelImageDownload(){imageDownload?.controller.abort();imageDownload=null;}
@@ -70,16 +73,21 @@ async function loadImage(){
   const key=cardKey,url=selectedImage,signal=imageAbort.signal;
   imageButton.disabled=true;imageButton.hidden=true;imageStatus.textContent='Loading image…';
   try {
-    if(!imageDownload || imageDownload.url!==url || imageDownload.session!==session){
-      cancelImageDownload();const controller=new AbortController();
-      imageDownload={url,session,controller,promise:loadCardImage(url,controller.signal)};
+    let blob=imageCache.get(url);
+    if(!blob){
+      if(!imageDownload || imageDownload.url!==url || imageDownload.session!==session){
+        cancelImageDownload();const controller=new AbortController();
+        imageDownload={url,session,controller,promise:loadCardImage(url,controller.signal)};
+      }
+      blob=await imageDownload.promise;
     }
-    const blob=await imageDownload.promise;
     if(signal.aborted || key!==cardKey)return;
     imageUrl=URL.createObjectURL(blob);image.src=imageUrl;
     await image.decode();
     if(signal.aborted || key!==cardKey)return;
     if(image.naturalWidth>4096 || image.naturalHeight>4096)throw new Error('Image dimensions unsupported');
+    imageCache.delete(url);imageCache.set(url,blob);
+    if(imageCache.size>4)imageCache.delete(imageCache.keys().next().value!);
     image.hidden=false;imageStatus.textContent='';
   }catch {
     if(signal.aborted || key!==cardKey)return;
@@ -110,7 +118,7 @@ flip.addEventListener('click',()=>{
   flipped=!flipped;showFace();
 });
 function render(result:PanelState) {
-  if(result.session!==session || result.phase==='stopped')cancelImageDownload();
+  if(result.session!==session || result.phase==='stopped'){cancelImageDownload();imageCache.clear();}
   session=result.session; stop.disabled=session===null;recognitionPaused=result.recognitionPaused;
   outlinesEnabled=result.outlines?.enabled??false;
   outlines.hidden=result.runtime.phase==='disabled' || session===null;outlines.disabled=!result.outlines?.available || !!result.outlines?.failed;
@@ -124,6 +132,8 @@ function render(result:PanelState) {
   description.textContent=active ? (result.runtime.phase==='disabled'?'Your tab is being captured locally. Card recognition is not connected in this capture-only build.':'Hover a face-up card in the video. Overlapping or uncertain cards may remain unidentified.') : result.phase==='paused' ? 'Selection pauses while you use another tab.' : 'Click Scryframe in the toolbar on a video tab to start.';
   document.querySelector<HTMLElement>('#mode')!.textContent='';
   const found=result.recognition;
+  const previewBlocked=result.runtime.phase==='loading' || result.runtime.phase==='failed' || found.kind==='failed' || result.outlines?.failed;
+  if(previewBlocked)clearPreview();
   const incomingKey=found.card?`${result.session}:${found.card.id}`:'';
   if(incomingKey!==dismissedKey)dismissedKey='';
   const sameSession=cardKey && cardSession===result.session;
@@ -133,7 +143,7 @@ function render(result:PanelState) {
   }else if(isReading() && active && sameSession && incomingKey!==cardKey){
     heading.textContent=displayedName;
     document.querySelector<HTMLElement>('#mode')!.textContent='Reference · no longer live';
-  }else if(active && result.geometryReady && found.kind==='match' && found.card && incomingKey!==dismissedKey){
+  }else if(!previewBlocked && active && result.geometryReady && found.kind==='match' && found.card && incomingKey!==dismissedKey){
     const card=found.card,key=`${result.session}:${card.id}`;
     if(cardKey!==key){clearPreview();cardKey=key;cardSession=result.session;displayedCard=card;showFace();}
     preview.hidden=false;pin.disabled=false;heading.textContent=displayedName;
@@ -145,17 +155,20 @@ function render(result:PanelState) {
     clearPreview();
     if(active && result.runtime.phase!=='disabled')heading.textContent=({ambiguous:'Overlapping cards.',unknown:'Card not identified.',processing:'Looking at this card…',failed:'Recognition unavailable.',idle:'Move over a card.',match:'Move over a card.'})[found.kind];
   }
-  if(active && !result.geometryReady && !pinned){clearPreview();heading.textContent='Waiting for the video.';description.textContent='Play the video to refresh capture geometry. If it remains unavailable, stop and restart Scryframe.';}
+  if(active && !result.geometryReady && !pinned){clearPreview();heading.textContent='Waiting for the video.';description.textContent='Make sure a video is visible. If access does not return, stop and start Scryframe.';}
   if(recognitionPaused && preview.hidden)heading.textContent=result.outlines?.failed?'Restart Scryframe.':'Paused.';
   heading.hidden=!preview.hidden;description.hidden=!preview.hidden;
   const formatStatus=document.querySelector<HTMLElement>('#format-status')!;
   const format=Object.entries(runtimeFormats).find(([,config])=>config?.releaseId===result.runtime.releaseId)?.[0];
-  formatStatus.hidden=!displayedCard?.bannedInFormat || !format;
-  formatStatus.textContent=displayedCard?.bannedInFormat && format?`Banned in ${format[0]!.toUpperCase()}${format.slice(1)}`:'';
-  if(active && preview.hidden && result.runtime.phase==='loading'){heading.textContent='Preparing recognition…';description.textContent='This may take a moment the first time.';}
-  else if(active && preview.hidden && result.runtime.phase==='failed'){heading.textContent='Couldn’t start recognition.';description.textContent='Stop and start Scryframe to try again.';}
+  const restriction=displayedCard?.bannedInFormat?'Banned':displayedCard?.restrictedInFormat?(format==='duel'?'Banned as commander':'Restricted'):null;
+  formatStatus.hidden=!restriction || !format;
+  formatStatus.textContent=restriction && format?`${restriction} in ${format==='duel'?'Duel Commander':format[0]!.toUpperCase()+format.slice(1)}`:'';
+  if(session && preview.hidden && result.runtime.phase==='loading'){heading.textContent='Preparing recognition…';description.textContent='This may take a moment the first time.';}
+  else if(session && preview.hidden && result.runtime.phase==='failed'){heading.textContent='Couldn’t start recognition.';description.textContent='Stop and start Scryframe to try again.';}
   else if(!active && result.phase==='stopped'){heading.textContent='Ready when you are.';description.textContent='Start Scryframe from the toolbar on a video.';}
-  else if(active && preview.hidden && result.geometryReady && result.runtime.phase==='ready'){description.textContent=result.outlines?.failed?'Video access changed. Stop and start Scryframe again.':recognitionPaused?'Resume to identify cards.':'Hover a card in the video.';}
+  else if(session && preview.hidden && result.outlines?.failed){heading.textContent='Video access changed.';description.textContent='Stop and start Scryframe again.';}
+  else if(active && preview.hidden && found.kind==='failed'){heading.textContent='Recognition unavailable.';description.textContent='Stop and start Scryframe to try again.';}
+  else if(active && preview.hidden && result.geometryReady && result.runtime.phase==='ready'){description.textContent=recognitionPaused?'Resume to identify cards.':({ambiguous:'Move onto an exposed part of one card.',unknown:'Try another card or a clearer frame.',processing:'Keep the pointer still for a moment.',idle:'Hover a card in the video.',match:'Hover a card in the video.',failed:'Stop and start Scryframe to try again.'})[found.kind];}
 }
 async function refresh() {
   if (pending || stopping) return;
@@ -195,7 +208,7 @@ pause.addEventListener('click',async()=>{
 async function stopCapture():Promise<boolean>{
   if (stopping) return false;
   if (!session) return true;
-  stopping=true; revision++; stop.disabled=true;cancelImageDownload();clearPreview();heading.textContent='Stopping…';description.textContent='';
+  stopping=true; revision++; stop.disabled=true;cancelImageDownload();imageCache.clear();clearPreview();heading.textContent='Stopping…';description.textContent='';
   try {
     const result:unknown=await chrome.runtime.sendMessage({target:'background',type:'panel-stop',session});
     if (!panelState(result)) throw new Error('Stop not confirmed');
@@ -215,10 +228,22 @@ close.addEventListener('click',async()=>{
     if(!await stopCapture())return;
     const current=await chrome.windows.getCurrent();
     if(current.id===undefined)throw new Error('Window unavailable');
-    await chrome.sidePanel.close({windowId:current.id});
+    await closePreview(current.id);
   }catch{heading.hidden=false;description.hidden=false;heading.textContent='Could not close the panel.';description.textContent='Use the browser’s close button.';}
   finally{close.disabled=false;}
 });
+let previewPort:chrome.runtime.Port|null=null;
+let hidden=false;
+void chrome.windows.getCurrent().then(current=>{
+  if(hidden || current.id===undefined || current.id<0)return;
+  const port=chrome.runtime.connect({name:'scryframe-preview'});previewPort=port;
+  port.onDisconnect.addListener(()=>{
+    previewPort=null;
+    // Fail closed if the background connection disappears while this preview is active.
+    if(session)void chrome.runtime.sendMessage({target:'background',type:'panel-stop',session}).catch(()=>{});
+  });
+  port.postMessage({windowId:current.id});
+}).catch(()=>{});
 void refresh();
-const timer=setInterval(()=>void refresh(),200);
-window.addEventListener('pagehide',()=>{clearInterval(timer);cancelImageDownload();clearPreview();},{once:true});
+const timer=setInterval(()=>void refresh(),100);
+window.addEventListener('pagehide',()=>{hidden=true;previewPort?.disconnect();clearInterval(timer);cancelImageDownload();imageCache.clear();clearPreview();},{once:true});

@@ -4,7 +4,7 @@ declare module 'cardvision-browser' {
   export interface LoadedRelease {
     release:{id:string;bank:{entryCount:number};runtime:{analysisWidth:{min:number;max:number}}};
     backend:{detector:'webgpu'|'wasm';recognizer:'webgpu'|'wasm'};
-    pipeline:{reset():void;analyze(frame:ImageData,videoTime?:number):Promise<FrameAnalysis>};
+    pipeline:{reset():void;analyze(frame:ImageData,videoTime?:number,point?:{x:number;y:number}):Promise<FrameAnalysis>};
     dispose():Promise<void>;
   }
   export function loadRelease(url:string,options:{wasmPaths:string;deps:{fetchFn:(url:string)=>Promise<{ok:boolean;status:number;arrayBuffer():Promise<ArrayBuffer>}>}}):Promise<LoadedRelease>;
