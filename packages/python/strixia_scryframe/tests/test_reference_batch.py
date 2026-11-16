@@ -531,3 +531,65 @@ def test_connection_closed_uses_only_the_existing_three_attempts(
         with pytest.raises(RemoteDisconnected):
             batch.download(response.url, target)
         assert calls == 3 and not target.exists()
+
+
+def test_artwork_requires_exact_approval_and_stops_at_total_budget(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import hashlib
+    import uuid
+
+    rows = [
+        {
+            "parent_id": f"oracle:{i}",
+            "printing_id": str(uuid.UUID(int=i)),
+            "image_url": f"https://cards.scryfall.io/art_crop/{i}.jpg",
+            "lang": "en",
+            "face": 0,
+        }
+        for i in range(500)
+    ]
+    plan = {
+        "references": rows,
+        "deficits": [],
+        "limits": {
+            "references": 500,
+            "image_bytes": batch.MAX_TOTAL,
+            "per_image_bytes": batch.MAX_IMAGE,
+            "free_reserve_bytes": batch.RESERVE,
+        },
+    }
+    proposal = tmp_path / "proposal.json"
+    proposal.write_text(json.dumps(plan))
+    approval = tmp_path / "approval.json"
+    approval.write_text(json.dumps({"approved": True, "manifest_sha256": "wrong"}))
+    with pytest.raises(ValueError, match="approved pilot"):
+        batch.acquire_artwork(proposal, approval, tmp_path / "rejected")
+    approval.write_text(
+        json.dumps(
+            {
+                "approved": True,
+                "manifest_sha256": hashlib.sha256(proposal.read_bytes()).hexdigest(),
+            }
+        )
+    )
+    monkeypatch.setattr(batch.importlib, "import_module", lambda _: SimpleNamespace())
+    monkeypatch.setattr(batch.time, "sleep", lambda _: None)
+    monkeypatch.setattr(batch, "validate_image", lambda *_: {"width": 1, "height": 1})
+    calls = []
+
+    def download(
+        url: str, target: Path, *, maximum: int, client: object
+    ) -> dict[str, object]:
+        calls.append(maximum)
+        target.write_bytes(b"owned")
+        return {"bytes": 1024**2, "sha256": "owned-fixture"}
+
+    monkeypatch.setattr(batch, "download", download)
+    output = tmp_path / "bounded"
+    with pytest.raises(ValueError, match="byte budget exhausted"):
+        batch.acquire_artwork(proposal, approval, output)
+    assert len(calls) == 128
+    assert calls[-1] == 1024**2
+    assert not output.exists()
+    assert not list(tmp_path.glob(".scf-artwork-*"))

@@ -174,11 +174,15 @@ def main() -> int:
     parser.add_argument("--complete-approval", type=Path)
     parser.add_argument("--opening-budget", type=Path)
     parser.add_argument("--base", type=Path)
+    parser.add_argument("--artwork-proposal", type=Path)
+    parser.add_argument("--artwork-approval", type=Path)
     args = parser.parse_args()
     stage = None
     published = False
     job_started = time.monotonic()
     try:
+        if args.output.resolve().is_relative_to(Path(__file__).resolve().parents[2]):
+            raise ValueError("output must remain outside Git")
         if args.complete_approval is not None and args.opening_budget is None:
             raise ValueError("complete build requires the approved opening budget")
         if args.base is not None and args.complete_approval is None:
@@ -210,6 +214,35 @@ def main() -> int:
         reference_bytes = (args.references / "references.json").read_bytes()
         reference_report = json.loads(reference_bytes)
         references = reference_report["references"]
+        artwork_hash = None
+        if reference_report.get("reference_mode") == "artwork":
+            if args.artwork_proposal is None or args.artwork_approval is None:
+                raise ValueError("artwork bank requires its separate approved proposal")
+            artwork_bytes = args.artwork_proposal.read_bytes()
+            artwork_hash = hashlib.sha256(artwork_bytes).hexdigest()
+            consent = json.loads(args.artwork_approval.read_text())
+            proposal = json.loads(artwork_bytes)
+            expected = {r["printing_id"]: r for r in proposal["references"]}
+            if (
+                consent.get("approved") is not True
+                or consent.get("manifest_sha256") != artwork_hash
+                or reference_report.get("manifest_sha256") != artwork_hash
+                or reference_report.get("approval_sha256")
+                != hashlib.sha256(args.artwork_approval.read_bytes()).hexdigest()
+                or len(references) != 500
+                or len(expected) != 500
+                or {r["printing_id"] for r in references} != expected.keys()
+                or any(
+                    any(
+                        r[key] != expected[r["printing_id"]][key]
+                        for key in expected[r["printing_id"]]
+                    )
+                    for r in references
+                )
+            ):
+                raise ValueError("artwork bank inputs differ from approved proposal")
+        elif args.artwork_proposal is not None or args.artwork_approval is not None:
+            raise ValueError("artwork approval cannot label full-card references")
         projection_bytes = (args.catalog / "cardvision.json").read_bytes()
         projection = json.loads(projection_bytes)
         complete = args.complete_approval is not None
@@ -264,6 +297,13 @@ def main() -> int:
             started = time.monotonic()
 
             def build_progress(done: int, total: int) -> None:
+                if (
+                    artwork_hash is not None
+                    and shutil.disk_usage(stage).free < 2 * 1024**3
+                ):
+                    raise ValueError(
+                        "artwork builder free-disk reserve would be crossed"
+                    )
                 if (
                     approved is not None
                     and done % 128 == 0
@@ -332,6 +372,8 @@ def main() -> int:
                 raise ValueError("bank/image consumer round trip failed")
             report: dict[str, Any] = {
                 "schema_version": 1,
+                "reference_mode": reference_report.get("reference_mode", "full-card"),
+                "artwork_proposal_sha256": artwork_hash,
                 "complete_inventory_sha256": reference_report.get(
                     "complete_inventory_sha256"
                 ),

@@ -54,6 +54,8 @@ def main() -> int:
     stage: Path | None = None
     published = False
     try:
+        if args.output.resolve().is_relative_to(Path(__file__).resolve().parents[2]):
+            raise ValueError("output must remain outside Git")
         core = importlib.import_module("cardvision.core.onnx")
         np = importlib.import_module("numpy")
         onnx = importlib.import_module("onnx")

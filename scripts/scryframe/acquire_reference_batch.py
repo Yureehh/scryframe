@@ -673,10 +673,105 @@ def inventory_main() -> int:
         return 1
 
 
+def acquire_artwork(proposal: Path, approval: Path, output: Path) -> dict[str, Any]:
+    """Acquire only the separately approved, hashed artwork pilot using this downloader."""
+    raw = proposal.read_bytes()
+    plan = json.loads(raw)
+    consent = json.loads(approval.read_text())
+    rows = plan["references"]
+    if (
+        consent.get("approved") is not True
+        or consent.get("manifest_sha256") != hashlib.sha256(raw).hexdigest()
+        or len(rows) != 500
+        or len({r["parent_id"] for r in rows}) != 500
+        or len({r["printing_id"] for r in rows}) != 500
+        or plan.get("deficits")
+        or plan["limits"]
+        != {
+            "references": 500,
+            "image_bytes": MAX_TOTAL,
+            "per_image_bytes": MAX_IMAGE,
+            "free_reserve_bytes": RESERVE,
+        }
+    ):
+        raise ValueError("artwork inputs differ from approved pilot")
+    for row in rows:
+        validate_url(row["image_url"])
+        if (
+            row["lang"] != "en"
+            or row["face"] != 0
+            or not re.fullmatch(r"[0-9a-f-]{36}", row["printing_id"])
+            or not urlsplit(row["image_url"]).path.startswith("/art_crop/")
+        ):
+            raise ValueError("invalid artwork reference")
+    destination = output.resolve()
+    if destination.is_relative_to(Path(__file__).resolve().parents[2]):
+        raise ValueError("artwork output must remain outside Git")
+    if output.exists() or output.is_symlink():
+        raise FileExistsError(output)
+    image: Any = importlib.import_module("PIL.Image")
+    image.MAX_IMAGE_PIXELS = MAX_PIXELS
+    stage = Path(tempfile.mkdtemp(prefix=".scf-artwork-", dir=output.parent))
+    client = PersistentImages()
+    try:
+        (stage / "images").mkdir()
+        records = []
+        total = 0
+        for index, row in enumerate(rows, 1):
+            if shutil.disk_usage(stage).free < RESERVE + MAX_IMAGE:
+                raise ValueError("2 GiB artwork reserve would be crossed")
+            remaining = MAX_TOTAL - total
+            if remaining <= 0:
+                raise ValueError("artwork byte budget exhausted")
+            target = stage / "images" / (row["printing_id"] + ".image")
+            record = download(
+                row["image_url"],
+                target,
+                maximum=min(MAX_IMAGE, remaining),
+                client=client,
+            )
+            total += record["bytes"]
+            record.update(validate_image(target, image))
+            record.update(row)
+            record.update(path="images/" + target.name, surface=0)
+            records.append(record)
+            if index % 10 == 0:
+                try:
+                    print(f"artwork references: {index}/500", flush=True)
+                except BrokenPipeError:
+                    pass
+            time.sleep(0.125)
+        report = {
+            "schema_version": 1,
+            "reference_mode": "artwork",
+            "manifest_sha256": hashlib.sha256(raw).hexdigest(),
+            "approval_sha256": hashlib.sha256(approval.read_bytes()).hexdigest(),
+            "references": records,
+            "total_bytes": total,
+            "distribution_approved": False,
+        }
+        with (stage / "references.json").open("x") as stream:
+            json.dump(report, stream, indent=2)
+        output.symlink_to(stage.name, target_is_directory=True)
+        return report
+    finally:
+        client.close()
+        if not output.is_symlink() or output.resolve() != stage:
+            shutil.rmtree(stage)
+
+
 def main() -> int:
     """Publish one complete private batch; never overwrite an existing generation."""
     if "--inventory" in sys.argv[1:]:
         return inventory_main()
+    if "--artwork-proposal" in sys.argv[1:]:
+        parser = argparse.ArgumentParser(description="Approved private artwork pilot")
+        parser.add_argument("--artwork-proposal", type=Path, required=True)
+        parser.add_argument("--approval", type=Path, required=True)
+        parser.add_argument("--output", type=Path, required=True)
+        args = parser.parse_args()
+        acquire_artwork(args.artwork_proposal, args.approval, args.output)
+        return 0
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="selected raw Scryfall JSONL")
     parser.add_argument("names", type=Path, help="provenance JSON with a names list")
