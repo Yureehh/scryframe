@@ -1,5 +1,14 @@
 # Scryframe 1.0.0 — percorso minimo verso Chrome Web Store
 
+Aggiornamento 1 novembre: Arena è esclusa dai requisiti del prodotto, anche futuri.
+MTGO e tabletop sono il focus corrente; Endstep ha prove separate. Per browser e
+OS fa fede il [piano aggiornato](browser-roadmap-20261101.md).
+
+Aggiornamento 28 ottobre: SCF-115/116/117 accettate Done; delle 37 voci residue,
+8 sono consegne, 6 contenitori e 23 successive/condizionali. Il lotto corrente è
+nella [checklist condivisa](viewer-checklist-20261028.md); stato soltanto sulla board.
+I conteggi a 40 e gli undici deliverable descrivono il piano prima di queste chiusure.
+
 ## Decisioni e stato
 
 Il proprietario seleziona Chrome Web Store pubblico e ricercabile come primo canale,
@@ -85,8 +94,8 @@ Brave usa la stessa pagina Chrome Web Store.
 
 ## Cosa non aggiungiamo alla v1
 
-Training o geometria aggiuntiva senza evidenza, altri formati, MTGA/MTGO/Endstep
-come domini certificati, updater completo, profiling/soak prolungati, Firefox,
+Training o geometria aggiuntiva senza evidenza, ulteriori formati non verificati,
+certificazioni di player non provati, updater completo, profiling/soak prolungati, Firefox,
 Safari, Edge o dashboard Strixia/Lyceum. Queste storie conservano ID e ambito per
 quando avranno un consumatore o un problema reale. Stop, freschezza e sicurezza
 non sono fra i tagli.

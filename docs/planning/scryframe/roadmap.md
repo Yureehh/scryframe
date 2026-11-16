@@ -1,13 +1,142 @@
+# Seguito operativo — 16 novembre 2026
+
+146/147 e aggiornamento/ripristino 112 accettati. Il candidato Paupergeddon è
+promosso privatamente in Chrome/Brave con i controlli precedenti disattivati e
+conservati. La 1.0.2 è stata inviata a Google dopo autorizzazione sull’esatto ZIP;
+conferma di invio osservata, pubblicazione non ancora confermata.
+[Artefatto e stato verificato](followup-20261116.md). Il copy naturale è osservato nella scheda
+pubblica e 148 è accettata. [Board](kanban.md).
+[Confronto e promozione](paupergeddon-recovery-20261113.md),
+[ciclo di aggiornamento/ripristino](update-rollback-20261116.md).
+149 resta rinviata; Firefox, Safari, training e misure native restano nelle
+condizioni scelte dal proprietario. Le sequenze sotto sono cronologia.
+
+# Seguito operativo — 13 novembre 2026
+
+**1.0.1 pubblicata e ricercabile:** versione e Add to Chrome verificati nel
+dashboard autenticato e nella pagina pubblica. Il proprietario riferisce successo
+dell’installazione dallo store e accetta SCF-122. [Evidenze](release-finalization-20261112.md).
+Il proprietario rinvia Firefox ed esclude Safari: 127 rimane nel backlog,
+128–130 non pianificate; 131/132 procedono solo per browser/canali effettivamente
+selezionati. Non serve un altro upload Google. Rapidità v1 già accettata;
+misure native rinviate, training non pianificato. Kit creator pronto.
+
+La sequenza del 3 novembre e le altre sezioni datate sotto sono storico.
+
+# Seguito operativo — 3 novembre 2026 (storico)
+
+Scryframe 1.0.0 con Ko-fi è stata inviata al Chrome Web Store: **Pending review**,
+pubblicazione automatica dopo approvazione. [Registro e artefatto](store-submission-20261102.md#invio-confermato--3-novembre-2026).
+122 resta aperta fino a disponibilità effettiva e prova finale del proprietario.
+Nessuna data di approvazione promessa; richieste o rifiuti Google vanno valutati
+sull’artefatto inviato senza modificare silenziosamente il pacchetto in revisione.
+Le sequenze datate sotto sono storiche.
+
 # Scryframe delivery roadmap
 
-## Current route — 2026-10-27
+**Aggiornamento storico del 2 novembre:** [SCF-051 accettata, privacy pubblicata e ZIP caricato](store-submission-20261102.md). Bozza creata: testi, icona, due immagini, privacy e istruzioni salvati; certificazioni finali pendenti, nessun invio/pubblicazione dell’estensione. Le note preparatorie sotto restano storiche.
+
+<a id="percorso-corrente--2-novembre-2026"></a>
+
+## Percorso storico — 2 novembre 2026
+
+La [board per macroaree](kanban.md#situazione-e-macroaree--2-novembre-2026)
+riordina tutti i 97 record, compresi i contenitori e le consegne accettate;
+nessuno stato o prerequisito è cambiato nel riordino.
+
+1. **Controllo Windows soddisfatto:** il proprietario riferisce successo su Brave,
+   con versioni non note. [Riscontro e protocollo](../../runbooks/scryframe/windows-smoke-test.md),
+   [review mirata](../../audits/scryframe-windows-release-20261102.md). Gli altri
+   browser restano non verificati, senza una seconda campagna richiesta ora.
+2. **051 → 122:** completare le decisioni sugli artefatti esatti e preparare la
+   prima uscita pubblica/ricercabile sul Chrome Web Store. Account registrato e
+   quota pagata dal proprietario; nome Yureeh e dichiarazione non-trader salvati.
+   Due immagini dimostrative preparate; URL privacy e autorizzazione del
+   pacchetto/immagini restano da completare prima dell’upload.
+3. **105/108/137/041 concluse:** [accettazione funzionale v1](v1-functional-acceptance-20261102.md)
+   registrata. 120/121/050 restano accettate nei rispettivi ambiti; il seguito
+   quantitativo e le celle estese sono in 123, senza nuovi pass inventati.
+4. **Dopo il riscontro:** scegliere il miglioramento del modello giustificato
+   dagli errori, con piano/budget separati. 031 è il contenitore della valutazione,
+   non un obbligo di addestrare entrambi i modelli prima della v1.
+5. **Port e seguito:** Firefox 126/127, Safari 128–130 e matrice/rilascio 131/132
+   per la combinazione effettivamente scelta. Prestazioni/manutenzione 110–114/123
+   e Strixia/Lyceum 133–135/060 seguono le proprie dipendenze, senza un nuovo backend.
+
+Arena rimane esclusa dai requisiti. I dieci cataloghi sono consegnati; nessuna
+nuova acquisizione, training o pubblicazione è implicita. Le sequenze precedenti
+sotto sono storiche e non prevalgono su questa direzione.
+
+<a id="percorso-corrente--1-novembre-2026"></a>
+
+## Percorso storico — 1 novembre 2026
+
+Rapidità v1 accettata; Arena esclusa dai requisiti, non rinviata a una futura release. [Piano dettagliato](next-release-increment-20261101.md):
+118 tecnica accettata → feedback manuale 105/108/120 → revisione 137/041 →
+121 e 050 → autorizzazione esatta 051 → pubblicazione 122. Profilazione 110 rinviata.
+[Punto browser e ordine proposto](browser-roadmap-20261101.md): verifica Windows
+Chrome/Brave, Edge, completamento Firefox, poi Safari macOS. I port non bloccano
+il primo canale Chromium; nessun supporto viene dichiarato senza prove reali.
+Le dieci pool sono integrate e la consegna 145 è accettata; nessun altro download richiesto.
+[Dossier preparatorio](release-gates-preparation-20261101.md) e
+[matrice tecnica 118](browser-regression-20261101.md). Le sezioni datate sotto sono
+storico: non riaprono consegne accettate né autorizzano training o pubblicazione.
+
+
+## Prossimo lotto proposto — 2026-10-30
+
+[Espansione formati e prossime consegne](format-expansion-and-storage-20261030.md#prossimo-lotto-proposto--30-ottobre):
+SCF-145 A prepara il delta Pauper senza immagini; SCF-105/118 raccolgono un'unica
+prova breve della build corretta, con riscontri digitali in SCF-108. Seguono
+feedback UX SCF-120/137 e review del contenitore SCF-041 dopo accettazione dei figli.
+Historic, Commander, Premodern e Duel Commander sono richiesti separatamente,
+oltre a Pauper/Legacy/Vintage; nessuno è già abilitato. Nessun download, cambio
+soglie, stato o pubblicazione implicito in questo aggiornamento del piano.
+La sequenza pubblica resta SCF-121 → SCF-050 → SCF-051 → SCF-122, con gli altri
+prerequisiti della board. Espansione completa e port non bloccano la prima
+uscita Chromium. Le sezioni datate sotto conservano le decisioni precedenti.
+
+## Current route — 2026-10-28
 
 Private Chromium 1.0.0 is delivered; the first public destination is a searchable
 Chrome Web Store page, also installable by Brave users. Follow the
 [release plan](release-plan-20261027.md) and [canonical board](kanban.md).
-Eleven delivery stories remain for that release, not forty feature implementations.
+Eight delivery stories remain for that release, not 37 feature implementations.
 Six records summarize scope/review and 23 remain conditional or post-v1.
+SCF-105/118/120 are started together for owner testing, technical regression and
+beta preparation; SCF-106/119 are delivered for review. Follow the
+[shared checklist and technical-work grouping](viewer-checklist-20261028.md) and
+[delivery evidence](viewer-delivery-20261028.md). Sharing model/bank packages with
+friends still needs the artifact-rights decision. No dependency is silently waived.
 The dated sequence below is historical and does not restart completed milestones.
+
+### Priorità concordate dopo il lotto prove — 28 ottobre
+
+1. Proseguire le prove personali SCF-105/118/120 e la review di SCF-106/119.
+   I gate dello store restano validi: pubblicare quando il pacchetto è pronto.
+2. Come prossimo lavoro dell'assistente, riconciliare i contenitori con le prove:
+   SCF-020 è verificabile sui figli; SCF-041 attende 105/106; SCF-050 attende beta
+   e validazione pubblica. SCF-137 raccoglie il feedback UX nella 120. Non sono
+   sei nuove implementazioni: 031 segue il training, 060 segue Strixia/Lyceum.
+3. Dopo i primi feedback è previsto un esperimento di adattamento mirato, con
+   diagnosi della componente e piano dati/budget separato. Non addestrare entrambi
+   i modelli per principio; promozione subordinata al confronto con la baseline.
+   Non riaprire le prove pilota già concluse né imporre training prima della v1.
+4. Espansioni catalogo (145) e validazione digitale (108) rimangono distinte:
+   Modern/Standard/Pioneer hanno già pool private; Vintage/Historic e altri formati
+   richiedono inventario/prove propri. Ambito aggiornato il 1 novembre: digitale
+   significa MTGO/Endstep; Arena è esclusa. Non è un'integrazione con account o API dei client.
+5. Portabilità confermata come sviluppo futuro: Edge, Firefox su Windows/macOS e
+   Safari su macOS, con prove per browser/OS; Safari Windows non è un target.
+   Non dichiarare supporto dalla sola generazione di un pacchetto.
+6. Prestazioni ulteriori e manutenzione pianificata (110–114/123) dopo il percorso
+   funzionale e il feedback; crash, Stop e sicurezza restano correzioni immediate.
+7. Integrare il prodotto verificato in Strixia/Lyceum (133–135/060) quando il
+   proprietario ne accetta il comportamento, usando release/risultati reali e senza
+   rendere l'estensione dipendente da un backend.
+
+Questa sequenza registra priorità e ambiti: non accetta storie, avvia training,
+acquisizioni, port o pubblicazione implicitamente. Stato sempre sulla board.
 
 
 Current execution order is the [owner-approved beta plan](implementation-plan-beta-20261025.md):

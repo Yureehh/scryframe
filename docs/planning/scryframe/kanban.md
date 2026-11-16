@@ -30,8 +30,8 @@ Missing future prerequisites leave cards Backlog, not automatically Blocked or O
 - SCF-041 needs SCF-105/106 plus **SCF-020 OR SCF-031**, using the owner-selected
   accepted artifact route. SCF-099 can integrate the verified baseline while training
   remains unselected; no training is a capture prerequisite.
-- SCF-132 reviews/releases **one selected port at a time**: Edge SCF-124, Firefox
-  SCF-127, or Safari SCF-130, plus the corresponding cells of SCF-131 and a fresh
+- SCF-132 reviews/releases **one selected port at a time**: Edge SCF-124 or Firefox
+  SCF-127 (postponed), plus the corresponding cells of SCF-131 and a fresh
   per-port publication decision under SCF-051's policy. An unfinished port does not
   gate another approved port or the initial Chromium release.
 
@@ -39,9 +39,444 @@ Each ID has a board anchor for direct card-to-board navigation. IDs reflect crea
 order: original milestone IDs were preserved, and split stories begin at SCF-061.
 Dependencies determine execution order; numerical order does not.
 
+<a id="situazione-e-macroaree--12-novembre-2026"></a>
+
+## Situazione e macroaree — 16 novembre 2026
+
+[Recap delle richieste dall’11 novembre](recap-20261113.md). Il nuovo bug di
+riconoscimento, copy e trailer sono consegne 146–149, non chiusure implicite di 123.
+
+**101 record: 86 Done, 0 In Progress, 0 In Review, 8 Backlog, 1 Post rilascio, 6 Non pianificate.**
+Restano 15 record aperti, inclusi i contenitori: non sono tutte nuove funzionalità
+necessarie prima dello store. Il riordino ha conservato ID, priorità e dipendenze;
+051 è accettata per il pacchetto esatto e 122 è conclusa dopo la prova dallo store. Le tabelle di
+stato sotto sono i record canonici; questa mappa li
+raggruppa per scopo, indipendentemente dal vecchio numero o epic.
+
+| Macroarea | Done | In Progress | In Review | Backlog | Seguito |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Rilascio, licenze e supporto | 11 | 0 | 0 | 1 | 1.0.1 pubblicata e installazione accettata; 122 Done; 123 continuativa post rilascio. |
+| Riconoscimento e UX | 14 | 0 | 0 | 0 | 105/108/137/041 accettate nel perimetro funzionale v1; seguito esteso/quantitativo in 123. |
+| Cataloghi, formati e riferimenti | 17 | 0 | 0 | 0 | Dieci pool aggiornate al 12 novembre, immagini eliminate; 1.0.1 verificata in Brave e pubblicata il 13 novembre. |
+| Valutazione e modelli | 19 | 0 | 0 | 0 | 031/096/098 sospese nella sezione Non pianificate; nessun training avviato. |
+| Fondazione, cattura e sicurezza | 15 | 0 | 0 | 0 | Fondazione e percorso di cattura consegnati, con i limiti delle evidenze datate. |
+| Prestazioni e manutenzione tecnica | 2 | 0 | 0 | 3 | 110–114 dopo la v1 o su problema misurato; la rapidità attuale è accettata. |
+| Browser e sistemi operativi | 4 | 0 | 0 | 3 | Firefox 127 rinviata; Safari escluso dal perimetro e non pianificato; Opera solo documentale. |
+| Strixia e Lyceum | 4 | 0 | 0 | 1 | 133–135 accettate nel perimetro documentale; 060 conserva sito/dashboard futuri. |
+
+Le tre voci di training sospese, le tre Safari escluse e la voce continuativa post rilascio sono
+separate dai conteggi della tabella per macroarea.
+
+Consegna corrente: [verifiche finali, pulizia e 1.0.2 inviata alla revisione](followup-20261116.md).
+La 1.0.1 resta pubblicata; il candidato accettato è attivo privatamente.
+Il proprietario rinvia le misure native 110/114 il 12 novembre («Rimandiamo le
+misure, continuo a usare Brave»). Preparazione conservata; build installata intatta.
+Le prove aggiuntive non chiudono automaticamente profilazione, soak, rollback o
+distribuzione dei port. Le accettazioni precedenti restano legate ai loro artefatti.
+
+### Ordine operativo corrente
+
+Il lotto 147/146/148 e il ripristino 112 sono accettati. Il trailer 149 è
+rinviato dal proprietario. Nell’ambito della manutenzione 123, la 1.0.2 è stata
+inviata a Google dopo autorizzazione esplicita sull’esatto ZIP. Conferma di invio
+osservata; pubblicazione non ancora confermata. Gli eseguibili sono quelli del
+candidato privato approvato.
+[Artefatto e gate rimasti](followup-20261116.md). Le decisioni datate sotto sono
+cronologia e non riaprono storie accettate.
+
+Decisione del proprietario del 12 novembre: SCF-126 accettata nel perimetro
+delle fixture native; SCF-127 conserva siti pubblici, zoom/fullscreen, Windows e
+distribuzione. Safari rinviato: SCF-128 torna nel backlog, preflight conservato;
+SCF-129/130 non vengono avviate e Xcode non viene installato.
+
+Decisione successiva del 13 novembre: «posticipiamo firefox, e escludiamo safari».
+127 torna Backlog con le nuove prove macOS conservate; 128–130 diventano Non
+pianificate, senza Done fittizi. 131 certifica soltanto le combinazioni davvero
+pubblicizzate; Firefox è un ramo futuro e Safari non è più una dipendenza.
+La 1.0.1 risulta Published nel dashboard e nella pagina pubblica, con Add to Chrome;
+122 è accettata dopo la prova del proprietario dell’installazione dallo store.
+
+1. Il proprietario conferma il successo della [prova breve Brave Windows](../../runbooks/scryframe/windows-smoke-test.md),
+   senza versioni OS/browser o dettagli dei singoli passi. La
+   [review mirata](../../audits/scryframe-windows-release-20261102.md) non trova nuovi
+   blocchi. Gli altri browser Windows non richiedono una seconda campagna per la
+   v1, ma restano non verificati; Firefox/Safari non diventano port completati.
+2. **SCF-051 accettata:** pacchetto esatto, due immagini e canale pubblico approvati.
+   Codice Apache, contatto e canale sono già scelti; non riaprire queste decisioni.
+   [Freeze corrente e punti residui](release-footer-closure-20261102.md#scf-051--riesame-del-freeze-corrente).
+3. **SCF-122:** preparare/inviare soltanto dopo autorizzazione degli artefatti,
+   registrazione dell'account e completamento della scheda/privacy pubblica.
+   Nessun push, upload o pubblicazione è autorizzato da questo riordino.
+4. **105/108/137/041 concluse:** il proprietario approva il perimetro funzionale v1;
+   [accettazione e limiti](v1-functional-acceptance-20261102.md). Valutazioni quantitative
+   e celle estese restano in 123, senza claim numerici o pass inventati.
+5. Port desktop, miglioramenti misurati e integrazione Strixia seguono i propri
+   prerequisiti. Arena è esclusa dai requisiti, anche futuri.
+
+105/108/137/041 e 050 sono accettate dal proprietario. 120/121 sono concluse nel perimetro della prima
+beta funzionale; non attestano un test indipendente di accuratezza o una prova
+con amici mai eseguita. Il 95% resta un obiettivo, non un risultato pubblicizzato.
+
+## In Progress
+
+Nessuna storia. Le consegne del lotto sono accettate; il seguito operativo
+di manutenzione rimane in 123, non una nuova chiusura implicita.
+
+## On Hold
+
+Nessuna storia.
+
+## In Review
+
+Nessuna storia.
+
+## Done
+
+### SCF-148 accettata — 16 novembre 2026
+
+Il proprietario conferma «Accetto SCF-148» dopo la verifica della nuova descrizione
+pubblica. Nessun nuovo ZIP o invio necessario per questa consegna.
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-148"></a>[SCF-148](epics/e08.md#scf-148) | Verify the submitted natural store description is public | E08 | P1 | S | SCF-122 |
+
+### SCF-112 accettata — 16 novembre 2026
+
+Il proprietario conferma «Accetto SCF-112» dopo il ciclo reale e le prove dei
+fallimenti. [Rapporto](update-rollback-20261116.md). Approva inoltre l’installazione
+quotidiana privata del candidato Paupergeddon: attivo e ricaricato in Chrome/Brave,
+controlli precedenti conservati disattivati. Nessuna nuova pubblicazione.
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-112"></a>[SCF-112](epics/e07.md#scf-112) | Update and roll back model catalog and bank as one set | E07 | P1 | M | SCF-099, SCF-041 |
+
+### Accettazione del proprietario — 16 novembre 2026
+
+«Accetto entrambe nel perimetro descritto»: 147 consegna recap e diagrammi;
+146 consegna il recupero circoscritto, con prova Brave successiva. Non significa
+riconoscimento completo né autorizzazione a pubblicare un nuovo pacchetto.
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-146"></a>[SCF-146](epics/e07.md#scf-146) | Verify the Paupergeddon recognition recovery against released behavior | E07 | P1 | M | SCF-108, SCF-122 |
+| <a id="scf-147"></a>[SCF-147](epics/e10.md#scf-147) | Reconcile owner requests and explain the published application with two diagrams | E10 | P1 | M | SCF-122, SCF-133, SCF-134, SCF-135 |
+
+### Rilascio accettato il 13 novembre — SCF-122
+
+Dashboard e pagina pubblica confermano 1.0.1; il proprietario riferisce
+«Prova dallo store riuscita, accetto SCF-122» in risposta alla verifica di
+versione, avvio, anteprima e Stop. Riscontro del proprietario, non una nuova
+campagna strumentata dell’agente; browser/OS della prova non specificati.
+[Evidenze e hash approvato](store-submission-20261102.md#stato-corrente--13-novembre-2026).
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-122"></a>[SCF-122](epics/e08.md#scf-122) | Publish only the approved Chromium release artifacts | E08 | P1 | M | SCF-051 |
+
+### Consegne accettate il 12 novembre — geometria e integrazione documentale
+
+Il proprietario accetta esplicitamente SCF-113/133/134/135: «Accetto le quattro
+consegne: Done». 113 conclude l’esperimento senza promuovere il fallback;
+133–135 sono documentali, con sito/dashboard conservati in 060.
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-113"></a>[SCF-113](epics/e07.md#scf-113) | Evaluate geometric verification only for residual errors | E07 | P2 | M | SCF-087, SCF-041 |
+| <a id="scf-133"></a>[SCF-133](epics/e10.md#scf-133) | Present the real Scryframe product and releases | E10 | P2 | S | SCF-051 (public 1.0.0 verified; remaining SCF-122 owner install is independent) |
+| <a id="scf-134"></a>[SCF-134](epics/e10.md#scf-134) | Expose actual Scryframe experiment evidence in Lyceum | E10 | P2 | M | SCF-121 |
+| <a id="scf-135"></a>[SCF-135](epics/e10.md#scf-135) | Verify the extension stays independent of Strixia services | E10 | P2 | S | SCF-133, SCF-134 |
+
+
+### Rilascio, licenze e supporto — 9
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-051"></a>[SCF-051](epics/e08.md#scf-051) | Authorize each artifact and public release channel | E08 | P1 | S | SCF-050 |
+| <a id="scf-050"></a>[SCF-050](epics/e08.md#scf-050) | Complete measured Chromium beta preparation | E08 | P1 | L/refine | SCF-115, SCF-116, SCF-117, SCF-118, SCF-119, SCF-120, SCF-121 |
+| <a id="scf-120"></a>[SCF-120](epics/e08.md#scf-120) | Conduct a bounded tabletop viewer beta | E08 | P1 | M | SCF-115, SCF-116, SCF-117, SCF-118, SCF-119 (baseline route; SCF-098 only for a new trained candidate) |
+| <a id="scf-121"></a>[SCF-121](epics/e08.md#scf-121) | Verify the functional gate for the first public beta | E08 | P1 | M | SCF-088, SCF-118, SCF-120 (owner-approved first-beta functional route) |
+| <a id="scf-118"></a>[SCF-118](epics/e08.md#scf-118) | Run the Chromium website and failure regression matrix | E08 | P1 | M | SCF-106, SCF-104 (technical matrix independent of manual SCF-105; bounded stop/restart; no long soak) |
+| <a id="scf-119"></a>[SCF-119](epics/e08.md#scf-119) | Prepare installation support and takedown procedures | E08 | P1 | S | SCF-115, SCF-116 |
+| <a id="scf-115"></a>[SCF-115](epics/e08.md#scf-115) | Produce a reproducible unpacked extension archive | E08 | P1 | M | SCF-041 |
+| <a id="scf-116"></a>[SCF-116](epics/e08.md#scf-116) | Complete attribution notices and artifact rights inventory | E08 | P1 | M | SCF-062, SCF-085, SCF-077, SCF-080 |
+| <a id="scf-117"></a>[SCF-117](epics/e08.md#scf-117) | Audit extension privacy permissions and trust boundaries | E08 | P1 | M | SCF-104, SCF-099 (bundled v1; remote updater deferred) |
+
+### Riconoscimento e UX — 13
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-108"></a>[SCF-108](epics/e07.md#scf-108) | Validate digital gameplay as a separate secondary domain | E07 | P1 | M | SCF-041 |
+| <a id="scf-105"></a>[SCF-105](epics/e06.md#scf-105) | Test tabletop recognition across live and recorded players | E06 | P1 | M | SCF-101, SCF-102, SCF-104, SCF-100 |
+| <a id="scf-106"></a>[SCF-106](epics/e06.md#scf-106) | Explain unsupported and unknown conditions in the product | E06 | P1 | S | SCF-073, SCF-105 |
+| <a id="scf-100"></a>[SCF-100](epics/e06.md#scf-100) | Select the hovered detection and abstain on uncertainty | E06 | P1 | M | SCF-099, SCF-068, SCF-088 (accepted private route) |
+| <a id="scf-144"></a>[SCF-144](epics/e06.md#scf-144) | Choose a supported format before capture and filter its reference pool | E06 | P1 | M | SCF-107, SCF-109 |
+| <a id="scf-102"></a>[SCF-102](epics/e06.md#scf-102) | Support stable pinned previews and accessible quick controls | E06 | P1 | M | SCF-101 |
+| <a id="scf-104"></a>[SCF-104](epics/e06.md#scf-104) | Integrate recognition with capture session cleanup | E06 | P1 | M | SCF-100, SCF-072, SCF-103 |
+| <a id="scf-101"></a>[SCF-101](epics/e06.md#scf-101) | Render safe full-card details and Scryfall links | E06 | P1 | S | SCF-100, SCF-077 |
+| <a id="scf-103"></a>[SCF-103](epics/e06.md#scf-103) | Recover initialization network and backend failures | E06 | P1 | M | SCF-099 |
+| <a id="scf-099"></a>[SCF-099](epics/e06.md#scf-099) | Load a coherent local ONNX runtime and artifact set | E06 | P1 | M | SCF-040, SCF-085 |
+| <a id="scf-138"></a>[SCF-138](epics/e06.md#scf-138) | Prove overlap choices and preview controls in an owned fixture | E06 | P1 | M | SCF-066 |
+| <a id="scf-041"></a>[SCF-041](epics/e06.md#scf-041) | Complete the tabletop recognition extension MVP | E06 | P1 | L/refine | SCF-105, SCF-106, SCF-020 OR SCF-031 (selected route) |
+| <a id="scf-137"></a>[SCF-137](epics/e06.md#scf-137) | Review delivered deliberate-hover UX in SCF-120; no duplicate implementation | E06 | P1 | M | SCF-100, SCF-101 |
+
+### Cataloghi, formati e riferimenti — 17
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-145"></a>[SCF-145](epics/e07.md#scf-145) | Expand pools to Pauper, Legacy, Vintage, Commander, Historic, Premodern and Duel Commander | E07 | P2 | M | SCF-144, SCF-078 |
+| <a id="scf-078"></a>[SCF-078](epics/e03.md#scf-078) | Refresh card data monthly and manually for new sets | E03 | P1 | S | SCF-077 |
+| <a id="scf-107"></a>[SCF-107](epics/e07.md#scf-107) | Compare and install the complete Modern catalog generation | E07 | P1 | M | SCF-143, SCF-141 |
+| <a id="scf-109"></a>[SCF-109](epics/e07.md#scf-109) | Support physical faces, split layouts and related token previews | E07 | P1 | M | SCF-143, SCF-012, SCF-101 |
+| <a id="scf-143"></a>[SCF-143](epics/e03.md#scf-143) | Acquire and build the approved complete Modern reference generation | E03 | P1 | M | SCF-142, SCF-077, SCF-079 |
+| <a id="scf-142"></a>[SCF-142](epics/e03.md#scf-142) | Freeze the complete Modern metadata inventory and acquisition proposal | E03 | P1 | M | SCF-011, SCF-012, SCF-141 |
+| <a id="scf-141"></a>[SCF-141](epics/e07.md#scf-141) | Compare the 500 bank and install a coherent private build | E07 | P1 | M | SCF-140, SCF-099, SCF-084 |
+| <a id="scf-140"></a>[SCF-140](epics/e03.md#scf-140) | Acquire bounded English references and build the 500-identity bank | E03 | P1 | M | SCF-139, SCF-077, SCF-079 |
+| <a id="scf-139"></a>[SCF-139](epics/e03.md#scf-139) | Freeze 450 Modern metagame identities and 50 seeded variety identities | E03 | P1 | M | SCF-011, SCF-012, SCF-075 |
+| <a id="scf-010"></a>[SCF-010](epics/e03.md#scf-010) | Normalize authored Scryfall JSONL and export metadata | E03 | P0 | M | SCF-000, SCF-062, SCF-063 |
+| <a id="scf-011"></a>[SCF-011](epics/e03.md#scf-011) | Acquire and refresh bounded Scryfall bulk snapshots | E03 | P0 | M | SCF-010 |
+| <a id="scf-075"></a>[SCF-075](epics/e03.md#scf-075) | Select the initial tournament-relevant catalog | E03 | P0 | S | SCF-010, SCF-063 |
+| <a id="scf-076"></a>[SCF-076](epics/e03.md#scf-076) | Prepare the isolated pinned inference environment | E03 | P0 | M | SCF-062 |
+| <a id="scf-077"></a>[SCF-077](epics/e03.md#scf-077) | Acquire authorized reference images safely | E03 | P0 | M | SCF-011, SCF-075 |
+| <a id="scf-012"></a>[SCF-012](epics/e03.md#scf-012) | Verify the strict CardVision catalog consumer | E03 | P0 | S | SCF-010, SCF-011, SCF-075, SCF-076 |
+| <a id="scf-136"></a>[SCF-136](epics/e03.md#scf-136) | Extend Modern references to English/Japanese with full-card preprocessing | E03 | P0 | M | SCF-011, SCF-075, SCF-012 |
+| <a id="scf-079"></a>[SCF-079](epics/e03.md#scf-079) | Build and version a Magic reference bank | E03 | P0 | M | SCF-012, SCF-077, SCF-085 |
+
+### Valutazione e modelli — 19
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-020"></a>[SCF-020](epics/e04.md#scf-020) | Complete the unchanged tabletop recognition baseline | E04 | P0 | L/refine | SCF-086, SCF-087, SCF-088 |
+| <a id="scf-088"></a>[SCF-088](epics/e04.md#scf-088) | Freeze the private development baseline; public validation in SCF-121 | E04 | P0 | S | SCF-087 |
+| <a id="scf-095"></a>[SCF-095](epics/e05.md#scf-095) | Run the mandatory Magic recognizer experiment before broad beta | E05 | P1 | M | SCF-030, SCF-093, SCF-094 |
+| <a id="scf-097"></a>[SCF-097](epics/e05.md#scf-097) | Export selected candidates and rebuild compatible banks | E05 | P1 | M | SCF-095 / SCF-096 (selected component(s); SCF-087 decision) |
+| <a id="scf-093"></a>[SCF-093](epics/e05.md#scf-093) | Adapt upstream synthetic scenes to tabletop conditions | E05 | P1 | M | SCF-082, SCF-083, SCF-090, SCF-077 |
+| <a id="scf-089"></a>[SCF-089](epics/e05.md#scf-089) | Approve trainable initialization and experiment lineage | E05 | P1 | S | SCF-064, SCF-087 |
+| <a id="scf-090"></a>[SCF-090](epics/e05.md#scf-090) | Lock the separate Mac training environment | E05 | P1 | M | SCF-076, SCF-089 |
+| <a id="scf-091"></a>[SCF-091](epics/e05.md#scf-091) | Prove a CPU training step and checkpoint export | E05 | P1 | S | SCF-090 |
+| <a id="scf-092"></a>[SCF-092](epics/e05.md#scf-092) | Validate MPS operations and compare measured CPU cost | E05 | P1 | M | SCF-091 |
+| <a id="scf-094"></a>[SCF-094](epics/e05.md#scf-094) | Prove checkpoint recovery before long training | E05 | P1 | M | SCF-091 |
+| <a id="scf-030"></a>[SCF-030](epics/e05.md#scf-030) | Complete Mac CPU MPS and checkpoint export preflight | E05 | P1 | L/refine | SCF-090, SCF-091, SCF-092 |
+| <a id="scf-083"></a>[SCF-083](epics/e04.md#scf-083) | Freeze recording-group splits and prevent leakage | E04 | P0 | S | SCF-082 |
+| <a id="scf-087"></a>[SCF-087](epics/e04.md#scf-087) | Choose the smallest evidence-based recognition improvement | E04 | P0 | S | SCF-086 |
+| <a id="scf-082"></a>[SCF-082](epics/e04.md#scf-082) | Annotate tabletop cards and uncertain identities | E04 | P0 | M | SCF-081, SCF-012 |
+| <a id="scf-084"></a>[SCF-084](epics/e04.md#scf-084) | Implement grouped recognition evaluation and outcome accounting | E04 | P0 | M | SCF-082 (development-only route; see above) |
+| <a id="scf-086"></a>[SCF-086](epics/e04.md#scf-086) | Run unchanged models on real tabletop frames | E04 | P0 | M | SCF-079, SCF-084, SCF-085 |
+| <a id="scf-085"></a>[SCF-085](epics/e04.md#scf-085) | Verify and acquire unchanged baseline model artifacts | E04 | P0 | S | SCF-076 |
+| <a id="scf-080"></a>[SCF-080](epics/e04.md#scf-080) | Record gameplay footage permissions and provenance | E04 | P0 | S | SCF-063 |
+| <a id="scf-081"></a>[SCF-081](epics/e04.md#scf-081) | Curate representative tabletop recording groups | E04 | P0 | S | SCF-080, SCF-075 |
+
+### Fondazione, cattura e sicurezza — 15
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-064"></a>[SCF-064](epics/e01.md#scf-064) | Resolve trainable checkpoint availability and rights | E01 | P0 | S | SCF-000 |
+| <a id="scf-000"></a>[SCF-000](epics/e01.md#scf-000) | Review the M0 audit and engineering foundation | E01 | P0 | S | None |
+| <a id="scf-062"></a>[SCF-062](epics/e01.md#scf-062) | Review independent Scryframe ownership and isolation | E01 | P0 | S | SCF-000 |
+| <a id="scf-063"></a>[SCF-063](epics/e01.md#scf-063) | Freeze the first supported tabletop viewing conditions | E01 | P0 | S | SCF-000 |
+| <a id="scf-066"></a>[SCF-066](epics/e02.md#scf-066) | Create a deterministic synthetic video-player fixture | E02 | P0 | S | SCF-062, SCF-063 |
+| <a id="scf-067"></a>[SCF-067](epics/e02.md#scf-067) | Activate video-only Chromium tab capture | E02 | P0 | M | SCF-066 |
+| <a id="scf-068"></a>[SCF-068](epics/e02.md#scf-068) | Bind hover coordinates to the gameplay surface | E02 | P0 | S | SCF-067 |
+| <a id="scf-069"></a>[SCF-069](epics/e02.md#scf-069) | Keep mapping correct through zoom fullscreen and resize | E02 | P0 | S | SCF-068 |
+| <a id="scf-070"></a>[SCF-070](epics/e02.md#scf-070) | Validate extension messages and keep pixels private | E02 | P0 | S | SCF-067 |
+| <a id="scf-072"></a>[SCF-072](epics/e02.md#scf-072) | Reconcile capture lifecycle and release resources | E02 | P0 | M | SCF-067, SCF-070 |
+| <a id="scf-071"></a>[SCF-071](epics/e02.md#scf-071) | Prevent extension overlays entering recognition samples | E02 | P0 | M | SCF-068, SCF-070 |
+| <a id="scf-073"></a>[SCF-073](epics/e02.md#scf-073) | Expose embedded-player hover limitations honestly | E02 | P0 | S | SCF-068, SCF-070 |
+| <a id="scf-074"></a>[SCF-074](epics/e02.md#scf-074) | Verify the synthetic capture proof in Chrome and Brave | E02 | P0 | M | SCF-069, SCF-071, SCF-072, SCF-073 |
+| <a id="scf-061"></a>[SCF-061](epics/e01.md#scf-061) | Deliver the full tabletop-first story backlog | E01 | P0 | S | None |
+| <a id="scf-040"></a>[SCF-040](epics/e02.md#scf-040) | Complete the capture geometry and security proof | E02 | P0 | L/refine | SCF-074 |
+
+### Browser e sistemi operativi — 4
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-126"></a>[SCF-126](epics/e09.md#scf-126) | Port the companion to proven Firefox boundaries | E09 | P2 | M | SCF-125, SCF-041 |
+| <a id="scf-124"></a>[SCF-124](epics/e09.md#scf-124) | Verify Edge using the existing Chromium implementation | E09 | P2 | M | SCF-041, SCF-065 |
+| <a id="scf-125"></a>[SCF-125](epics/e09.md#scf-125) | Prove Firefox capture and inference context feasibility | E09 | P2 | M | SCF-065, SCF-040 |
+| <a id="scf-065"></a>[SCF-065](epics/e01.md#scf-065) | Map desktop browser capture and packaging feasibility | E01 | P0 | S | SCF-062 |
+
+## Blocked
+
+Nessuna storia.
+
+## Backlog
+
+8 record successivi o condizionali. I contenitori riassumono i figli; non sono
+nuove implementazioni duplicate. Nessun port o training viene dichiarato concluso.
+
+### Lotto approvato — 13 novembre 2026
+
+Il proprietario approva il recap e l'ordine 147 → 146 → 148 → 149.
+Successivamente rinvia il trailer: «lo farò poi, metti in back». 149 Backlog,
+con storyboard/provenienza conservati e senza obbligo di registrazione ora. L'ordine non
+è una dipendenza di accettazione fra correzioni indipendenti: ogni consegna va
+in revisione separatamente. La 1.0.1 pubblicata resta intatta.
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-149"></a>[SCF-149](epics/e08.md#scf-149) | Prepare an honest silent gameplay trailer | E08 | P1 | M | SCF-122 |
+
+### Prestazioni e manutenzione tecnica — 3
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-111"></a>[SCF-111](epics/e07.md#scf-111) | Verify stable long sessions and repeated activation | E07 | P1 | M | SCF-110 |
+
+| <a id="scf-110"></a>[SCF-110](epics/e07.md#scf-110) | Profile browser inference and bank loading costs | E07 | P1 | M | SCF-041 |
+| <a id="scf-114"></a>[SCF-114](epics/e07.md#scf-114) | Evaluate direct-video capture as a measured optimization | E07 | P2 | M | SCF-040, SCF-110 |
+
+### Browser e sistemi operativi — 3
+
+Firefox è rinviato dal proprietario. 127 conserva le prove native macOS e il
+problema di confezionamento trovato dal validatore Mozilla (22 JSON oltre 5 MiB);
+nessun pacchetto pubblico Firefox disponibile. Non proseguire ora con account,
+firma o modifica del formato condiviso. Safari è escluso, conservato sotto.
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-127"></a>[SCF-127](epics/e09.md#scf-127) | Validate Firefox packaging and tabletop behavior | E09 | P2 | M | SCF-126, SCF-116 |
+| <a id="scf-131"></a>[SCF-131](epics/e09.md#scf-131) | Certify advertised desktop browser and OS combinations | E09 | P2 | M | SCF-124, SCF-127 (only if Firefox selected) |
+| <a id="scf-132"></a>[SCF-132](epics/e09.md#scf-132) | Release each additional desktop port after separate review | E09 | P2 | M | SCF-051, SCF-124 OR SCF-127 (selected port), SCF-131 (relevant cells) |
+
+### Strixia e Lyceum — 1
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-060"></a>[SCF-060](epics/e10.md#scf-060) | Complete real Strixia and Lyceum presentation | E10 | P2 | L/refine | SCF-133, SCF-134, SCF-135 |
+
+## Post rilascio
+
+Attività continuativa, non una funzionalità da completare una volta per tutte.
+Qui confluiscono feedback, correzioni, richieste sui diritti e valutazioni estese.
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-123"></a>[SCF-123](epics/e08.md#scf-123) | Maintain releases and respond to defects or rights requests | E08 | P2 | S | SCF-122, SCF-119 (SCF-112 only for updater releases) |
+
+## Non pianificate — training sospeso e Safari escluso
+
+Decisione del proprietario del 12 novembre: training condizionale rimosso dal
+percorso attuale. Conserviamo ID, esperimenti e dipendenze; non è lavoro completato.
+Un'eventuale ripresa richiederà un problema documentato e un nuovo piano.
+Il 13 novembre il proprietario esclude inoltre Safari dal perimetro previsto:
+conserviamo preflight e ID, senza dichiarare un port o una distribuzione completati.
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-031"></a>[SCF-031](epics/e05.md#scf-031) | Complete bounded Magic training and comparison | E05 | P1 | L/refine | SCF-097, SCF-098 |
+| <a id="scf-096"></a>[SCF-096](epics/e05.md#scf-096) | Fine-tune the detector when localization errors justify it | E05 | P1 | M | SCF-030, SCF-093, SCF-094 |
+| <a id="scf-098"></a>[SCF-098](epics/e05.md#scf-098) | Compare the frozen candidate to the unchanged baseline | E05 | P1 | M | SCF-097, SCF-084, SCF-088 |
+| <a id="scf-128"></a>[SCF-128](epics/e09.md#scf-128) | Prove Safari capture runtime and packaging feasibility | E09 | P2 | M | SCF-065, SCF-040 |
+| <a id="scf-129"></a>[SCF-129](epics/e09.md#scf-129) | Port and package the proven Safari companion | E09 | P2 | M | SCF-128, SCF-041 |
+| <a id="scf-130"></a>[SCF-130](epics/e09.md#scf-130) | Validate Safari tabletop behavior and distribution requirements | E09 | P2 | M | SCF-129, SCF-116 |
+
+<details>
+<summary>Storico delle decisioni ed evidenze precedenti al riordino</summary>
+
+Le note seguenti conservano la cronologia. Diciture come “corrente”, vecchi
+conteggi, richieste di review e sequenze precedenti valgono alla data indicata;
+non prevalgono sulle tabelle e sull'ordine operativo aggiornati sopra.
+
+## Direzione corrente — 2 novembre 2026
+
+Seguito corrente: il proprietario mantiene 105/108 in progress e accetta la
+conclusione di 120/121 dopo gli ultimi controlli. Footer e build verificati:
+[consegna e chiusura condizionata soddisfatta](release-footer-closure-20261102.md).
+121 usa 088/118/120 nel percorso funzionale approvato; 105/041 restano aperte
+come prove più ampie, senza accettazione inventata. 050 successivamente accettata dal proprietario, 051
+preparazione del rilascio; nessuna distribuzione o pubblicazione autorizzata.
+La direzione precedente sotto resta storica dove richiede ancora 120 aperta.
+
+Rapidità accettata per la v1; Arena esclusa dai requisiti del prodotto, senza un seguito obbligatorio. SCF-105/108/120 restano aperte per le
+prove del proprietario (108: MTGO/Endstep). Il proprietario autorizza tutte le
+attività eseguibili sul Mac: 065, 124 e 125 ora accettate nei rispettivi ambiti
+consegnati. La prova Firefox è tecnica e separata dal port Magic 126; nessuna
+chiusura dei contenitori tabletop o autorizzazione di distribuzione implicita. La parte tecnica di SCF-118 non dipende
+più dalla chiusura manuale della 105: separazione richiesta dal proprietario,
+senza rinunciare a Stop, freschezza, sicurezza o evidenza sui browser dichiarati.
+SCF-110 torna nel backlog: profilazione rinviata, non dichiarata completata.
+Il proprietario autorizza ora la chiusura delle consegne complete: SCF-118 e
+SCF-145 sono accettate dopo verifica delle evidenze, nei rispettivi ambiti privati.
+SCF-118 conserva la matrice delimitata e la correzione del popup scaduto;
+[Prove browser aggiornate](browser-fixes-20261102.md): Edge ha superato avvio,
+anteprime locali, Stop e hover YouTube confermato dal proprietario. Firefox ha
+completato la prova sintetica ONNX/WASM/sidebar, puntatore e cleanup ed è stato
+rimosso. Windows resta da verificare, Safari da provare/portare; il prodotto Magic
+Firefox non è ancora disponibile. Le due consegne Mac sono accettate il 2 novembre.
+Il proprietario dispone di un PC Windows: [checklist privata pronta](../../runbooks/scryframe/windows-smoke-test.md).
+[Misura packaging Firefox](browser-packaging-review-20261101.md) completata come
+preparazione, senza chiusura anticipata di 125/127/131.
+Nessuna nuova compatibilità o pubblicazione è implicita. [Piano dettagliato del prossimo lotto](next-release-increment-20261101.md).
+[Matrice e correzioni 118](browser-regression-20261101.md).
+[Contenitori e preparazione 121/051/122](release-gates-preparation-20261101.md):
+nessuna esecuzione del test finale, accettazione dei genitori o pubblicazione.
+
+
+## Incremento Pauper e reattività — 2026-10-30
+
+**Stato corrente: 71 Done, 3 In Progress, 0 In Review, 23 Backlog.**
+
+2 novembre: approvato il gate funzionale della prima beta per SCF-121, senza
+claim numerici di accuratezza; valutazione indipendente prima di tali claim in
+SCF-123. 121 e dossier 051 avviati in preparazione, mantenendo dipendenze di
+chiusura e manuali 105/108/120 aperte. [Ambito, evidenze e passi mancanti](release-functional-gate-20261102.md).
+Nessuna distribuzione o pubblicazione; 122 conserva l'invio reale allo store.
+Il proprietario autorizza il lotto Pauper, prova build e ottimizzazione della latenza.
+SCF-145 parte dal delta Pauper, manifest/budget accettati esplicitamente.
+[Completamento del 31 ottobre](pauper-bank-20261030.md): acquisizione ripresa dopo
+la disattivazione della VPN, banco completo verificato e artwork eliminati.
+[Pauper integrato](pauper-integration-20261031.md): selettore, release, immagine,
+pin e Stop verificati in Chrome/Brave. Il proprietario conferma il 31 ottobre che
+la rapidità a 120 ms/cache è accettabile per la v1; restano da misurare le altre
+parti di SCF-110. Richiede tutti i sette formati prima di chiudere SCF-145,
+senza scorporo: [inventari e budget dei sei restanti](remaining-formats-20261031.md).
+Il proprietario successivamente approva manifest e budget dei sei formati:
+17.893 input, 3 GiB immagini, 8 GiB temporanei/riserva e quattro ore cumulative,
+con pulizia dopo verifica. Ora i sei banchi sono completi, le immagini eliminate e
+la build privata a dieci pool ha passato 12 prove locali Chrome QA/Brave.
+[Consegna e limiti dei formati](remaining-formats-20261031.md): SCF-145 è
+accettata nel perimetro privato. Nessun training o pubblicazione.
+
+### Revisione e criteri residui delle sei storie del lotto — 1 novembre
+
+| Storia | Consegnato | Cosa manca per chiudere |
+| --- | --- | --- |
+| SCF-145 | Tutte le sette pool aggiuntive integrate; banchi, confronto, 12 prove locali e pulizia completati | Accettata; limite dei falsi match Premodern su carte fuori pool conservato |
+| SCF-110 | Timer/cache, misure del coordinamento e caricamento worker; rapidità v1 accettata dal proprietario | Profilo delle fasi, hover→immagine e memoria rinviati nel backlog; non blocca la v1 |
+| SCF-108 | Recupero locale MTGO/borderless/Endstep; controllo di regressione invariato | Esito digitale reale MTGO/Endstep; Arena esclusa dai requisiti e fallback artwork non promosso |
+| SCF-105 | Pipeline e fixture locali reali; evidenze precedenti conservate | Completare le celle tabletop/live/VOD della checklist sui player reali |
+| SCF-118 | Test deterministici, dieci pool, prove locali in Chrome QA/Brave | Accettata con skip espliciti; nessuna certificazione Windows o riconoscimento universale |
+| SCF-120 | Feedback del proprietario e miglioramento della reattività accettato | Consolidare l'esito della prova tabletop; nessun test di amici o permesso di condivisione inventato |
+
+Nessuna storia parziale viene chiusa solo per ridurre il conteggio. Non occorre
+ripetere i controlli già validi delle parti rimaste invariate.
+SCF-110 anticipa il solo incremento di reattività rispetto alla chiusura SCF-041; le altre dipendenze e i
+criteri restano validi. [Consegna, misure e limiti](pauper-and-latency-20261030.md).
+Build aggiornata e Reload Chrome/Brave confermati; nessuna nuova accettazione Done.
+
+## Lotto prove utenti — 2026-10-28
+
+Segnalazione Twitch live: [fix del puntamento](twitch-live-fix-20261028.md),
+208 test passati; Reload Chrome/Brave completati, acquisizione/contorni verificati
+su live Arena ma nessuna nuova identità corretta confermata. Il proprietario
+segnala ancora anteprima vuota: bug complessivo aperto. Nessun cambio di stato.
+
+**Stato al 29 ottobre: 63 Done, 4 In Progress, 0 In Review, 30 Backlog.**
+[Seguito prioritario Twitch: reset cosmetici corretti, prova live ancora aperta](twitch-player-reset-20261029.md).
+[Pilota geometrico completato](artwork-geometry-results-20261029.md): riscontri
+utili ma nessuna promozione del fallback; immagini eliminate, Reload Brave concluso.
+Nessun cambio di stato per SCF-108/118.
+Avvio del lotto: 60 Done, 3 In Progress, 34 Backlog; SCF-106/119 poi consegnate in review. Le sezioni
+operative sotto sono canoniche; i conteggi datati precedenti sono storico.
+Review del diff e SCF-106 sono a carico dell'assistente; SCF-119 usa email e
+GitHub Issues. Nessun cambiamento implicito alle soglie o autorizzazione allo store.
+[Checklist unica e ripartizione tecnica](viewer-checklist-20261028.md).
+Il supporto pubblico e i limiti sono nella [guida](../../../products/scryframe/SUPPORT.md).
+
 ## Chiusura consegne verificate — 2026-10-27
 
-**Stato attuale: 57 Done, 40 Backlog; nessuna In Progress o In Review.**
+**Stato al 27 ottobre: 57 Done, 40 Backlog; nessuna In Progress o In Review.**
 
 In esecuzione dell'autorizzazione condizionata del proprietario «Procedi con le 4
 aperte, chiudendo quelle che possono essere chiuse», verificati gli ambiti e le
@@ -211,9 +646,20 @@ Nessuna pubblicazione, compatibilità Firefox/Safari/Windows o accuratezza final
 
 None.
 
-## In Progress
 
-None. Historical evidence below is superseded by the explicit closure record.
+## Annotazioni precedenti sulle attività in corso
+
+
+
+Il proprietario avvia SCF-105/118/120 il 28 ottobre 2026: prove personali,
+regressione tecnica e preparazione della beta procedono insieme. Le dipendenze
+di chiusura restano valide; SCF-120 non autorizza ancora a condividere pesi/banchi.
+SCF-108 viene anticipata dal proprietario per il recupero locale MTGO e il pilota
+artwork approvato: [diagnosi, correzione ed esperimento](recognition-recovery-20261029.md).
+SCF-041 resta una dipendenza di chiusura; questo incremento non certifica il dominio
+digitale né chiude SCF-108/110.
+
+Historical evidence below is superseded by the explicit closure record.
 
 Latest evidence: [two-reference temporal comparison](calibration-pilot-20261023.md).
 Historical comparison: the separate 66 bank was not deployed. Current scope and
@@ -228,153 +674,8 @@ now cover 26 named face points across 17 identities; unknown truth remains expli
 Owner approved the separate [direct-video extension proof](outline-source-proof-20261023.md)
 for SCF-100. This does not complete production outlines or authorize deployment.
 
-| ID | User story / scope record | Epic | Priority | Size | Dependencies |
-| --- | --- | --- | --- | --- | --- |
 
-## On Hold
-
-None.
-
-## In Review
-
-None.
-
-## Done
-
-| ID | User story / scope record | Epic | Priority | Size | Dependencies |
-| --- | --- | --- | --- | --- | --- |
-| <a id="scf-100"></a>[SCF-100](epics/e06.md#scf-100) | Select the hovered detection and abstain on uncertainty | E06 | P1 | M | SCF-099, SCF-068, SCF-088 (accepted private route) |
-| <a id="scf-088"></a>[SCF-088](epics/e04.md#scf-088) | Freeze the private development baseline; public validation in SCF-121 | E04 | P0 | S | SCF-087 |
-| <a id="scf-144"></a>[SCF-144](epics/e06.md#scf-144) | Choose a supported format before capture and filter its reference pool | E06 | P1 | M | SCF-107, SCF-109 |
-| <a id="scf-078"></a>[SCF-078](epics/e03.md#scf-078) | Refresh card data monthly and manually for new sets | E03 | P1 | S | SCF-077 |
-| <a id="scf-107"></a>[SCF-107](epics/e07.md#scf-107) | Compare and install the complete Modern catalog generation | E07 | P1 | M | SCF-143, SCF-141 |
-| <a id="scf-109"></a>[SCF-109](epics/e07.md#scf-109) | Support physical faces, split layouts and related token previews | E07 | P1 | M | SCF-143, SCF-012, SCF-101 |
-| <a id="scf-143"></a>[SCF-143](epics/e03.md#scf-143) | Acquire and build the approved complete Modern reference generation | E03 | P1 | M | SCF-142, SCF-077, SCF-079 |
-| <a id="scf-142"></a>[SCF-142](epics/e03.md#scf-142) | Freeze the complete Modern metadata inventory and acquisition proposal | E03 | P1 | M | SCF-011, SCF-012, SCF-141 |
-| <a id="scf-095"></a>[SCF-095](epics/e05.md#scf-095) | Run the mandatory Magic recognizer experiment before broad beta | E05 | P1 | M | SCF-030, SCF-093, SCF-094 |
-| <a id="scf-097"></a>[SCF-097](epics/e05.md#scf-097) | Export selected candidates and rebuild compatible banks | E05 | P1 | M | SCF-095 / SCF-096 (selected component(s); SCF-087 decision) |
-| <a id="scf-093"></a>[SCF-093](epics/e05.md#scf-093) | Adapt upstream synthetic scenes to tabletop conditions | E05 | P1 | M | SCF-082, SCF-083, SCF-090, SCF-077 |
-| <a id="scf-089"></a>[SCF-089](epics/e05.md#scf-089) | Approve trainable initialization and experiment lineage | E05 | P1 | S | SCF-064, SCF-087 |
-| <a id="scf-090"></a>[SCF-090](epics/e05.md#scf-090) | Lock the separate Mac training environment | E05 | P1 | M | SCF-076, SCF-089 |
-| <a id="scf-091"></a>[SCF-091](epics/e05.md#scf-091) | Prove a CPU training step and checkpoint export | E05 | P1 | S | SCF-090 |
-| <a id="scf-092"></a>[SCF-092](epics/e05.md#scf-092) | Validate MPS operations and compare measured CPU cost | E05 | P1 | M | SCF-091 |
-| <a id="scf-094"></a>[SCF-094](epics/e05.md#scf-094) | Prove checkpoint recovery before long training | E05 | P1 | M | SCF-091 |
-| <a id="scf-030"></a>[SCF-030](epics/e05.md#scf-030) | Complete Mac CPU MPS and checkpoint export preflight | E05 | P1 | L/refine | SCF-090, SCF-091, SCF-092 |
-| <a id="scf-064"></a>[SCF-064](epics/e01.md#scf-064) | Resolve trainable checkpoint availability and rights | E01 | P0 | S | SCF-000 |
-| <a id="scf-141"></a>[SCF-141](epics/e07.md#scf-141) | Compare the 500 bank and install a coherent private build | E07 | P1 | M | SCF-140, SCF-099, SCF-084 |
-| <a id="scf-140"></a>[SCF-140](epics/e03.md#scf-140) | Acquire bounded English references and build the 500-identity bank | E03 | P1 | M | SCF-139, SCF-077, SCF-079 |
-| <a id="scf-139"></a>[SCF-139](epics/e03.md#scf-139) | Freeze 450 Modern metagame identities and 50 seeded variety identities | E03 | P1 | M | SCF-011, SCF-012, SCF-075 |
-| <a id="scf-102"></a>[SCF-102](epics/e06.md#scf-102) | Support stable pinned previews and accessible quick controls | E06 | P1 | M | SCF-101 |
-| <a id="scf-104"></a>[SCF-104](epics/e06.md#scf-104) | Integrate recognition with capture session cleanup | E06 | P1 | M | SCF-100, SCF-072, SCF-103 |
-| <a id="scf-101"></a>[SCF-101](epics/e06.md#scf-101) | Render safe full-card details and Scryfall links | E06 | P1 | S | SCF-100, SCF-077 |
-| <a id="scf-083"></a>[SCF-083](epics/e04.md#scf-083) | Freeze recording-group splits and prevent leakage | E04 | P0 | S | SCF-082 |
-| <a id="scf-103"></a>[SCF-103](epics/e06.md#scf-103) | Recover initialization network and backend failures | E06 | P1 | M | SCF-099 |
-| <a id="scf-087"></a>[SCF-087](epics/e04.md#scf-087) | Choose the smallest evidence-based recognition improvement | E04 | P0 | S | SCF-086 |
-| <a id="scf-099"></a>[SCF-099](epics/e06.md#scf-099) | Load a coherent local ONNX runtime and artifact set | E06 | P1 | M | SCF-040, SCF-085 |
-| <a id="scf-000"></a>[SCF-000](epics/e01.md#scf-000) | Review the M0 audit and engineering foundation | E01 | P0 | S | None |
-| <a id="scf-062"></a>[SCF-062](epics/e01.md#scf-062) | Review independent Scryframe ownership and isolation | E01 | P0 | S | SCF-000 |
-| <a id="scf-063"></a>[SCF-063](epics/e01.md#scf-063) | Freeze the first supported tabletop viewing conditions | E01 | P0 | S | SCF-000 |
-| <a id="scf-010"></a>[SCF-010](epics/e03.md#scf-010) | Normalize authored Scryfall JSONL and export metadata | E03 | P0 | M | SCF-000, SCF-062, SCF-063 |
-| <a id="scf-066"></a>[SCF-066](epics/e02.md#scf-066) | Create a deterministic synthetic video-player fixture | E02 | P0 | S | SCF-062, SCF-063 |
-| <a id="scf-067"></a>[SCF-067](epics/e02.md#scf-067) | Activate video-only Chromium tab capture | E02 | P0 | M | SCF-066 |
-| <a id="scf-068"></a>[SCF-068](epics/e02.md#scf-068) | Bind hover coordinates to the gameplay surface | E02 | P0 | S | SCF-067 |
-| <a id="scf-069"></a>[SCF-069](epics/e02.md#scf-069) | Keep mapping correct through zoom fullscreen and resize | E02 | P0 | S | SCF-068 |
-| <a id="scf-070"></a>[SCF-070](epics/e02.md#scf-070) | Validate extension messages and keep pixels private | E02 | P0 | S | SCF-067 |
-| <a id="scf-072"></a>[SCF-072](epics/e02.md#scf-072) | Reconcile capture lifecycle and release resources | E02 | P0 | M | SCF-067, SCF-070 |
-| <a id="scf-071"></a>[SCF-071](epics/e02.md#scf-071) | Prevent extension overlays entering recognition samples | E02 | P0 | M | SCF-068, SCF-070 |
-| <a id="scf-073"></a>[SCF-073](epics/e02.md#scf-073) | Expose embedded-player hover limitations honestly | E02 | P0 | S | SCF-068, SCF-070 |
-| <a id="scf-074"></a>[SCF-074](epics/e02.md#scf-074) | Verify the synthetic capture proof in Chrome and Brave | E02 | P0 | M | SCF-069, SCF-071, SCF-072, SCF-073 |
-| <a id="scf-011"></a>[SCF-011](epics/e03.md#scf-011) | Acquire and refresh bounded Scryfall bulk snapshots | E03 | P0 | M | SCF-010 |
-| <a id="scf-075"></a>[SCF-075](epics/e03.md#scf-075) | Select the initial tournament-relevant catalog | E03 | P0 | S | SCF-010, SCF-063 |
-| <a id="scf-076"></a>[SCF-076](epics/e03.md#scf-076) | Prepare the isolated pinned inference environment | E03 | P0 | M | SCF-062 |
-| <a id="scf-077"></a>[SCF-077](epics/e03.md#scf-077) | Acquire authorized reference images safely | E03 | P0 | M | SCF-011, SCF-075 |
-| <a id="scf-082"></a>[SCF-082](epics/e04.md#scf-082) | Annotate tabletop cards and uncertain identities | E04 | P0 | M | SCF-081, SCF-012 |
-| <a id="scf-084"></a>[SCF-084](epics/e04.md#scf-084) | Implement grouped recognition evaluation and outcome accounting | E04 | P0 | M | SCF-082 (development-only route; see above) |
-| <a id="scf-086"></a>[SCF-086](epics/e04.md#scf-086) | Run unchanged models on real tabletop frames | E04 | P0 | M | SCF-079, SCF-084, SCF-085 |
-| <a id="scf-061"></a>[SCF-061](epics/e01.md#scf-061) | Deliver the full tabletop-first story backlog | E01 | P0 | S | None |
-| <a id="scf-012"></a>[SCF-012](epics/e03.md#scf-012) | Verify the strict CardVision catalog consumer | E03 | P0 | S | SCF-010, SCF-011, SCF-075, SCF-076 |
-| <a id="scf-136"></a>[SCF-136](epics/e03.md#scf-136) | Extend Modern references to English/Japanese with full-card preprocessing | E03 | P0 | M | SCF-011, SCF-075, SCF-012 |
-| <a id="scf-085"></a>[SCF-085](epics/e04.md#scf-085) | Verify and acquire unchanged baseline model artifacts | E04 | P0 | S | SCF-076 |
-| <a id="scf-080"></a>[SCF-080](epics/e04.md#scf-080) | Record gameplay footage permissions and provenance | E04 | P0 | S | SCF-063 |
-| <a id="scf-079"></a>[SCF-079](epics/e03.md#scf-079) | Build and version a Magic reference bank | E03 | P0 | M | SCF-012, SCF-077, SCF-085 |
-| <a id="scf-081"></a>[SCF-081](epics/e04.md#scf-081) | Curate representative tabletop recording groups | E04 | P0 | S | SCF-080, SCF-075 |
-| <a id="scf-138"></a>[SCF-138](epics/e06.md#scf-138) | Prove overlap choices and preview controls in an owned fixture | E06 | P1 | M | SCF-066 |
-| <a id="scf-040"></a>[SCF-040](epics/e02.md#scf-040) | Complete the capture geometry and security proof | E02 | P0 | L/refine | SCF-074 |
-
-## Blocked
-
-None.
-
-## Backlog
-
-Il piano Chrome Web Store richiesto dal proprietario distingue **11 storie di
-consegna**, **6 contenitori/revisioni di ambito** e **23 attività successive o
-condizionali**. Nessun elemento rinviato viene segnato Done o cancellato.
-Il piano di esecuzione è in [release 1.0](release-plan-20261027.md).
-
-### Prima uscita Chrome Web Store — 11 consegne
-
-| ID | User story / scope record | Epic | Priority | Size | Dependencies |
-| --- | --- | --- | --- | --- | --- |
-| <a id="scf-115"></a>[SCF-115](epics/e08.md#scf-115) | Produce a reproducible unpacked extension archive | E08 | P1 | M | SCF-041 |
-| <a id="scf-116"></a>[SCF-116](epics/e08.md#scf-116) | Complete attribution notices and artifact rights inventory | E08 | P1 | M | SCF-062, SCF-085, SCF-077, SCF-080 |
-| <a id="scf-117"></a>[SCF-117](epics/e08.md#scf-117) | Audit extension privacy permissions and trust boundaries | E08 | P1 | M | SCF-104, SCF-099 (bundled v1; remote updater deferred) |
-| <a id="scf-105"></a>[SCF-105](epics/e06.md#scf-105) | Test tabletop recognition across live and recorded players | E06 | P1 | M | SCF-101, SCF-102, SCF-104, SCF-100 |
-| <a id="scf-106"></a>[SCF-106](epics/e06.md#scf-106) | Explain unsupported and unknown conditions in the product | E06 | P1 | S | SCF-073, SCF-105 |
-| <a id="scf-118"></a>[SCF-118](epics/e08.md#scf-118) | Run the Chromium website and failure regression matrix | E08 | P1 | M | SCF-105, SCF-106, SCF-104 (bounded stop/restart; no long soak) |
-| <a id="scf-119"></a>[SCF-119](epics/e08.md#scf-119) | Prepare installation support and takedown procedures | E08 | P1 | S | SCF-115, SCF-116 |
-| <a id="scf-120"></a>[SCF-120](epics/e08.md#scf-120) | Conduct a bounded tabletop viewer beta | E08 | P1 | M | SCF-115, SCF-116, SCF-117, SCF-118, SCF-119 (baseline route; SCF-098 only for a new trained candidate) |
-| <a id="scf-121"></a>[SCF-121](epics/e08.md#scf-121) | Run the locked end-to-end tabletop release evaluation | E08 | P1 | M | SCF-088, SCF-041, SCF-118 |
-| <a id="scf-051"></a>[SCF-051](epics/e08.md#scf-051) | Authorize each artifact and public release channel | E08 | P1 | S | SCF-050 |
-| <a id="scf-122"></a>[SCF-122](epics/e08.md#scf-122) | Publish only the approved Chromium release artifacts | E08 | P1 | M | SCF-051 |
-
-### Contenitori e revisione dell'ambito — 6 record
-
-Non richiedono sei nuove implementazioni. SCF-137 conserva la revisione UX del
-comportamento già consegnato in SCF-100; il vecchio chooser non torna nella v1.
-
-| ID | User story / scope record | Epic | Priority | Size | Dependencies |
-| --- | --- | --- | --- | --- | --- |
-| <a id="scf-020"></a>[SCF-020](epics/e04.md#scf-020) | Complete the unchanged tabletop recognition baseline | E04 | P0 | L/refine | SCF-086, SCF-087, SCF-088 |
-| <a id="scf-031"></a>[SCF-031](epics/e05.md#scf-031) | Complete bounded Magic training and comparison | E05 | P1 | L/refine | SCF-097, SCF-098 |
-| <a id="scf-041"></a>[SCF-041](epics/e06.md#scf-041) | Complete the tabletop recognition extension MVP | E06 | P1 | L/refine | SCF-105, SCF-106, SCF-020 OR SCF-031 (selected route) |
-| <a id="scf-050"></a>[SCF-050](epics/e08.md#scf-050) | Complete measured Chromium beta preparation | E08 | P1 | L/refine | SCF-115, SCF-116, SCF-117, SCF-118, SCF-119, SCF-120, SCF-121 |
-| <a id="scf-060"></a>[SCF-060](epics/e10.md#scf-060) | Complete real Strixia and Lyceum presentation | E10 | P2 | L/refine | SCF-133, SCF-134, SCF-135 |
-| <a id="scf-137"></a>[SCF-137](epics/e06.md#scf-137) | Review delivered deliberate-hover UX in SCF-120; no duplicate implementation | E06 | P1 | M | SCF-100, SCF-101 |
-
-### Dopo la prima uscita o solo su evidenza — 23 record
-
-Port Firefox/Safari/Edge, altri formati/digitale, Strixia/Lyceum, manutenzione e
-training/ottimizzazioni non bloccano la prima uscita Chromium. Il rollback del
-pacchetto corrente resta una verifica SCF-115; l'updater completo resta SCF-112.
-
-| ID | User story / scope record | Epic | Priority | Size | Dependencies |
-| --- | --- | --- | --- | --- | --- |
-| <a id="scf-065"></a>[SCF-065](epics/e01.md#scf-065) | Map desktop browser capture and packaging feasibility | E01 | P0 | S | SCF-062 |
-| <a id="scf-096"></a>[SCF-096](epics/e05.md#scf-096) | Fine-tune the detector when localization errors justify it | E05 | P1 | M | SCF-030, SCF-093, SCF-094 |
-| <a id="scf-098"></a>[SCF-098](epics/e05.md#scf-098) | Compare the frozen candidate to the unchanged baseline | E05 | P1 | M | SCF-097, SCF-084, SCF-088 |
-| <a id="scf-145"></a>[SCF-145](epics/e07.md#scf-145) | Expand format pools to Vintage, Historic and later selected formats | E07 | P2 | M | SCF-144, SCF-078 |
-| <a id="scf-108"></a>[SCF-108](epics/e07.md#scf-108) | Validate digital gameplay as a separate secondary domain | E07 | P2 | M | SCF-041 |
-| <a id="scf-110"></a>[SCF-110](epics/e07.md#scf-110) | Profile browser inference and bank loading costs | E07 | P1 | M | SCF-041 |
-| <a id="scf-111"></a>[SCF-111](epics/e07.md#scf-111) | Verify stable long sessions and repeated activation | E07 | P1 | M | SCF-110 |
-| <a id="scf-112"></a>[SCF-112](epics/e07.md#scf-112) | Update and roll back model catalog and bank as one set | E07 | P1 | M | SCF-099, SCF-041 |
-| <a id="scf-113"></a>[SCF-113](epics/e07.md#scf-113) | Evaluate geometric verification only for residual errors | E07 | P2 | M | SCF-087, SCF-041 |
-| <a id="scf-114"></a>[SCF-114](epics/e07.md#scf-114) | Evaluate direct-video capture as a measured optimization | E07 | P2 | M | SCF-040, SCF-110 |
-| <a id="scf-123"></a>[SCF-123](epics/e08.md#scf-123) | Maintain releases and respond to defects or rights requests | E08 | P2 | S | SCF-122, SCF-119, SCF-112 |
-| <a id="scf-124"></a>[SCF-124](epics/e09.md#scf-124) | Verify Edge using the existing Chromium implementation | E09 | P2 | M | SCF-041, SCF-065 |
-| <a id="scf-125"></a>[SCF-125](epics/e09.md#scf-125) | Prove Firefox capture and inference context feasibility | E09 | P2 | M | SCF-065, SCF-040 |
-| <a id="scf-126"></a>[SCF-126](epics/e09.md#scf-126) | Port the companion to proven Firefox boundaries | E09 | P2 | M | SCF-125, SCF-041 |
-| <a id="scf-127"></a>[SCF-127](epics/e09.md#scf-127) | Validate Firefox packaging and tabletop behavior | E09 | P2 | M | SCF-126, SCF-116 |
-| <a id="scf-128"></a>[SCF-128](epics/e09.md#scf-128) | Prove Safari capture runtime and packaging feasibility | E09 | P2 | M | SCF-065, SCF-040 |
-| <a id="scf-129"></a>[SCF-129](epics/e09.md#scf-129) | Port and package the proven Safari companion | E09 | P2 | M | SCF-128, SCF-041 |
-| <a id="scf-130"></a>[SCF-130](epics/e09.md#scf-130) | Validate Safari tabletop behavior and distribution requirements | E09 | P2 | M | SCF-129, SCF-116 |
-| <a id="scf-131"></a>[SCF-131](epics/e09.md#scf-131) | Certify advertised desktop browser and OS combinations | E09 | P2 | M | SCF-124, SCF-127, SCF-130 |
-| <a id="scf-132"></a>[SCF-132](epics/e09.md#scf-132) | Release each additional desktop port after separate review | E09 | P2 | M | SCF-051, SCF-124 OR SCF-127 OR SCF-130 (selected port), SCF-131 (relevant cells) |
-| <a id="scf-133"></a>[SCF-133](epics/e10.md#scf-133) | Present the real Scryframe product and releases | E10 | P2 | S | SCF-122 |
-| <a id="scf-134"></a>[SCF-134](epics/e10.md#scf-134) | Expose actual Scryframe experiment evidence in Lyceum | E10 | P2 | M | SCF-121 |
-| <a id="scf-135"></a>[SCF-135](epics/e10.md#scf-135) | Verify the extension stays independent of Strixia services | E10 | P2 | S | SCF-133, SCF-134 |
-
-## Current evidence links — 2026-10-22
+## Evidence links storici — 2026-10-22
 
 [Technical completion](technical-completion-20261022.md) records closure of the
 previous review/active batch. [Runtime delivery](runtime-delivery-20261022.md)
@@ -692,3 +993,5 @@ Revisione locale SCF-109 completata: nessun difetto bloccante individuato; aggiu
 prova del worker per preservare la faccia osservata e rifiutare URL del retro non
 autorizzati. [Copertura e limiti](physical-face-review-20261026.md). Prove native
 ancora aperte, nessun cambio di stato o delle build installate.
+
+</details>

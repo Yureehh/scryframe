@@ -3,19 +3,21 @@
 Sorgenti: `apps/scryframe-extension/src/`, manifest statico e release privata
 Modern `932fe4bf31d4c9e7` (stessi pesi e criteri nelle tre pool). Questo inventario
 distingue i parametri operativi dai contratti del modello e dai limiti di sicurezza:
-non sono tutti cursori da esporre all'utente. V9 resta il controllo; le modifiche
-qui indicate sono nel sorgente candidato finché non impacchettate/verificate.
+non sono tutti cursori da esporre all'utente. Aggiornamento 2026-10-30: i valori
+attuali sotto includono il recupero locale e la candidata Endstep; la sua promozione
+è registrata nel [rapporto dedicato](endstep-recovery-20261030.md). V9 è storico. [Incremento reattività e inventario Pauper](pauper-and-latency-20261030.md):
+hover 120 ms, report/pannello 100 ms e cache immagini limitata; modelli e soglie invariati.
 
 ## Interazione e tempi
 
 | Parametro | Valore | Riesame |
 | --- | --- | --- |
-| Hover deliberato | 350 ms | Conservato per il primo test UX; confrontabile con 250 ms dopo feedback |
+| Hover deliberato | 120 ms | Valore corrente, confermato nel sorgente |
 | Movimento ammesso durante hover | 6 pixel CSS dall'ancora | Conservato; superarlo invalida subito il bersaglio |
 | Intervallo minimo invio puntatore | 100 ms | Conservato; non è il tempo necessario per mostrare una carta |
-| Aggiornamento puntatore fermo | 500 ms | Conservato |
+| Aggiornamento puntatore fermo | 100 ms | Ridotta attesa prima della prossima acquisizione consentita |
 | Acquisizione diretta / analisi | almeno 500 ms fra richieste, una in corso | Massimo 2 richieste/s, nessuna coda |
-| Lettura stato del pannello | V9: 750 ms; candidato: 200 ms | Riduce l'attesa di presentazione; non aumenta le acquisizioni video |
+| Lettura stato del pannello | 100 ms | Riduce l'attesa di presentazione; non aumenta le acquisizioni video |
 | Freschezza massima | 2.000 ms dall'acquisizione | Invariante: non mantenere predizioni scadute come live |
 | Pin | nessuna scadenza temporale | Riferimento intenzionale; Stop/cambio sessione lo puliscono |
 | Puntatore/focus sull'anteprima | conserva il riferimento durante lettura | Viene indicato quando non è più live |
@@ -40,7 +42,7 @@ qui indicate sono nel sorgente candidato finché non impacchettate/verificate.
 | Gruppi identità | gruppi del banco, display best-printing | Stampe equivalenti non competono come carte diverse |
 | Filtro formato | prima della ricerca e dell'accettazione | Nessun fallback fuori pool |
 | Detector score | 0,30 | Rimane invariato per riconoscimento/selezione |
-| Score minimo SOLO contorni | V9: 0,30 implicito; candidato: 0,70 | Meno rumore visivo; può omettere bordi di vere carte |
+| Score minimo SOLO contorni | 0,70 | Meno rumore visivo; può omettere bordi di vere carte |
 | NMS detector | IoU 0,45, greedy, class-agnostic | Elimina duplicati; non stabilisce l'ordine delle pile |
 | Proposte massime | 80 | Limite upstream |
 | Crop minimo | 24 px su entrambi i lati | Evita ritagli senza dettaglio utile |
@@ -55,6 +57,11 @@ qui indicate sono nel sorgente candidato finché non impacchettate/verificate.
 | Selezione hover upstream | accepted-nms; NMS hover predefinita 0,30 | La guardia Scryframe esamina tutti i box faccia al punto prima di accettare |
 | Continuità upstream | pipeline resettata a ogni analisi | I parametri temporali upstream non equivalgono a stabilizzazione attiva Scryframe |
 | Ambiguità spaziale | più box al punto → astensione | Nessun ordine dedotto da score, dimensione o nome |
+| Finestre per faccia assente | 50%×25%, poi 25%×25% del frame sorgente | Centrate sul puntatore, massimo due, bordi interni troncati rifiutati |
+| Recupero con crop respinto | una rotazione detector di 90° antiorari | Solo una faccia globale già riconosciuta ma Unknown; selezioni ambigue escluse |
+| Corrispondenza geometrica dopo rotazione | IoU ≥0,5 col box originale, intersezione nulla con tutte le altre proposte | Non è similarità, non stabilisce l'ordine delle pile |
+| Massimo chiamate pipeline/frame | 3 se faccia assente, 2 se crop respinto | Nessuna coda; Stop, limiti pixel e freschezza invariati |
+
 
 ## Geometria, contorni e trasporto
 
@@ -82,10 +89,11 @@ qui indicate sono nel sorgente candidato finché non impacchettate/verificate.
 | Parametro | Valore |
 | --- | --- |
 | Immagine visibile | massimo 3 MiB, JPEG/PNG/WebP; dimensioni decodificate ≤4096 per lato |
+| Cache immagini | quattro immagini validate per sessione, massimo 12 MiB di blob; solo RAM, pulita a Stop/cambio sessione/chiusura |
 | Origini immagini/link | cards.scryfall.io / scryfall.com, HTTPS, URL massimo 2048 caratteri |
 | Richiesta immagine | niente credenziali/referrer, redirect rifiutati, no-store |
-| Asset release | 1 MiB manifest; 16 MiB per modello; banco 32 MiB; gruppi/catalogo 8 MiB ciascuno; dettagli 36 MiB |
-| Totale asset per pool | massimo 80 MiB, hash SHA-256 e dimensioni esatte |
+| Asset release | 1 MiB manifest; 16 MiB per modello; banco 40 MiB; gruppi 8 MiB; catalogo 12 MiB; dettagli 48 MiB; incremento sei formati del 31 ottobre |
+| Totale asset per pool | massimo 112 MiB, hash SHA-256 e dimensioni esatte; una pool caricata per sessione |
 | Riferimenti/dettagli | massimo 100.000 voci nei rispettivi consumatori |
 | Stringhe metadata | 500 caratteri per campi brevi; Oracle text 10.000 |
 | Sessione | token massimo 128 caratteri; messaggi con campi esatti e mittente verificato |

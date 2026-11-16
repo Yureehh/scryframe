@@ -1,10 +1,13 @@
+[Consegna e invio alla revisione della 1.0.2 — 16 novembre](followup-20261116.md).
+
+[Seguito 16 novembre: aggiornamento/ripristino verificato](update-rollback-20261116.md).
+146/147/112 accettate; candidato privato attivo in Chrome/Brave.
+Copy pubblico osservato e 148 accettata. Stato corrente sulla board.
+
+[Recap 11–13 novembre, residui e ordine approvato](recap-20261113.md).
+[Funzionamento e diagrammi della 1.0.1](../../architecture/scryframe/README.md).
+
 ---
-
-Current entry point (2026-10-27): [Chrome Web Store release plan](release-plan-20261027.md),
-[board](kanban.md), [private 1.0.0 evidence](v10-private-closure-20261027.md),
-and [license/credits discussion](../../../products/scryframe/release-decisions.md).
-Historical M0 proposals below do not override accepted decisions or delivered work.
-
 title: "feat: Scryframe tabletop-first backlog and engineering foundation"
 date: 2026-10-20
 type: feat
@@ -12,6 +15,55 @@ artifact_contract: ce-unified-plan/v1
 product_contract_source: ce-plan-bootstrap
 execution: code
 ---
+
+Current entry point (2026-11-13):
+[Refresh di tutte le dieci pool, 1.0.1 pubblicata, cataloghi e verifiche](release-finalization-20261112.md),
+[audit del repository e dei limiti runtime](../../audits/scryframe-release-20261112.md),
+[esperimento geometrico](geometric-release-review-20261112.md),
+[browser e disponibilità reale](../../../products/scryframe/BROWSERS.md),
+[ricerca Scryframe in Lyceum](../../../products/lyceum/scryframe.md).
+La 1.0.1 è pubblicata: dashboard e pagina pubblica verificati il 13 novembre.
+Il proprietario conferma la prova dallo store e accetta SCF-122. Firefox 126
+accettata nelle fixture e seguito 127 rinviato; Safari escluso, Opera non eseguito. Training sospeso;
+SCF-123 è continuativa post rilascio. Stati correnti e dipendenze sono solo sulla
+[board per macroaree](kanban.md#situazione-e-macroaree--12-novembre-2026).
+
+Historical entry point (2026-11-02, chiusura funzionale):
+[105/108/137/041 accettate e contatto publisher verificato](v1-functional-acceptance-20261102.md).
+76 Done, 1 In Progress, 0 In Review, 20 Backlog.
+[051 accettata, privacy pubblica e ZIP caricato](store-submission-20261102.md);
+**Pending review** Google dal 3 novembre; invio confermato, non ancora pubblicato.
+ [tutte le storie per macroaree](kanban.md#situazione-e-macroaree--12-novembre-2026),
+[ordine operativo](roadmap.md#percorso-corrente--2-novembre-2026),
+[sola prova Brave Windows con pacchetto esatto](../../runbooks/scryframe/windows-smoke-test.md).
+Le note successive conservano i passi precedenti; gli stati correnti sono soltanto sulla board.
+
+Earlier entry point (2026-11-02): [gate funzionale approvato e dossier](release-functional-gate-20261102.md),
+[prove Edge/Firefox concluse nel loro ambito](browser-fixes-20261102.md),
+[bozza store](chrome-web-store-draft-20261102.md). Stati e accettazioni sulla [board](kanban.md).
+
+Previous entry point (2026-11-01): [piano verso la prima uscita](next-release-increment-20261101.md),
+[regressione tecnica 118](browser-regression-20261101.md),
+[contenitori e dossier di uscita](release-gates-preparation-20261101.md).
+Arena è esclusa dai requisiti del prodotto; le prove manuali 105/108/120 rimangono aperte.
+[Matrice browser e seguito Firefox/Edge/Safari/Windows](browser-roadmap-20261101.md).
+[Misura packaging Firefox](browser-packaging-review-20261101.md) e
+[prova privata Windows pronta](../../runbooks/scryframe/windows-smoke-test.md).
+[Mappa browser 065 e incremento runtime Firefox 125](browser-feasibility-20261101.md):
+verifiche offline concluse, prove native in attesa dello sblocco del Mac.
+
+Previous entry point (2026-10-31): [Pauper integrato e provato nei browser](pauper-integration-20261031.md),
+[inventari e budget degli altri sei formati](remaining-formats-20261031.md),
+[banco Pauper e pulizia completati](pauper-bank-20261030.md),
+[Pauper e reattività](pauper-and-latency-20261030.md),
+[seguito nativo e lavoro residuo](native-followup-20261029.md),
+[revisione baseline](baseline-parent-review-20261029.md),
+[riconoscimento MTGO/Arena e pilota artwork](recognition-recovery-20261029.md), [viewer checklist](viewer-checklist-20261028.md),
+[current delivery/review](viewer-delivery-20261028.md), [Chrome Web Store release plan](release-plan-20261027.md),
+[board](kanban.md), [private 1.0.0 evidence](v10-private-closure-20261027.md),
+and [license/credits discussion](../../../products/scryframe/release-decisions.md).
+Historical M0 proposals below do not override accepted decisions or delivered work.
+
 
 # Scryframe — tabletop-first story backlog and engineering foundation
 
@@ -22,8 +74,9 @@ Stato corrente solo sulla board.
 ## Goal capsule
 
 Deliver a scientifically evaluated local card-recognition companion for tabletop
-Magic tournament broadcasts. Chrome/Brave come first; Edge, Firefox and Safari
-follow independently tested desktop ports. Digital gameplay is secondary.
+Magic tournament broadcasts. Chrome/Brave are the released route; Edge retains its bounded evidence, Firefox
+is postponed and Safari is excluded by the latest owner decision. Tabletop and
+MTGO/Endstep remain the focus; Arena is excluded.
 
 The owner authorized this **documentation-only backlog expansion** on 2026-10-20:
 87 records across ten epics, including retained original IDs and split parent scope
@@ -506,3 +559,10 @@ and release channel. None of these later questions blocks fixture-only U1.
 - Scope/product/ADR/browser/runbook language agrees on tabletop-first, early synthetic
   capture and independently tested desktop ports; unrelated work and runtime remain unchanged.
 - Actual documentation and repository checks are recorded in [validation](validation.md).
+
+
+## Prossimo lotto — 1 novembre 2026
+
+[Piano dettagliato](next-release-increment-20261101.md): completare la regressione
+tecnica 118, conservare le prove manuali 105/108/120, preparare contenitori e gate
+121/051/122. Rapidità v1 accettata; Arena esclusa, senza rimuovere la pool Historic.
