@@ -1,0 +1,329 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile>
+  <diagram id="user-experience" name="Dal video alla carta">
+    <mxGraphModel adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="page" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=0;fillColor=light-dark(#FFFFFF,#000000);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="-20" y="-20" width="1300" height="794" />
+        </mxCell>
+        <mxCell id="t1" value="S C R Y F R A M E  ·  1.0.1" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=1;fontColor=light-dark(#007AFF,#0A84FF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="14" width="1220" height="18" />
+        </mxCell>
+        <mxCell id="t2" value="Dal video alla carta" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=24;fontStyle=1;fontColor=light-dark(#1D1D1F,#FFFFFF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="32" width="1220" height="34" />
+        </mxCell>
+        <mxCell id="t3" value="Un formato, una sessione esplicita e una sola anteprima alla volta." style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="68" width="1220" height="22" />
+        </mxCell>
+        <mxCell id="g20112" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=36;fillColor=light-dark(#F2F2F7,#1C1C1E);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="112" width="240" height="516" />
+        </mxCell>
+        <mxCell id="g20112icon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1wbGF5IgogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMwMDdBRkYiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTUgNWEyIDIgMCAwIDEgMy4wMDgtMS43MjhsMTEuOTk3IDYuOTk4YTIgMiAwIDAgMSAuMDAzIDMuNDU4bC0xMiA3QTIgMiAwIDAgMSA1IDE5eiIgLz4KPC9zdmc+Cg==;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="36" y="124" width="18" height="18" />
+        </mxCell>
+        <mxCell id="t4" value="AVVIO" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=11;fontStyle=1;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="123" width="180" height="18" />
+        </mxCell>
+        <mxCell id="g340112" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=36;fillColor=light-dark(#F2F2F7,#1C1C1E);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="340" y="112" width="240" height="516" />
+        </mxCell>
+        <mxCell id="g340112icon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tb3VzZS1wb2ludGVyLTIiCiAgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIgogIHdpZHRoPSIyNCIKICBoZWlnaHQ9IjI0IgogIHZpZXdCb3g9IjAgMCAyNCAyNCIKICBmaWxsPSJub25lIgogIHN0cm9rZT0iI0FGNTJERSIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNNC4wMzcgNC42ODhhLjQ5NS40OTUgMCAwIDEgLjY1MS0uNjUxbDE2IDYuNWEuNS41IDAgMCAxLS4wNjMuOTQ3bC02LjEyNCAxLjU4YTIgMiAwIDAgMC0xLjQzOCAxLjQzNWwtMS41NzkgNi4xMjZhLjUuNSAwIDAgMS0uOTQ3LjA2M3oiIC8+Cjwvc3ZnPgo=;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="356" y="124" width="18" height="18" />
+        </mxCell>
+        <mxCell id="t5" value="BERSAGLIO" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=11;fontStyle=1;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="380" y="123" width="180" height="18" />
+        </mxCell>
+        <mxCell id="g660112" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=36;fillColor=light-dark(#F2F2F7,#1C1C1E);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="660" y="112" width="240" height="516" />
+        </mxCell>
+        <mxCell id="g660112icon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1wYW5lbC1yaWdodCIKICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgd2lkdGg9IjI0IgogIGhlaWdodD0iMjQiCiAgdmlld0JveD0iMCAwIDI0IDI0IgogIGZpbGw9Im5vbmUiCiAgc3Ryb2tlPSIjRkYyRDU1IgogIHN0cm9rZS13aWR0aD0iMiIKICBzdHJva2UtbGluZWNhcD0icm91bmQiCiAgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIKPgogIDxyZWN0IHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgeD0iMyIgeT0iMyIgcng9IjIiIC8+CiAgPHBhdGggZD0iTTE1IDN2MTgiIC8+Cjwvc3ZnPgo=;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="676" y="124" width="18" height="18" />
+        </mxCell>
+        <mxCell id="t6" value="ANTEPRIMA" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=11;fontStyle=1;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="700" y="123" width="180" height="18" />
+        </mxCell>
+        <mxCell id="g980112" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=36;fillColor=light-dark(#F2F2F7,#1C1C1E);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="980" y="112" width="240" height="516" />
+        </mxCell>
+        <mxCell id="g980112icon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1zbGlkZXJzLWhvcml6b250YWwiCiAgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIgogIHdpZHRoPSIyNCIKICBoZWlnaHQ9IjI0IgogIHZpZXdCb3g9IjAgMCAyNCAyNCIKICBmaWxsPSJub25lIgogIHN0cm9rZT0iIzMwQjBDNyIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMTAgNUgzIiAvPgogIDxwYXRoIGQ9Ik0xMiAxOUgzIiAvPgogIDxwYXRoIGQ9Ik0xNCAzdjQiIC8+CiAgPHBhdGggZD0iTTE2IDE3djQiIC8+CiAgPHBhdGggZD0iTTIxIDEyaC05IiAvPgogIDxwYXRoIGQ9Ik0yMSAxOWgtNSIgLz4KICA8cGF0aCBkPSJNMjEgNWgtNyIgLz4KICA8cGF0aCBkPSJNOCAxMHY0IiAvPgogIDxwYXRoIGQ9Ik04IDEySDMiIC8+Cjwvc3ZnPgo=;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="996" y="124" width="18" height="18" />
+        </mxCell>
+        <mxCell id="t7" value="CONTROLLI" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=11;fontStyle=1;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1020" y="123" width="180" height="18" />
+        </mxCell>
+        <mxCell id="video" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=none;shadow=1;shadowColor=light-dark(#000000,#000000);shadowOpacity=8;shadowOffsetX=0;shadowOffsetY=4;shadowBlur=10;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="32" y="164" width="216" height="64" />
+        </mxCell>
+        <mxCell id="videotile" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=16;fillColor=light-dark(#007AFF,#0A84FF);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="44" y="180" width="32" height="32" />
+        </mxCell>
+        <mxCell id="videoicon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS12aWRlbyIKICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgd2lkdGg9IjI0IgogIGhlaWdodD0iMjQiCiAgdmlld0JveD0iMCAwIDI0IDI0IgogIGZpbGw9Im5vbmUiCiAgc3Ryb2tlPSIjRkZGRkZGIgogIHN0cm9rZS13aWR0aD0iMiIKICBzdHJva2UtbGluZWNhcD0icm91bmQiCiAgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIKPgogIDxwYXRoIGQ9Im0xNiAxMyA1LjIyMyAzLjQ4MmEuNS41IDAgMCAwIC43NzctLjQxNlY3Ljg3YS41LjUgMCAwIDAtLjc1Mi0uNDMyTDE2IDEwLjUiIC8+CiAgPHJlY3QgeD0iMiIgeT0iNiIgd2lkdGg9IjE0IiBoZWlnaHQ9IjEyIiByeD0iMiIgLz4KPC9zdmc+Cg==;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="186" width="20" height="20" />
+        </mxCell>
+        <mxCell id="t8" value="Apri un video" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=light-dark(#1D1D1F,#FFFFFF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="86" y="176" width="150" height="20" />
+        </mxCell>
+        <mxCell id="t9" value="Player accessibile" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="86" y="197" width="150" height="17" />
+        </mxCell>
+        <mxCell id="format" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=none;shadow=1;shadowColor=light-dark(#000000,#000000);shadowOpacity=8;shadowOffsetX=0;shadowOffsetY=4;shadowBlur=10;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="32" y="284" width="216" height="64" />
+        </mxCell>
+        <mxCell id="formattile" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=16;fillColor=light-dark(#007AFF,#0A84FF);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="44" y="300" width="32" height="32" />
+        </mxCell>
+        <mxCell id="formaticon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1saXN0LWZpbHRlciIKICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgd2lkdGg9IjI0IgogIGhlaWdodD0iMjQiCiAgdmlld0JveD0iMCAwIDI0IDI0IgogIGZpbGw9Im5vbmUiCiAgc3Ryb2tlPSIjRkZGRkZGIgogIHN0cm9rZS13aWR0aD0iMiIKICBzdHJva2UtbGluZWNhcD0icm91bmQiCiAgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIKPgogIDxwYXRoIGQ9Ik0yIDVoMjAiIC8+CiAgPHBhdGggZD0iTTYgMTJoMTIiIC8+CiAgPHBhdGggZD0iTTkgMTloNiIgLz4KPC9zdmc+Cg==;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="306" width="20" height="20" />
+        </mxCell>
+        <mxCell id="t10" value="Scegli il formato" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=light-dark(#1D1D1F,#FFFFFF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="86" y="296" width="150" height="20" />
+        </mxCell>
+        <mxCell id="t11" value="Pool di confronto" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="86" y="317" width="150" height="17" />
+        </mxCell>
+        <mxCell id="start" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=none;shadow=1;shadowColor=light-dark(#000000,#000000);shadowOpacity=8;shadowOffsetX=0;shadowOffsetY=4;shadowBlur=10;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="32" y="404" width="216" height="64" />
+        </mxCell>
+        <mxCell id="starttile" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=16;fillColor=light-dark(#007AFF,#0A84FF);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="44" y="420" width="32" height="32" />
+        </mxCell>
+        <mxCell id="starticon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1wbGF5IgogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGRkZGRkYiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTUgNWEyIDIgMCAwIDEgMy4wMDgtMS43MjhsMTEuOTk3IDYuOTk4YTIgMiAwIDAgMSAuMDAzIDMuNDU4bC0xMiA3QTIgMiAwIDAgMSA1IDE5eiIgLz4KPC9zdmc+Cg==;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="426" width="20" height="20" />
+        </mxCell>
+        <mxCell id="t12" value="Premi Start" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=light-dark(#1D1D1F,#FFFFFF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="86" y="416" width="150" height="20" />
+        </mxCell>
+        <mxCell id="t13" value="Apri la sidebar" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="86" y="437" width="150" height="17" />
+        </mxCell>
+        <mxCell id="unsupported" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=light-dark(#FF3B30,#FF453A);strokeWidth=2;shadow=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="32" y="524" width="216" height="64" />
+        </mxCell>
+        <mxCell id="unsupportedtile" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=16;fillColor=light-dark(#FF3B30,#FF453A);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="44" y="540" width="32" height="32" />
+        </mxCell>
+        <mxCell id="unsupportedicon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1iYW4iCiAgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIgogIHdpZHRoPSIyNCIKICBoZWlnaHQ9IjI0IgogIHZpZXdCb3g9IjAgMCAyNCAyNCIKICBmaWxsPSJub25lIgogIHN0cm9rZT0iI0ZGRkZGRiIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMCIgLz4KICA8cGF0aCBkPSJNNC45MjkgNC45MjkgMTkuMDcgMTkuMDcxIiAvPgo8L3N2Zz4K;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="546" width="20" height="20" />
+        </mxCell>
+        <mxCell id="t14" value="Accesso negato" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=light-dark(#1D1D1F,#FFFFFF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="86" y="536" width="150" height="20" />
+        </mxCell>
+        <mxCell id="t15" value="Usa un altro player" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="86" y="557" width="150" height="17" />
+        </mxCell>
+        <mxCell id="hover" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=none;shadow=1;shadowColor=light-dark(#000000,#000000);shadowOpacity=8;shadowOffsetX=0;shadowOffsetY=4;shadowBlur=10;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="352" y="164" width="216" height="64" />
+        </mxCell>
+        <mxCell id="hovertile" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=16;fillColor=light-dark(#AF52DE,#BF5AF2);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="364" y="180" width="32" height="32" />
+        </mxCell>
+        <mxCell id="hovericon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tb3VzZS1wb2ludGVyLTIiCiAgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIgogIHdpZHRoPSIyNCIKICBoZWlnaHQ9IjI0IgogIHZpZXdCb3g9IjAgMCAyNCAyNCIKICBmaWxsPSJub25lIgogIHN0cm9rZT0iI0ZGRkZGRiIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNNC4wMzcgNC42ODhhLjQ5NS40OTUgMCAwIDEgLjY1MS0uNjUxbDE2IDYuNWEuNS41IDAgMCAxLS4wNjMuOTQ3bC02LjEyNCAxLjU4YTIgMiAwIDAgMC0xLjQzOCAxLjQzNWwtMS41NzkgNi4xMjZhLjUuNSAwIDAgMS0uOTQ3LjA2M3oiIC8+Cjwvc3ZnPgo=;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="370" y="186" width="20" height="20" />
+        </mxCell>
+        <mxCell id="t16" value="Hover stabile" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=light-dark(#1D1D1F,#FFFFFF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="406" y="176" width="150" height="20" />
+        </mxCell>
+        <mxCell id="t17" value="Circa 120 ms" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="406" y="197" width="150" height="17" />
+        </mxCell>
+        <mxCell id="result" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=none;shadow=1;shadowColor=light-dark(#000000,#000000);shadowOpacity=8;shadowOffsetX=0;shadowOffsetY=4;shadowBlur=10;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="352" y="284" width="216" height="64" />
+        </mxCell>
+        <mxCell id="resulttile" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=16;fillColor=light-dark(#AF52DE,#BF5AF2);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="364" y="300" width="32" height="32" />
+        </mxCell>
+        <mxCell id="resulticon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1zY2FuIgogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGRkZGRkYiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTMgN1Y1YTIgMiAwIDAgMSAyLTJoMiIgLz4KICA8cGF0aCBkPSJNMTcgM2gyYTIgMiAwIDAgMSAyIDJ2MiIgLz4KICA8cGF0aCBkPSJNMjEgMTd2MmEyIDIgMCAwIDEtMiAyaC0yIiAvPgogIDxwYXRoIGQ9Ik03IDIxSDVhMiAyIDAgMCAxLTItMnYtMiIgLz4KPC9zdmc+Cg==;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="370" y="306" width="20" height="20" />
+        </mxCell>
+        <mxCell id="t18" value="Valuta il bersaglio" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=light-dark(#1D1D1F,#FFFFFF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="406" y="296" width="150" height="20" />
+        </mxCell>
+        <mxCell id="t19" value="Contorno ≠ identità" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="406" y="317" width="150" height="17" />
+        </mxCell>
+        <mxCell id="unknown" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=none;shadow=1;shadowColor=light-dark(#000000,#000000);shadowOpacity=8;shadowOffsetX=0;shadowOffsetY=4;shadowBlur=10;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="352" y="404" width="216" height="64" />
+        </mxCell>
+        <mxCell id="unknowntile" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=16;fillColor=light-dark(#AF52DE,#BF5AF2);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="364" y="420" width="32" height="32" />
+        </mxCell>
+        <mxCell id="unknownicon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1jaXJjbGUtaGVscCIKICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgd2lkdGg9IjI0IgogIGhlaWdodD0iMjQiCiAgdmlld0JveD0iMCAwIDI0IDI0IgogIGZpbGw9Im5vbmUiCiAgc3Ryb2tlPSIjRkZGRkZGIgogIHN0cm9rZS13aWR0aD0iMiIKICBzdHJva2UtbGluZWNhcD0icm91bmQiCiAgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIKPgogIDxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjEwIiAvPgogIDxwYXRoIGQ9Ik05LjA5IDlhMyAzIDAgMCAxIDUuODMgMWMwIDItMyAzLTMgMyIgLz4KICA8cGF0aCBkPSJNMTIgMTdoLjAxIiAvPgo8L3N2Zz4K;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="370" y="426" width="20" height="20" />
+        </mxCell>
+        <mxCell id="t20" value="Non identificata" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=light-dark(#1D1D1F,#FFFFFF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="406" y="416" width="150" height="20" />
+        </mxCell>
+        <mxCell id="t21" value="Prova un altro punto" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="406" y="437" width="150" height="17" />
+        </mxCell>
+        <mxCell id="preview" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=light-dark(#34C759,#30D158);strokeWidth=2;shadow=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="672" y="164" width="216" height="64" />
+        </mxCell>
+        <mxCell id="previewtile" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=16;fillColor=light-dark(#FF2D55,#FF375F);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="684" y="180" width="32" height="32" />
+        </mxCell>
+        <mxCell id="previewicon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1pbWFnZSIKICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgd2lkdGg9IjI0IgogIGhlaWdodD0iMjQiCiAgdmlld0JveD0iMCAwIDI0IDI0IgogIGZpbGw9Im5vbmUiCiAgc3Ryb2tlPSIjRkZGRkZGIgogIHN0cm9rZS13aWR0aD0iMiIKICBzdHJva2UtbGluZWNhcD0icm91bmQiCiAgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIKPgogIDxyZWN0IHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgeD0iMyIgeT0iMyIgcng9IjIiIHJ5PSIyIiAvPgogIDxjaXJjbGUgY3g9IjkiIGN5PSI5IiByPSIyIiAvPgogIDxwYXRoIGQ9Im0yMSAxNS0zLjA4Ni0zLjA4NmEyIDIgMCAwIDAtMi44MjggMEw2IDIxIiAvPgo8L3N2Zz4K;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="690" y="186" width="20" height="20" />
+        </mxCell>
+        <mxCell id="t22" value="Carta completa" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=light-dark(#1D1D1F,#FFFFFF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="726" y="176" width="150" height="20" />
+        </mxCell>
+        <mxCell id="t23" value="Immagine Scryfall" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="726" y="197" width="150" height="17" />
+        </mxCell>
+        <mxCell id="pin" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=none;shadow=1;shadowColor=light-dark(#000000,#000000);shadowOpacity=8;shadowOffsetX=0;shadowOffsetY=4;shadowBlur=10;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="672" y="284" width="216" height="64" />
+        </mxCell>
+        <mxCell id="pintile" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=16;fillColor=light-dark(#FF2D55,#FF375F);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="684" y="300" width="32" height="32" />
+        </mxCell>
+        <mxCell id="pinicon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1waW4iCiAgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIgogIHdpZHRoPSIyNCIKICBoZWlnaHQ9IjI0IgogIHZpZXdCb3g9IjAgMCAyNCAyNCIKICBmaWxsPSJub25lIgogIHN0cm9rZT0iI0ZGRkZGRiIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMTIgMTd2NSIgLz4KICA8cGF0aCBkPSJNOSAxMC43NmEyIDIgMCAwIDEtMS4xMSAxLjc5bC0xLjc4LjlBMiAyIDAgMCAwIDUgMTUuMjRWMTZhMSAxIDAgMCAwIDEgMWgxMmExIDEgMCAwIDAgMS0xdi0uNzZhMiAyIDAgMCAwLTEuMTEtMS43OWwtMS43OC0uOUEyIDIgMCAwIDEgMTUgMTAuNzZWN2ExIDEgMCAwIDEgMS0xIDIgMiAwIDAgMCAwLTRIOGEyIDIgMCAwIDAgMCA0IDEgMSAwIDAgMSAxIDF6IiAvPgo8L3N2Zz4K;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="690" y="306" width="20" height="20" />
+        </mxCell>
+        <mxCell id="t24" value="Fissa la carta" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=light-dark(#1D1D1F,#FFFFFF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="726" y="296" width="150" height="20" />
+        </mxCell>
+        <mxCell id="t25" value="Pin / unpin" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="726" y="317" width="150" height="17" />
+        </mxCell>
+        <mxCell id="link" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=none;shadow=1;shadowColor=light-dark(#000000,#000000);shadowOpacity=8;shadowOffsetX=0;shadowOffsetY=4;shadowBlur=10;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="672" y="404" width="216" height="64" />
+        </mxCell>
+        <mxCell id="linktile" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=16;fillColor=light-dark(#FF2D55,#FF375F);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="684" y="420" width="32" height="32" />
+        </mxCell>
+        <mxCell id="linkicon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1leHRlcm5hbC1saW5rIgogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGRkZGRkYiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTE1IDNoNnY2IiAvPgogIDxwYXRoIGQ9Ik0xMCAxNCAyMSAzIiAvPgogIDxwYXRoIGQ9Ik0xOCAxM3Y2YTIgMiAwIDAgMS0yIDJINWEyIDIgMCAwIDEtMi0yVjhhMiAyIDAgMCAxIDItMmg2IiAvPgo8L3N2Zz4K;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="690" y="426" width="20" height="20" />
+        </mxCell>
+        <mxCell id="t26" value="Apri Scryfall" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=light-dark(#1D1D1F,#FFFFFF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="726" y="416" width="150" height="20" />
+        </mxCell>
+        <mxCell id="t27" value="Dettagli della carta" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="726" y="437" width="150" height="17" />
+        </mxCell>
+        <mxCell id="pause" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=none;shadow=1;shadowColor=light-dark(#000000,#000000);shadowOpacity=8;shadowOffsetX=0;shadowOffsetY=4;shadowBlur=10;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="992" y="164" width="216" height="64" />
+        </mxCell>
+        <mxCell id="pausetile" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=16;fillColor=light-dark(#30B0C7,#40C8E0);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1004" y="180" width="32" height="32" />
+        </mxCell>
+        <mxCell id="pauseicon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1wYXVzZSIKICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgd2lkdGg9IjI0IgogIGhlaWdodD0iMjQiCiAgdmlld0JveD0iMCAwIDI0IDI0IgogIGZpbGw9Im5vbmUiCiAgc3Ryb2tlPSIjRkZGRkZGIgogIHN0cm9rZS13aWR0aD0iMiIKICBzdHJva2UtbGluZWNhcD0icm91bmQiCiAgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIKPgogIDxyZWN0IHg9IjE0IiB5PSIzIiB3aWR0aD0iNSIgaGVpZ2h0PSIxOCIgcng9IjEiIC8+CiAgPHJlY3QgeD0iNSIgeT0iMyIgd2lkdGg9IjUiIGhlaWdodD0iMTgiIHJ4PSIxIiAvPgo8L3N2Zz4K;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1010" y="186" width="20" height="20" />
+        </mxCell>
+        <mxCell id="t28" value="Pausa / riprendi" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=light-dark(#1D1D1F,#FFFFFF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1046" y="176" width="150" height="20" />
+        </mxCell>
+        <mxCell id="t29" value="Cattura ancora attiva" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1046" y="197" width="150" height="17" />
+        </mxCell>
+        <mxCell id="stop" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=light-dark(#FF3B30,#FF453A);strokeWidth=2;shadow=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="992" y="284" width="216" height="64" />
+        </mxCell>
+        <mxCell id="stoptile" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=16;fillColor=light-dark(#FF3B30,#FF453A);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1004" y="300" width="32" height="32" />
+        </mxCell>
+        <mxCell id="stopicon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1zcXVhcmUiCiAgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIgogIHdpZHRoPSIyNCIKICBoZWlnaHQ9IjI0IgogIHZpZXdCb3g9IjAgMCAyNCAyNCIKICBmaWxsPSJub25lIgogIHN0cm9rZT0iI0ZGRkZGRiIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cmVjdCB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHg9IjMiIHk9IjMiIHJ4PSIyIiAvPgo8L3N2Zz4K;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1010" y="306" width="20" height="20" />
+        </mxCell>
+        <mxCell id="t30" value="Stop / chiudi" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=light-dark(#1D1D1F,#FFFFFF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1046" y="296" width="150" height="20" />
+        </mxCell>
+        <mxCell id="t31" value="Termina la sessione" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1046" y="317" width="150" height="17" />
+        </mxCell>
+        <mxCell id="restart" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=none;shadow=1;shadowColor=light-dark(#000000,#000000);shadowOpacity=8;shadowOffsetX=0;shadowOffsetY=4;shadowBlur=10;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="992" y="404" width="216" height="64" />
+        </mxCell>
+        <mxCell id="restarttile" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;absoluteArcSize=1;arcSize=16;fillColor=light-dark(#30B0C7,#40C8E0);strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1004" y="420" width="32" height="32" />
+        </mxCell>
+        <mxCell id="restarticon" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjU3LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1yb3RhdGUtY2N3IgogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiNGRkZGRkYiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTMgMTJhOSA5IDAgMSAwIDktOSA5Ljc1IDkuNzUgMCAwIDAtNi43NCAyLjc0TDMgOCIgLz4KICA8cGF0aCBkPSJNMyAzdjVoNSIgLz4KPC9zdmc+Cg==;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1010" y="426" width="20" height="20" />
+        </mxCell>
+        <mxCell id="t32" value="Sorgente persa" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=light-dark(#1D1D1F,#FFFFFF);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1046" y="416" width="150" height="20" />
+        </mxCell>
+        <mxCell id="t33" value="Stop e nuovo avvio" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1046" y="437" width="150" height="17" />
+        </mxCell>
+        <mxCell id="e34" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=block;endFill=1;endSize=5;strokeColor=light-dark(#AEAEB2,#8E8E93);strokeWidth=1.5;fontSize=11;fontColor=light-dark(#48484A,#D1D1D6);labelBackgroundColor=light-dark(#F2F2F7,#1C1C1E);exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" source="video" target="format" parent="1">
+          <mxGeometry as="geometry" x="0" relative="1" />
+        </mxCell>
+        <mxCell id="e35" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=block;endFill=1;endSize=5;strokeColor=light-dark(#AEAEB2,#8E8E93);strokeWidth=1.5;fontSize=11;fontColor=light-dark(#48484A,#D1D1D6);labelBackgroundColor=light-dark(#F2F2F7,#1C1C1E);exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" source="format" target="start" parent="1">
+          <mxGeometry as="geometry" x="0" relative="1" />
+        </mxCell>
+        <mxCell id="e36" value="non disponibile" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=block;endFill=1;endSize=5;strokeColor=light-dark(#AEAEB2,#8E8E93);strokeWidth=1.5;fontSize=11;fontColor=light-dark(#48484A,#D1D1D6);labelBackgroundColor=light-dark(#F2F2F7,#1C1C1E);exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;overflow=fill;" edge="1" source="start" target="unsupported" parent="1">
+          <mxGeometry height="13" width="93" as="geometry" x="0" relative="1" />
+        </mxCell>
+        <mxCell id="e37" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=block;endFill=1;endSize=5;strokeColor=light-dark(#AEAEB2,#8E8E93);strokeWidth=1.5;fontSize=11;fontColor=light-dark(#48484A,#D1D1D6);labelBackgroundColor=light-dark(#F2F2F7,#1C1C1E);exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" source="start" target="hover" parent="1">
+          <mxGeometry as="geometry" x="0" relative="1">
+            <Array as="points">
+              <mxPoint x="300" y="436" />
+              <mxPoint x="300" y="196" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e38" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=block;endFill=1;endSize=5;strokeColor=light-dark(#AEAEB2,#8E8E93);strokeWidth=1.5;fontSize=11;fontColor=light-dark(#48484A,#D1D1D6);labelBackgroundColor=light-dark(#F2F2F7,#1C1C1E);exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" source="hover" target="result" parent="1">
+          <mxGeometry as="geometry" x="0" relative="1" />
+        </mxCell>
+        <mxCell id="e39" value="incerto" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=block;endFill=1;endSize=5;strokeColor=light-dark(#AEAEB2,#8E8E93);strokeWidth=1.5;fontSize=11;fontColor=light-dark(#48484A,#D1D1D6);labelBackgroundColor=light-dark(#F2F2F7,#1C1C1E);exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;overflow=fill;" edge="1" source="result" target="unknown" parent="1">
+          <mxGeometry height="13" width="52" as="geometry" x="0" relative="1" />
+        </mxCell>
+        <mxCell id="e40" value="accettata" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=block;endFill=1;endSize=5;strokeColor=light-dark(#AEAEB2,#8E8E93);strokeWidth=1.5;fontSize=11;fontColor=light-dark(#48484A,#D1D1D6);labelBackgroundColor=light-dark(#F2F2F7,#1C1C1E);exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;overflow=fill;" edge="1" source="result" target="preview" parent="1">
+          <mxGeometry height="13" width="64" as="geometry" x="-0.15" relative="1">
+            <Array as="points">
+              <mxPoint x="620" y="316" />
+              <mxPoint x="620" y="196" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e41" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=block;endFill=1;endSize=5;strokeColor=light-dark(#FFCC00,#FFD60A);strokeWidth=1.5;fontSize=11;fontColor=light-dark(#48484A,#D1D1D6);labelBackgroundColor=light-dark(#F2F2F7,#1C1C1E);exitX=0;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 4;" edge="1" source="unknown" target="hover" parent="1">
+          <mxGeometry as="geometry" x="0" relative="1">
+            <Array as="points">
+              <mxPoint x="322" y="436" />
+              <mxPoint x="322" y="196" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e42" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=block;endFill=1;endSize=5;strokeColor=light-dark(#AEAEB2,#8E8E93);strokeWidth=1.5;fontSize=11;fontColor=light-dark(#48484A,#D1D1D6);labelBackgroundColor=light-dark(#F2F2F7,#1C1C1E);exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" source="preview" target="pin" parent="1">
+          <mxGeometry as="geometry" x="0" relative="1" />
+        </mxCell>
+        <mxCell id="e43" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=block;endFill=1;endSize=5;strokeColor=light-dark(#AEAEB2,#8E8E93);strokeWidth=1.5;fontSize=11;fontColor=light-dark(#48484A,#D1D1D6);labelBackgroundColor=light-dark(#F2F2F7,#1C1C1E);exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" source="pin" target="link" parent="1">
+          <mxGeometry as="geometry" x="0" relative="1" />
+        </mxCell>
+        <mxCell id="e44" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=block;endFill=1;endSize=5;strokeColor=light-dark(#AEAEB2,#8E8E93);strokeWidth=1.5;fontSize=11;fontColor=light-dark(#48484A,#D1D1D6);labelBackgroundColor=light-dark(#F2F2F7,#1C1C1E);exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" source="preview" target="pause" parent="1">
+          <mxGeometry as="geometry" x="0" relative="1" />
+        </mxCell>
+        <mxCell id="e45" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=block;endFill=1;endSize=5;strokeColor=light-dark(#AEAEB2,#8E8E93);strokeWidth=1.5;fontSize=11;fontColor=light-dark(#48484A,#D1D1D6);labelBackgroundColor=light-dark(#F2F2F7,#1C1C1E);exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" source="pause" target="stop" parent="1">
+          <mxGeometry as="geometry" x="0" relative="1" />
+        </mxCell>
+        <mxCell id="e46" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=block;endFill=1;endSize=5;strokeColor=light-dark(#AEAEB2,#8E8E93);strokeWidth=1.5;fontSize=11;fontColor=light-dark(#48484A,#D1D1D6);labelBackgroundColor=light-dark(#F2F2F7,#1C1C1E);exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" source="restart" target="stop" parent="1">
+          <mxGeometry as="geometry" x="0" relative="1" />
+        </mxCell>
+        <mxCell id="t47" value="Pin e link sono facoltativi. Pausa e Stop sono disponibili in ogni fase; Arena è esclusa." style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=13;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="672" width="1220" height="24" />
+        </mxCell>
+        <mxCell id="legend20" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;arcSize=30;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=light-dark(#AEAEB2,#8E8E93);strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="720" width="28" height="18" />
+        </mxCell>
+        <mxCell id="t48" value="Passaggio" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="56" y="718" width="61" height="22" />
+        </mxCell>
+        <mxCell id="legend143" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;arcSize=30;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=light-dark(#34C759,#30D158);strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="143" y="720" width="28" height="18" />
+        </mxCell>
+        <mxCell id="t49" value="Anteprima" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="179" y="718" width="63" height="22" />
+        </mxCell>
+        <mxCell id="legend268" value="" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;rounded=1;arcSize=30;fillColor=light-dark(#FFFFFF,#2C2C2E);strokeColor=light-dark(#FF3B30,#FF453A);strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="268" y="720" width="28" height="18" />
+        </mxCell>
+        <mxCell id="t50" value="Arresto" style="html=0;fontFamily=Instrument Sans;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss2%3Ffamily%3DInstrument%2BSans%3Awght%40400%3B600;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="304" y="718" width="110" height="22" />
+        </mxCell>
+      <mxCell id="legend-loop" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;strokeColor=light-dark(#FFCC00,#FFD60A);strokeWidth=1.5;dashed=1;dashPattern=6 4;" edge="1" parent="1"><mxGeometry as="geometry" relative="1"><mxPoint as="sourcePoint" x="510" y="729" /><mxPoint as="targetPoint" x="546" y="729" /></mxGeometry></mxCell><mxCell id="legend-loop-text" value="Nuovo tentativo" style="html=0;fontFamily=Instrument Sans;text;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontSize=12;fontColor=light-dark(#6E6E73,#98989F);" vertex="1" parent="1"><mxGeometry as="geometry" x="554" y="718" width="92" height="22" /></mxCell></root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
