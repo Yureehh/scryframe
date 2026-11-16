@@ -1,46 +1,106 @@
+<img src="../../apps/scryframe-extension/static/icons/icon-128.png" width="96" height="96" alt="Scryframe logo">
+
 # Scryframe
 
-Scryframe is a planned, free, unofficial Magic: The Gathering card-recognition
-companion within Strixia. It identifies cards in supported gameplay videos using
-local computer vision. **Current status: private experimental local hover recognition and full Scryfall
-card previews run in tested Chrome/Brave development builds. Stable/pinned previews,
-pause/Stop and cleanup have real evidence; calibration, safe detection outlines and
-general stack recovery remain unfinished. Initial direct-source outlines now have
-[Chrome development evidence](../../docs/planning/scryframe/outlines-runtime-20261023.md);
-full browser/geometry/continuity acceptance remains open. Public distribution is not approved.
-See the [current delivery](../../docs/planning/scryframe/image-first-20261023.md)
-and [closure order](../../docs/planning/scryframe/closure-plan-20261023.md).**
+Scryframe is a free, unofficial Magic: The Gathering card-recognition companion
+within Strixia. Activate it on a supported video, hover a visible card and view its
+full Scryfall image beside the video. Recognition runs locally; gameplay frames
+are not uploaded.
 
-## Current v1 contract — 2026-10-26
+**Scryframe is designed for Magic gameplay videos and live streams across supported players.**
+**MTG Arena is not supported and is excluded from product requirements.**
+It is not a deferred requirement, release gate or planned training target.
+An outline means a possible card was detected; it does not mean that card was recognized.
 
-Owner update: v1 targets Modern, Standard and Pioneer selectors. All three pools
-are present in the frozen metadata. Per-format releases, session routing and a
-compact selector are implemented in a separate private candidate; native checks
-and installation of that candidate remain open. The active private build uses
-the verified complete Modern bank, not the new metadata-only refresh generation.
-Vintage, Historic and other formats follow separately. See the
-[verified maintenance/format update](../../docs/planning/scryframe/maintenance-formats-20261026.md).
+For Arena streams on Twitch, prefer the dedicated
+[Untapped.gg Twitch overlay](https://articles.mtga.untapped.gg/set-up-untappedgg-twitch-extension-for-mtg-arena-marvel-snap/)
+when the broadcaster has enabled it. It provides interactive card tooltips and
+requires setup by the broadcaster; it is not available on every stream or video.
+This is a practical recommendation, not a measured accuracy comparison or an
+affiliation with Untapped.gg. Pause or Stop Scryframe to interact with that overlay.
+
+**Current status — 2026-11-16:** **1.0.1 is publicly available** on the
+[Chrome Web Store](https://chromewebstore.google.com/detail/scryframe/mlmogdcgfhbhanmnhimogapcipponohj),
+with version and Add to Chrome verified on 13 November. Tested in Chrome
+and Brave on macOS. The owner also reports a successful Brave Windows smoke test;
+OS/browser versions were not recorded. Other Windows browsers remain unverified.
+The owner reports a successful store-install check and accepts the release.
+The 1.0.1 update refreshes all ten pools and has been checked privately in Brave
+on macOS. Google approved and published it. Version 1.0.2 was submitted for review on
+16 November with owner approval; publication of the update has not yet been
+observed. [Current artifact and checks](../../docs/planning/scryframe/followup-20261116.md).
+Firefox is postponed; Safari is outside the planned scope.
+See the [browser matrix](BROWSERS.md) for installation routes and actual evidence.
+Tabletop and MTGO still have missed cards, uncertain overlaps and intermittent
+recognition. Borderless/alternate treatments and partially visible cards can also
+fail; they are not automatically excluded from the catalog. The experimental
+artwork/geometric fallback is not installed in the everyday build.
+
+See the [public privacy policy](PRIVACY-public.md) and
+[license/provenance inventory](LICENSES.md). The policy is published in this Strixia folder.
+
+See [installation, controls, support and known limitations](SUPPORT.md), the
+[current browser evidence](../../docs/planning/scryframe/native-matrix-followup-20261030.md)
+and the [board](../../docs/planning/scryframe/kanban.md) for actual status.
+
+## Support development
+
+If Scryframe is useful to you, you can [support Yureeh / Strixia on Ko-fi](https://ko-fi.com/yureeh).
+Contributions are optional. All Scryframe features remain free, with no paid perks.
+The external payment page is opened only when you follow the link.
+
+[Come funziona: esperienza utente e flusso interno](../../docs/architecture/scryframe/README.md) ·
+[Recap e richieste ancora aperte](../../docs/planning/scryframe/recap-20261113.md)
+
+## Recognition technology
+
+Scryframe uses local computer-vision models: a detector finds possible cards,
+an embedding model describes each crop, and reference matching proposes an identity.
+It does not use an LLM or generative AI to invent card names, images or rules text.
+Displayed images and card metadata come from Scryfall; uncertain inputs may be
+rejected. The models are Raymond Yang’s (JuicyKaraageTCG) CardVision work, reused
+with the required credits and notices. Model weights, Magic artwork and source
+code have separate rights; see [credits and licenses](LICENSES.md).
+
+Development used AI assistance. That development history is separate from how
+recognition works; icon provenance remains recorded in the rights inventory.
+
+[Install and use Scryframe](SUPPORT.md) · [Browser availability](BROWSERS.md) ·
+[Research evidence in Lyceum](../lyceum/scryframe.md) ·
+[Creator kit and feedback](CREATOR-KIT.md)
+
+## Current v1 contract
+
+- Choose Modern, Standard, Pioneer, Pauper, Legacy, Vintage, Commander, Historic,
+  Premodern or Duel Commander before Start. Each uses its own frozen
+  catalog/bank; the selected format matters. Banned identities remain searchable
+  with a format-specific label. This does not establish complete recognition of
+  every card or artwork in that format. Restricted Vintage cards and commander-only
+  Duel restrictions have distinct labels; this is not a deck-legality checker.
+  Choosing the wrong format can cause false matches: the Premodern diagnostic
+  found three on cards outside its pool. Historic remains a catalog pool; it does not add an
+  Arena client-support requirement. See the [private format delivery](../../docs/planning/scryframe/remaining-formats-20261031.md).
+- Hover a spatially unambiguous exposed surface for about 120 ms. Show one full
+  card image and a Scryfall link; pin, pause, Stop and direct-video outlines use
+  compact controls. Candidate lists are deferred.
+- Original CardVision detector/recognizer remain the installed baseline. Further
+  training requires demonstrated need and a separate scope/budget. Models,
+  banks and catalog generations must remain compatible.
+- The catalog uses English visual references. Other languages have no recognition
+  guarantee. Split/Adventure cards retain one full image; supported double-faced
+  cards offer a face switch. Monthly/manual new-set refresh is a maintainer
+  pipeline delivered in reviewed releases.
+- No account, telemetry, cloud inference or gameplay upload. Accepted previews
+  fetch images from Scryfall. No AI badge is required in the ordinary interface;
+  documentation preserves local-processing disclosures and upstream credits.
+- Chrome Web Store publication, redistribution rights, Windows evidence and
+  browser ports remain separate gates. A private version number is not a public
+  release or universal compatibility claim.
 
 The [approved beta plan](../../docs/planning/scryframe/implementation-plan-beta-20261025.md)
-supersedes older planned scope below. Original CardVision detector/recognizer remain
-the baseline; further training requires demonstrated need and a separate budget.
-Complete Modern legal+banned English visual variants and related physical tokens
-are being inventoried, not already installed. Other languages remain deferred.
-Physical surfaces and logical faces stay distinct; split/Adventure use one full
-image, DFC has an accessible flip, meld keeps distinct parent identities.
-
-Before capture, the popup offers the supported format and Start; only covered
-formats are enabled. Hard format filtering retains banned identities with a discreet
-format-specific status. Stable hover (350 ms within 6 CSS px) selects only a spatially
-unambiguous exposed surface, without intercepting player clicks. Candidate chooser
-and alternatives are deferred, not required for v1. One full-card preview, pin,
-pause/Stop and safe outlines remain the core UX. Monthly/manual new-set refresh is
-a maintainer pipeline, delivered in reviewed compatible releases.
-
-Public beta targets Chrome Web Store and real Chrome/Brave tests on macOS/Windows;
-none of those future results or publication rights are implied by this scope.
-No AI branding or code-generation disclaimer is required in ordinary UI; privacy,
-local ML processing, Scryfall network requests and upstream credits remain truthful.
+and subsequent owner decisions supersede earlier scope proposals. The sections
+below define requirements and retained design context, not additional delivered
+features. Current task state belongs to the board alone.
 
 ## Product contract
 
@@ -105,13 +165,16 @@ These requirements extend the backlog; they are not implemented functionality or
 authorization to bypass existing story dependencies and runtime review gates.
 
 Tabletop tournament streams and recordings, including Regional Championship and
-Pro Tour-style broadcasts, are the primary acceptance domain. Digital gameplay is
-secondary and is evaluated separately. Public broadcast availability does not grant
+Pro Tour-style broadcasts, and MTGO are the current product focus. Arena is excluded
+from product scope; earlier experiments remain historical evidence, not future work. Endstep is evaluated
+separately in the manual digital-client tests. Public broadcast availability does not grant
 permission to retain footage or extracted frames for research.
 
 Chrome and Brave are the first browsers, using one Manifest V3 implementation.
-The full desktop roadmap includes Edge, Firefox and Safari through independent
-feasibility, porting and release gates. Shared APIs do not establish compatibility;
+Edge has a bounded macOS test; Opera remains untested. Firefox is postponed and
+Safari is outside the planned scope. Any future port retains independent
+feasibility, porting and release gates. See the [current browser matrix](BROWSERS.md).
+Shared APIs do not establish compatibility;
 advertise only actually tested browser/version/OS combinations. Mobile is deferred.
 Prioritize YouTube, Twitch and HTML5/custom players, then tested embedded players.
 Actual compatibility must be established separately for each browser and surface.
@@ -183,6 +246,9 @@ The release must reproduce the exact notice in section 2 of the
 [official Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy),
 replacing only its title placeholder with `Scryframe`. Do not substitute a
 paraphrase or describe notice inclusion as permission for training or distribution.
-The complete notice must be verified against that source and included in the
-extension's visible legal UI before release. This planning document does not assert
-that a downloadable extension or derived weights are authorized by that policy.
+The complete notice was verified against that source on 2 November 2026 and
+is included in the release credits, linked from the extension footer. Including
+the notice does not establish that a downloadable extension or derived weights
+are authorized by that policy.
+
+> Scryframe is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.

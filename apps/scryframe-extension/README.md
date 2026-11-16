@@ -1,16 +1,59 @@
-# Scryframe local capture foundation
+<img src="static/icons/icon-128.png" width="96" height="96" alt="Scryframe logo">
 
-## Current status — 2026-10-27
+# Scryframe
+
+## Current status — 2026-11-16
+
+The public Chrome Web Store version is **1.0.1**. The owner-approved private
+Paupergeddon candidate is active in Chrome/Brave, with previous installations
+retained disabled for rollback. It adds bounded tilted-card localization recovery;
+original models, banks and acceptance thresholds are unchanged. Some cards still
+remain unidentified. See the [comparison and private promotion](../../docs/planning/scryframe/paupergeddon-recovery-20261113.md).
+
+Version **1.0.2 was submitted for review on 16 November** with owner approval.
+Google confirmed submission; publication of this update has not yet been observed.
+[Exact artifact, checks and remaining gates](../../docs/planning/scryframe/followup-20261116.md).
+The model-free normal build remains separate. Dated implementation sections below
+are history and must not be read as current publication or browser-support claims.
+
+## Intended use and current limitations
+
+**Tabletop broadcasts and MTGO are the focus, with Endstep tested separately.**
+**MTG Arena is excluded from product requirements and is not supported.**
+Finding a card-shaped region does not imply a correct identity.
+Borderless/alternate treatments, partial cards and crowded stacks can also fail.
+The artwork/geometric experiment is not part of the installed recognition path.
+
+For Arena on Twitch, prefer the dedicated
+[Untapped.gg overlay](https://articles.mtga.untapped.gg/set-up-untappedgg-twitch-extension-for-mtg-arena-marvel-snap/)
+where the broadcaster has enabled it; this requires broadcaster setup and does not
+work on arbitrary videos. Pause or Stop Scryframe to use the overlay. No comparative
+accuracy benchmark or affiliation is claimed.
+
+See the [product README](../../products/scryframe/README.md),
+[installation/support guide](../../products/scryframe/SUPPORT.md) and
+[current native evidence](../../docs/planning/scryframe/native-matrix-followup-20261030.md).
+The dated sections below retain implementation history.
+
+## Historical status — 2026-10-31
 
 Private recognition 1.0.0 is verified and installed in Chrome/Brave on macOS.
-It bundles the pinned original models and Modern/Standard/Pioneer banks, shows
+It bundles the pinned original models and ten selectable format banks, shows
 full Scryfall previews and direct-source-only outlines, with deliberate hover,
 pin, pause and Stop. False outlines/overlap misses and intermittent recognition
-remain documented limitations. [Delivery and evidence](../../docs/planning/scryframe/v10-private-closure-20261027.md).
+remain documented limitations. [Pauper delivery and evidence](../../docs/planning/scryframe/pauper-integration-20261031.md).
 
 The normal `npm run build` intentionally produces a model-free capture proof;
 `build-private.mjs --formats` assembles the recognition build from verified external
 inputs. Neither command downloads artwork or grants public distribution rights.
+Optional complete `pauper/`, `legacy/`, `vintage/`, `commander/`, `historic/`,
+`premodern/` and `duel/` inputs enable their respective selector options; the
+original three-pool input remains supported. Missing/corrupt supplied assets and
+duplicate release IDs fail packaging. Each pool needs a distinct release ID to
+bind its own card details and restriction labels. The six additional banks have
+[local installed-browser evidence](../../docs/planning/scryframe/remaining-formats-20261031.md)
+in Chrome QA and Brave. Premodern showed three false matches on out-of-pool cards;
+Historic availability does not establish reliable Arena recognition.
 No Firefox/Safari production build, Windows native verification or store publication
 is claimed. Sections below retain implementation history; current status is above.
 
@@ -141,6 +184,11 @@ and general website validation remain open.
 
 ## Preview controls continuation
 
+The 30 October private increment uses 120 ms deliberate hover, 100 ms stationary
+pointer reports/panel reads, and a four-image session-only memory cache. The
+2 acquisitions/s limit and 2-second freshness remain unchanged. See
+[measurements and limits](../../docs/planning/scryframe/pauper-and-latency-20261030.md).
+
 The private build adds session-only pin/unpin, Escape/dismiss and recognition
 pause/resume. Pinning preserves a labeled reference, never live geometry. Manual
 recognition pause leaves tab capture running and says so; Stop terminates capture
@@ -192,3 +240,19 @@ A failed panel status read now clears the prediction while preserving Stop for a
 previously known session; valid status restores the controls. Initial connection
 failure still uses the toolbar. Native outline geometry cases and remaining
 limitations are recorded in [the geometry follow-up](../../docs/planning/scryframe/outlines-geometry-20261023.md).
+# Port Firefox sperimentale — 11 novembre 2026
+
+Il builder privato supporta `--firefox` al posto di `--formats`, dopo la normale
+build strict. Riutilizza gli stessi input e produce un nuovo output esterno,
+con sidebar Firefox e storage condiviso dei dieci banchi. Ogni file virtuale
+ricostruito conserva dimensioni/hash originali. Nessun download remoto dei
+banchi o nuovo permesso sui siti. Il pacchetto Chromium pubblicato non cambia.
+
+La cattura diretta e il fallback Firefox `captureVisibleTab` sono implementati e
+coperti da test deterministici. Il 12 novembre Firefox 160.0 su macOS ha mostrato
+anteprime reali su fixture MTGO/tabletop e sul fallback cross-origin; pin, pausa,
+Stop e ripresa dopo cambio scheda verificati. Mishra’s Bauble resta non riconosciuta
+nella fixture. Siti pubblici, zoom/fullscreen e Windows non ancora verificati.
+Il fallback mantiene la provenienza dei pixel e non mostra contorni.
+Non distribuire questo output come port
+certificato. [Stato browser e istruzioni](../../docs/planning/scryframe/desktop-compatibility-20261111.md).

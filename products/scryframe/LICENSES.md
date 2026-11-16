@@ -1,3 +1,25 @@
+# Stato di distribuzione — 16 novembre 2026
+
+Il codice originale nei tre sottoalberi indicati sotto è coperto dai LICENSE/NOTICE
+Apache-2.0 approvati. La 1.0.1 è pubblicata; il proprietario ha autorizzato l’esatto
+ZIP 1.0.2 e Google ne ha confermato l’invio alla revisione. Non è ancora osservata
+la pubblicazione dell’aggiornamento. [Identità degli artefatti e gate](../../docs/planning/scryframe/followup-20261116.md).
+
+Le sezioni datate conservano inventario e valutazioni storiche, comprese le
+restrizioni. «Privato» o «nessuna distribuzione approvata» nei vecchi resoconti non
+annullano le successive approvazioni dei singoli pacchetti, né queste approvazioni
+creano diritti su artwork, marchi o altri materiali di terzi. Nessuna nuova licenza
+è assegnata alla suite o a Pokémon.
+
+# Decisione corrente — 28 ottobre 2026
+
+Codice originale di Scryframe: Apache-2.0, copyright 2026 Yureeh
+(https://github.com/Yureehh), soltanto nei tre ambiti con LICENSE/NOTICE locali.
+Documentazione e identità grafica originali: diritti riservati nei limiti applicabili.
+Diritti di terzi invariati; nessuna esclusività sui materiali generati da AI.
+La decisione del proprietario supera le precedenti note «licenza da decidere»
+per il solo codice originale, non i gate su pesi, banche, dati o pubblicazione.
+
 # Scryframe license and upstream attribution inventory
 
 Audited 2026-10-20. This inventory grants no license to Strixia's original code.
@@ -131,3 +153,59 @@ recorded externally. Torchvision's installed pretrained-model disclaimer explici
 separates checkpoint/dataset terms from its BSD code license. No unrestricted
 ImageNet-derived checkpoint publication right is asserted. Magic artwork and
 trained/bank outputs retain their separate publication gates.
+
+## Inventario del pacchetto di revisione — 2026-10-28
+
+Bundle locale, non approvato per la distribuzione: due costruzioni verificate in
+[SCF-115](../../docs/planning/scryframe/release-increment-20261028.md).
+
+| Componente | Revisione / provenienza | Disposizione |
+| --- | --- | --- |
+| Codice originale Scryframe | commit base 5223eaa + hash sorgenti dirty nel receipt | Apache-2.0 per il codice originale, Yureeh; eccezioni nel NOTICE locale |
+| CardVision browser | b6ab0dbe8d22d3a4d7ec06e4b4957ed94d1353bc, 39 input esbuild complessivi | Apache-2.0 per il contributo upstream; LICENSE/NOTICE conservati |
+| Kenbunshoku | 8a319d72ccf381836aaa8517c69b1a4756770f74 | Riferimento implementativo accreditato, non clone integrale nel bundle |
+| Detector originale | SHA-256 dd9dc32b74756d83316bf8347784f09fad69d6f54c55384c1d093cb312727185 | NOTICE modelli mantenuto; contributo autore distinto da checkpoint/dati ereditati |
+| Recognizer originale | SHA-256 a65ee03103893c39f8a0bbde9b3d18b8540130205df7883c4467b2673c47fd3b | Come sopra; non modello Magic addestrato da noi |
+| Banchi Magic / cataloghi | Modern 932fe4bf31d4c9e7, Standard 930f98c1de491dd6, Pioneer 42efc4f81655a34c | Derivati privati, non licenziati automaticamente dal codice Apache |
+| ONNX Runtime Web | 1.29.0, lock npm e input bundle | MIT e ThirdPartyNotices preservati, inclusi componenti del bundle npm precompilato |
+| Plus Jakarta Sans | font locale, SIL OFL 1.1 | Testo OFL conservato in fonts/ |
+| Icona Scryframe | static/icons/README.md e hash sorgenti | Concept assistito da AI; distinta da artwork e marchi MTG |
+| Anteprime Scryfall | richieste runtime, non collezione di immagini nel pacchetto | Crediti artisti/copyright preservati, autorizzazioni immagini separate |
+
+`legal/scryframe-CREDITS.txt` riporta autore/modelli e strumenti; non sostituisce i
+NOTICE originali. Il NOTICE CardVision segnala espressamente che checkpoint iniziali
+e materiali di training di terzi non sono interamente coperti dal grant dell'autore.
+L'inventario non risolve tale questione con un'assunzione. Le immagini di riferimento
+eliminate nelle acquisizioni precedenti non vengono ripristinate da questa build.
+
+
+## Dossier di revisione a dieci pool — 1 novembre 2026
+
+[Preparazione della decisione per artefatto](../../docs/planning/scryframe/release-gates-preparation-20261101.md)
+e [pacchetto tecnico verificato](../../docs/planning/scryframe/browser-regression-20261101.md).
+La build privata conserva modelli e manifest invariati, notices e font locali;
+contiene dieci pool. Il nuovo ZIP verificato ha SHA-256
+`481ee60cfce0590fd160fa14574cba855aed857a11f4c0548e454dfe8e0bb3d2`.
+È un archivio di revisione con `distributionApproved: false`, non un'autorizzazione
+a condivisione o store. Nessuna immagine di riferimento o ripresa inclusa.
+La rilettura corrente delle pagine API/images Scryfall è ancora impedita da HTTP
+403; policy Wizards rilette senza dedurne un grant generale su pesi/banchi derivati.
+
+
+## Riesame corrente — 2 novembre 2026
+
+Le pagine ufficiali Scryfall API/images sono state lette nel normale browser;
+HTTP 403 riguarda il lettore web e non è più una lacuna del riesame. Le note
+precedenti restano storiche. [Dossier del pacchetto esatto e questioni residue](../../docs/planning/scryframe/release-functional-gate-20261102.md).
+Il grant upstream resta distinto dai materiali di terzi, come dichiarano
+LICENSE/NOTICE/PROVENANCE effettivamente inclusi. Nessuna distribuzione approvata.
+
+
+## Diagrammi architetturali — 13 novembre 2026
+
+Le anteprime SVG dei due diagrammi incorporano Instrument Sans e IBM Plex Mono
+(OFL-1.1) e icone Lucide da `lucide-static@1.57.0` (ISC e avvisi MIT per le derivate Feather). Testi delle licenze in
+`docs/architecture/scryframe/licenses/`; nessun font o pacchetto viene aggiunto
+al runtime dell'estensione. Le sorgenti draw.io e il contenuto originale dei
+diagrammi seguono i diritti della documentazione Scryframe, non una nuova licenza
+repository-wide. L'uso di questi asset non cambia i diritti di modelli o artwork.

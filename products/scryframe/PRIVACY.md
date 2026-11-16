@@ -1,6 +1,20 @@
 # Scryframe privacy and browser permissions
 
-## Current private build — 2026-10-27
+## Current release — 2026-11-16
+
+The public 1.0.1 and submitted 1.0.2 retain the behavior described in the
+[public policy](PRIVACY-public.md). The release privacy audit is complete within
+its recorded scope. Dated private-build notes below are historical, not open
+release gates. No new capture, storage, network or permission behavior is introduced.
+
+## Optional support — 2026-11-03
+
+The footer opens https://ko-fi.com/yureeh only on an explicit click, with no referrer.
+No embedded payment widget, third-party script, telemetry or payment data flows
+through the extension. Contributions are optional and do not unlock features.
+See [public policy](PRIVACY-public.md) for the external site's privacy boundary.
+
+## Historical private build — 2026-10-27
 
 Recognition 1.0.0 runs locally in Chrome/Brave on macOS. Activation captures tab
 video without audio; when accessible, isolated direct-video reads supply inference
@@ -9,6 +23,10 @@ Accepted predictions automatically request images from `cards.scryfall.io`, expo
 the requested card and IP address to that provider, with no page referrer or
 credentials. Frames are neither persisted nor uploaded. No telemetry, accounts,
 remote executable code, permanent host access or storage permission is added.
+The selected format is saved locally in the popup localStorage; no frames or browsing URLs are stored there.
+Up to four validated card-image blobs (12 MiB of cache content) are retained only
+in panel memory for the current session. Stop, session change and panel closure
+clear this cache; no images are prefetched or written to persistent storage.
 Stop ends capture; pause alone keeps capture live. Current networking/permissions
 need the final SCF-117 release audit before public privacy claims are submitted.
 

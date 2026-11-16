@@ -139,6 +139,8 @@ See [actual 500-card delivery](../../../docs/planning/scryframe/modern500-select
 
 ```bash
 uv run --locked --all-packages python -m strixia_scryframe.inventory BULK_JSONL --output NEW_EXTERNAL_PATH
+# SCF-145 Pauper metadata only; Modern is still the default:
+uv run --locked --all-packages python -m strixia_scryframe.inventory BULK_JSONL --format pauper --output NEW_PAUPER_EXTERNAL_PATH
 ```
 
 This separate metadata-only consumer preserves the historical pilot interfaces.
@@ -156,6 +158,15 @@ pixel equivalence. Set/collector marks are deliberately ignored for grouping.
 `formats` is the union of eligible printing memberships; each printing retains its
 own `legalities`. The identity-level `legalities` describes the deterministic
 representative printing, not a guarantee about all editions or future format support.
+
+Pauper, Legacy, Vintage, Commander, Historic, Premodern and Duel Commander (`duel`)
+use distinct recipes without inheriting Modern's acquisition budget. Historic
+includes English paper/Arena printings and preserves rebalanced Oracle identities;
+the other selectors use English paper printings. Metadata export does not enable
+a browser pool or download images. `formats --format pauper` (or another selector
+listed above) explicitly freezes that verified projection; repeat `--format` for
+multiple pools. Its default still exports the original three pools. Banned and
+restricted parent IDs are separate; restriction semantics depend on the format.
 
 `metadata_complete` means no unresolved metadata deficit, not verified image
 availability, recognition accuracy or distribution rights. The acquisition proposal
