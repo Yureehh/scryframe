@@ -55,7 +55,7 @@ raggruppa per scopo, indipendentemente dal vecchio numero o epic.
 
 | Macroarea | Done | In Progress | In Review | Backlog | Seguito |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Rilascio, licenze e supporto | 11 | 0 | 0 | 1 | 1.0.1 pubblicata e installazione accettata; 122 Done; 123 continuativa post rilascio. |
+| Rilascio, licenze e supporto | 11 | 0 | 0 | 1 | 1.0.2 pubblicata; precedente installazione store accettata; 122 Done; 123 continuativa post rilascio. |
 | Riconoscimento e UX | 14 | 0 | 0 | 0 | 105/108/137/041 accettate nel perimetro funzionale v1; seguito esteso/quantitativo in 123. |
 | Cataloghi, formati e riferimenti | 17 | 0 | 0 | 0 | Dieci pool aggiornate al 12 novembre, immagini eliminate; 1.0.1 verificata in Brave e pubblicata il 13 novembre. |
 | Valutazione e modelli | 19 | 0 | 0 | 0 | 031/096/098 sospese nella sezione Non pianificate; nessun training avviato. |
@@ -67,9 +67,11 @@ raggruppa per scopo, indipendentemente dal vecchio numero o epic.
 Le tre voci di training sospese, le tre Safari escluse e la voce continuativa post rilascio sono
 separate dai conteggi della tabella per macroarea.
 
-Consegna corrente: [verifiche finali, pulizia e 1.0.2 inviata alla revisione](followup-20261116.md).
-La 1.0.1 resta pubblicata; il candidato accettato è attivo privatamente.
-Il 17 novembre il dashboard aggiornato conferma **Pending review** per la 1.0.2.
+Consegna corrente: [verifiche finali, pulizia e 1.0.2 pubblicata](followup-20261116.md).
+La 1.0.2 è pubblicata: dashboard e pagina pubblica verificati il 17 novembre.
+Il candidato accettato resta attivo privatamente, senza sostituzioni automatiche
+delle installazioni del proprietario. La precedente osservazione Pending review
+è superata dall’esito successivo.
 Il proprietario sceglie di mantenere i dati locali: ulteriore archiviazione e
 obiettivo SSD sotto il 70% sono rinviati, senza nuove cancellazioni o spostamenti.
 Il proprietario rinvia le misure native 110/114 il 12 novembre («Rimandiamo le
@@ -81,8 +83,8 @@ distribuzione dei port. Le accettazioni precedenti restano legate ai loro artefa
 
 Il lotto 147/146/148 e il ripristino 112 sono accettati. Il trailer 149 è
 rinviato dal proprietario. Nell’ambito della manutenzione 123, la 1.0.2 è stata
-inviata a Google dopo autorizzazione esplicita sull’esatto ZIP. Conferma di invio
-osservata; pubblicazione non ancora confermata. Gli eseguibili sono quelli del
+inviata a Google dopo autorizzazione esplicita sull’esatto ZIP e pubblicata,
+come verificato il 17 novembre. Gli eseguibili sono quelli del
 candidato privato approvato.
 [Artefatto e gate rimasti](followup-20261116.md). Le decisioni datate sotto sono
 cronologia e non riaprono storie accettate.

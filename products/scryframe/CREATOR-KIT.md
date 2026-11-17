@@ -1,8 +1,10 @@
 # Scryframe — creator kit
 
-Updated 13 November 2026. Public version verified: **1.0.1**, including the
-refreshed catalogs. Dashboard and public page show the released version and
-Add to Chrome. The owner reports a successful store-install smoke check and accepts the release. This is a draft for the owner
+Updated 17 November 2026. Public version verified: **1.0.2**, including the
+refreshed catalogs and bounded tilted-card recovery. Dashboard and public page
+show the released version and Add to Chrome. The earlier 1.0.1 store-install
+smoke check was accepted by the owner; no new 1.0.2 install check is claimed.
+This is a draft for the owner
 to share, not a record of messages sent to creators.
 
 ## Link and short description

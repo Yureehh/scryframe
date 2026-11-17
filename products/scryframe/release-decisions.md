@@ -1,9 +1,9 @@
-# Stato corrente — 16 novembre 2026
+# Stato corrente — 17 novembre 2026
 
 Account publisher registrato; 1.0.1 pubblicata e prova dallo store accettata.
-Il proprietario ha autorizzato l’esatto pacchetto 1.0.2; Google ne ha confermato
-l’invio alla revisione, con pubblicazione automatica dopo approvazione. L’esito
-non è ancora osservato. [Artefatto e ricevute](../../docs/planning/scryframe/followup-20261116.md).
+Il proprietario ha autorizzato l’esatto pacchetto 1.0.2; il 17 novembre dashboard
+e pagina pubblica ne confermano la pubblicazione. Nessun nuovo upload effettuato
+durante questa verifica. [Artefatto e ricevute](../../docs/planning/scryframe/followup-20261116.md).
 
 La decisione Apache del 28 ottobre resta vigente nei soli tre sottoalberi indicati.
 Le sezioni datate sotto conservano la discussione: richieste di registrazione,

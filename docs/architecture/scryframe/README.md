@@ -110,13 +110,16 @@ limiti operativi, non una promessa di latenza di 120 ms. Stop termina stream e
 worker, annulla richieste e svuota cache/anteprima; le risposte tardive non riaprono
 la sessione. Pin è un riferimento esplicito, non un rilevamento vivo nel tavolo.
 
-## Candidato non distribuito
+## Estensione distribuita nella 1.0.2
 
 Il recupero inclinato del 13 novembre prova al massimo due viste locali dopo
 il fallimento del percorso già distribuito. Conserva modelli e soglie e verifica
 la superficie riproiettata. Ha recuperato Golgari Rot Farm nel campione
 Paupergeddon, non tutte le carte; non modifica ancora i contorni esposti.
 La sua diagnosi e le regressioni appartengono a SCF-146, non al diagramma della 1.0.1.
+Il 17 novembre il pacchetto 1.0.2 che include questo recupero risulta pubblicato;
+i diagrammi sopra restano la descrizione della baseline 1.0.1.
+[Artefatto e verifica di pubblicazione](../../planning/scryframe/followup-20261116.md).
 
 ## Verifica e manutenzione dei diagrammi
 

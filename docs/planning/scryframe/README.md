@@ -1,4 +1,4 @@
-[Consegna e invio alla revisione della 1.0.2 — 16 novembre](followup-20261116.md).
+[Consegna e pubblicazione della 1.0.2 — verificata il 17 novembre](followup-20261116.md).
 
 [Seguito 16 novembre: aggiornamento/ripristino verificato](update-rollback-20261116.md).
 146/147/112 accettate; candidato privato attivo in Chrome/Brave.

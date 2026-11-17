@@ -1,9 +1,8 @@
-# Stato di distribuzione — 16 novembre 2026
+# Stato di distribuzione — 17 novembre 2026
 
 Il codice originale nei tre sottoalberi indicati sotto è coperto dai LICENSE/NOTICE
-Apache-2.0 approvati. La 1.0.1 è pubblicata; il proprietario ha autorizzato l’esatto
-ZIP 1.0.2 e Google ne ha confermato l’invio alla revisione. Non è ancora osservata
-la pubblicazione dell’aggiornamento. [Identità degli artefatti e gate](../../docs/planning/scryframe/followup-20261116.md).
+Apache-2.0 approvati. Il proprietario ha autorizzato l’esatto ZIP 1.0.2; il
+17 novembre dashboard e pagina pubblica ne confermano la pubblicazione. [Identità degli artefatti e gate](../../docs/planning/scryframe/followup-20261116.md).
 
 Le sezioni datate conservano inventario e valutazioni storiche, comprese le
 restrizioni. «Privato» o «nessuna distribuzione approvata» nei vecchi resoconti non

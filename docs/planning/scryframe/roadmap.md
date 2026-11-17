@@ -3,7 +3,7 @@
 146/147 e aggiornamento/ripristino 112 accettati. Il candidato Paupergeddon è
 promosso privatamente in Chrome/Brave con i controlli precedenti disattivati e
 conservati. La 1.0.2 è stata inviata a Google dopo autorizzazione sull’esatto ZIP;
-conferma di invio osservata, pubblicazione non ancora confermata.
+pubblicazione confermata nel dashboard e nella pagina pubblica il 17 novembre.
 [Artefatto e stato verificato](followup-20261116.md). Il copy naturale è osservato nella scheda
 pubblica e 148 è accettata. [Board](kanban.md).
 [Confronto e promozione](paupergeddon-recovery-20261113.md),

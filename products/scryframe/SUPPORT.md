@@ -1,9 +1,9 @@
 # Scryframe — installazione e supporto
 
-Scryframe è un progetto indipendente e non ufficiale. **La versione 1.0.1 è
+Scryframe è un progetto indipendente e non ufficiale. **La versione 1.0.2 è
 pubblica sul [Chrome Web Store](https://chromewebstore.google.com/detail/scryframe/mlmogdcgfhbhanmnhimogapcipponohj).**
-La 1.0.2 è stata inviata a Google il 16 novembre; la sua pubblicazione non è
-ancora confermata. La build privata resta distinta dalla versione dello store.
+La 1.0.2 è pubblicata: dashboard e pagina pubblica verificati il 17 novembre.
+La build privata resta distinta dalla versione dello store.
 [Disponibilità per browser e prove effettive](BROWSERS.md): Chrome/Brave sono il
 primo percorso; gli altri browser conservano i limiti e i canali indicati.
 

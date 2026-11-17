@@ -19,16 +19,17 @@ requires setup by the broadcaster; it is not available on every stream or video.
 This is a practical recommendation, not a measured accuracy comparison or an
 affiliation with Untapped.gg. Pause or Stop Scryframe to interact with that overlay.
 
-**Current status — 2026-11-16:** **1.0.1 is publicly available** on the
+**Current status — 2026-11-17:** **1.0.2 is publicly available** on the
 [Chrome Web Store](https://chromewebstore.google.com/detail/scryframe/mlmogdcgfhbhanmnhimogapcipponohj),
-with version and Add to Chrome verified on 13 November. Tested in Chrome
-and Brave on macOS. The owner also reports a successful Brave Windows smoke test;
+with version and Add to Chrome verified on 17 November. Earlier functional
+checks cover Chrome and Brave on macOS in their recorded build scopes. The owner also reports a successful Brave Windows smoke test;
 OS/browser versions were not recorded. Other Windows browsers remain unverified.
-The owner reports a successful store-install check and accepts the release.
+The owner accepted the 1.0.1 store-install check; a new 1.0.2 installation test
+has not been performed.
 The 1.0.1 update refreshes all ten pools and has been checked privately in Brave
-on macOS. Google approved and published it. Version 1.0.2 was submitted for review on
-16 November with owner approval; publication of the update has not yet been
-observed. [Current artifact and checks](../../docs/planning/scryframe/followup-20261116.md).
+on macOS. Version 1.0.2 adds the accepted bounded tilted-card recovery, with
+unchanged models, banks and thresholds. Google approved and published the update;
+its executable bytes match the tested private candidate. [Current artifact and checks](../../docs/planning/scryframe/followup-20261116.md).
 Firefox is postponed; Safari is outside the planned scope.
 See the [browser matrix](BROWSERS.md) for installation routes and actual evidence.
 Tabletop and MTGO still have missed cards, uncertain overlaps and intermittent

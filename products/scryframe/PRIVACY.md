@@ -1,8 +1,8 @@
 # Scryframe privacy and browser permissions
 
-## Current release — 2026-11-16
+## Current release — 2026-11-17
 
-The public 1.0.1 and submitted 1.0.2 retain the behavior described in the
+The published 1.0.1 and 1.0.2 retain the behavior described in the
 [public policy](PRIVACY-public.md). The release privacy audit is complete within
 its recorded scope. Dated private-build notes below are historical, not open
 release gates. No new capture, storage, network or permission behavior is introduced.

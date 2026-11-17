@@ -2,16 +2,17 @@
 
 # Scryframe
 
-## Current status — 2026-11-16
+## Current status — 2026-11-17
 
-The public Chrome Web Store version is **1.0.1**. The owner-approved private
+The public Chrome Web Store version is **1.0.2**. The owner-approved private
 Paupergeddon candidate is active in Chrome/Brave, with previous installations
 retained disabled for rollback. It adds bounded tilted-card localization recovery;
 original models, banks and acceptance thresholds are unchanged. Some cards still
 remain unidentified. See the [comparison and private promotion](../../docs/planning/scryframe/paupergeddon-recovery-20261113.md).
 
-Version **1.0.2 was submitted for review on 16 November** with owner approval.
-Google confirmed submission; publication of this update has not yet been observed.
+Version **1.0.2 is published**, verified in the authenticated dashboard and public
+listing on 17 November. Native checks cover the identical executable bytes of the
+accepted private candidate; no new store-install or Windows check is claimed.
 [Exact artifact, checks and remaining gates](../../docs/planning/scryframe/followup-20261116.md).
 The model-free normal build remains separate. Dated implementation sections below
 are history and must not be read as current publication or browser-support claims.
