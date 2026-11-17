@@ -8,6 +8,9 @@ Version 1.0.2 adds the accepted bounded tilted-card recovery. Its executable and
 asset bytes match the tested private candidate; store publication is verified,
 and a separate Chrome/macOS store-install/Start/Stop check passed. That check
 did not verify hover-to-preview; no new Windows test is claimed.
+The owner subsequently confirmed a correct preview and Stop from the 1.0.2
+store installation. Browser/OS versions were not supplied; this is a separate
+[owner-reported check](../../docs/planning/scryframe/followup-20261116.md), not an expanded automated browser matrix.
 A separate private Firefox build has macOS checks, including a real Twitch live
 preview, but its publication is postponed. Earlier checks below remain tied to
 their tested builds. Safari is outside the planned product scope by owner decision.

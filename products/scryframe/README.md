@@ -26,6 +26,9 @@ checks cover Chrome and Brave on macOS in their recorded build scopes. The owner
 OS/browser versions were not recorded. Other Windows browsers remain unverified.
 The owner accepted the 1.0.1 store-install check. A separate 1.0.2 QA check
 verified store installation, Start and Stop; hover-to-preview was not verified.
+The owner subsequently confirmed a correct preview and Stop from the 1.0.2
+store installation. Browser/OS versions were not supplied; this is a separate
+[owner-reported check](../../docs/planning/scryframe/followup-20261116.md), not an expanded automated browser matrix.
 The 1.0.1 update refreshes all ten pools and has been checked privately in Brave
 on macOS. Version 1.0.2 adds the accepted bounded tilted-card recovery, with
 unchanged models, banks and thresholds. Google approved and published the update;

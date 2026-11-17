@@ -55,7 +55,7 @@ raggruppa per scopo, indipendentemente dal vecchio numero o epic.
 
 | Macroarea | Done | In Progress | In Review | Backlog | Seguito |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Rilascio, licenze e supporto | 11 | 0 | 0 | 1 | 1.0.2 pubblicata; precedente installazione store accettata; 122 Done; 123 continuativa post rilascio. |
+| Rilascio, licenze e supporto | 11 | 0 | 0 | 1 | 1.0.2 pubblicata; proprietario conferma anteprima e Stop dallo store; 122 Done; 123 continuativa post rilascio. |
 | Riconoscimento e UX | 14 | 0 | 0 | 0 | 105/108/137/041 accettate nel perimetro funzionale v1; seguito esteso/quantitativo in 123. |
 | Cataloghi, formati e riferimenti | 17 | 0 | 0 | 0 | Dieci pool aggiornate al 12 novembre, immagini eliminate; 1.0.1 verificata in Brave e pubblicata il 13 novembre. |
 | Valutazione e modelli | 19 | 0 | 0 | 0 | 031/096/098 sospese nella sezione Non pianificate; nessun training avviato. |

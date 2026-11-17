@@ -14,6 +14,9 @@ Version **1.0.2 is published**, verified in the authenticated dashboard and publ
 listing on 17 November. Native checks cover the identical executable bytes of the
 accepted private candidate. A separate QA check verified store installation,
 Start and Stop; hover-to-preview and Windows were not newly verified.
+The owner subsequently confirmed a correct preview and Stop from the 1.0.2
+store installation. Browser/OS versions were not supplied; this is a separate
+[owner-reported check](../../docs/planning/scryframe/followup-20261116.md), not an expanded automated browser matrix.
 [Exact artifact, checks and remaining gates](../../docs/planning/scryframe/followup-20261116.md).
 The model-free normal build remains separate. Dated implementation sections below
 are history and must not be read as current publication or browser-support claims.
