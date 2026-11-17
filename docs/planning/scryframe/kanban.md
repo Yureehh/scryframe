@@ -69,6 +69,9 @@ separate dai conteggi della tabella per macroarea.
 
 Consegna corrente: [verifiche finali, pulizia e 1.0.2 inviata alla revisione](followup-20261116.md).
 La 1.0.1 resta pubblicata; il candidato accettato è attivo privatamente.
+Il 17 novembre il dashboard aggiornato conferma **Pending review** per la 1.0.2.
+Il proprietario sceglie di mantenere i dati locali: ulteriore archiviazione e
+obiettivo SSD sotto il 70% sono rinviati, senza nuove cancellazioni o spostamenti.
 Il proprietario rinvia le misure native 110/114 il 12 novembre («Rimandiamo le
 misure, continuo a usare Brave»). Preparazione conservata; build installata intatta.
 Le prove aggiuntive non chiudono automaticamente profilazione, soak, rollback o
