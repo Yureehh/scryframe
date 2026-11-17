@@ -1,3 +1,5 @@
+[Chiusure funzionali e priorità del 17 novembre](roadmap.md): perimetri accettati nelle schede; store aggiuntivi sospesi nella [board](kanban.md).
+
 [Consegna e pubblicazione della 1.0.2 — verificata il 17 novembre](followup-20261116.md).
 
 [Seguito 16 novembre: aggiornamento/ripristino verificato](update-rollback-20261116.md).

@@ -38,6 +38,21 @@ selected format and the action that failed. Screenshots and public video links
 are optional; do not share private browsing data. A failed preview does not by
 itself identify whether the cause was capture, detection, catalog coverage or matching.
 
+## Additional stores — owner decision, 17 November 2026
+
+The current public route is the Chrome Web Store for Chrome and Brave; Edge can
+also install from it. No separate Edge Add-ons listing is required for that route.
+Firefox is still unpublished: validator errors/warnings, final package alignment,
+Mozilla account/channel setup and signing remain under SCF-132, on hold until the
+first promotional phase and an owner decision to resume. Acceptance of the
+private Firefox work and current matrix does not imply a signed public Firefox build
+or successful tests of unrun browser/OS combinations. Opera remains untested;
+Safari remains excluded.
+
+Sources checked 17 November: [Edge installation](https://support.microsoft.com/en-us/edge/add-turn-off-or-remove-extensions-in-microsoft-edge),
+[Brave installation](https://support.brave.app/hc/en-us/articles/360017909112-How-can-I-add-extensions-to-Brave),
+[Mozilla submission](https://extensionworkshop.com/documentation/publish/submitting-an-add-on/).
+
 ## Port release checklist
 
 Each additional browser channel needs its own reviewed artifact and hash,

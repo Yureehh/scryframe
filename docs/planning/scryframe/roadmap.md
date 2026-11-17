@@ -1,3 +1,18 @@
+# Priorità concordate — 17 novembre 2026
+
+Il proprietario accetta 110/111/127/131 nei perimetri funzionali specificati nelle
+schede: nessuna profilazione, soak o cella non eseguita diventa un Pass. Il canale
+pubblico corrente è il Chrome Web Store 1.0.2. Gli store aggiuntivi non pronti
+restano in 132 On Hold fino alla prima promozione e scelta di ripresa; Firefox
+non è pubblicato. La matrice esistente conserva tutti i limiti.
+
+114 conserva il confronto misurato delle catture già implementate; non manca
+un’implementazione da consegnare per usare la v1. 060 riguarda le pagine reali del
+futuro sito comune Strixia/Lyceum. Trailer e ulteriori rifiniture del copy vengono
+per ultimi; non riaprire automaticamente il copy già accettato. Nessun messaggio
+agli influencer è inviato da questa decisione. [Stato e dipendenze](kanban.md).
+Le sequenze datate sotto sono cronologia.
+
 # Seguito operativo — 16 novembre 2026
 
 146/147 e aggiornamento/ripristino 112 accettati. Il candidato Paupergeddon è

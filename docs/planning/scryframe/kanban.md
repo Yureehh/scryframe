@@ -41,28 +41,28 @@ Dependencies determine execution order; numerical order does not.
 
 <a id="situazione-e-macroaree--12-novembre-2026"></a>
 
-## Situazione e macroaree — 16 novembre 2026
+## Situazione e macroaree — 17 novembre 2026
 
 [Recap delle richieste dall’11 novembre](recap-20261113.md). Il nuovo bug di
 riconoscimento, copy e trailer sono consegne 146–149, non chiusure implicite di 123.
 
-**101 record: 86 Done, 0 In Progress, 0 In Review, 8 Backlog, 1 Post rilascio, 6 Non pianificate.**
-Restano 15 record aperti, inclusi i contenitori: non sono tutte nuove funzionalità
+**101 record: 90 Done, 0 In Progress, 0 In Review, 1 On Hold, 3 Backlog, 1 Post rilascio, 6 Non pianificate.**
+Restano 11 record aperti, inclusi i contenitori: non sono tutte nuove funzionalità
 necessarie prima dello store. Il riordino ha conservato ID, priorità e dipendenze;
 051 è accettata per il pacchetto esatto e 122 è conclusa dopo la prova dallo store. Le tabelle di
 stato sotto sono i record canonici; questa mappa li
 raggruppa per scopo, indipendentemente dal vecchio numero o epic.
 
-| Macroarea | Done | In Progress | In Review | Backlog | Seguito |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Rilascio, licenze e supporto | 11 | 0 | 0 | 1 | 1.0.2 pubblicata; proprietario conferma anteprima e Stop dallo store; 122 Done; 123 continuativa post rilascio. |
-| Riconoscimento e UX | 14 | 0 | 0 | 0 | 105/108/137/041 accettate nel perimetro funzionale v1; seguito esteso/quantitativo in 123. |
-| Cataloghi, formati e riferimenti | 17 | 0 | 0 | 0 | Dieci pool aggiornate al 12 novembre, immagini eliminate; 1.0.1 verificata in Brave e pubblicata il 13 novembre. |
-| Valutazione e modelli | 19 | 0 | 0 | 0 | 031/096/098 sospese nella sezione Non pianificate; nessun training avviato. |
-| Fondazione, cattura e sicurezza | 15 | 0 | 0 | 0 | Fondazione e percorso di cattura consegnati, con i limiti delle evidenze datate. |
-| Prestazioni e manutenzione tecnica | 2 | 0 | 0 | 3 | 110–114 dopo la v1 o su problema misurato; la rapidità attuale è accettata. |
-| Browser e sistemi operativi | 4 | 0 | 0 | 3 | Firefox 127 rinviata; Safari escluso dal perimetro e non pianificato; Opera solo documentale. |
-| Strixia e Lyceum | 4 | 0 | 0 | 1 | 133–135 accettate nel perimetro documentale; 060 conserva sito/dashboard futuri. |
+| Macroarea | Done | In Progress | In Review | On Hold | Backlog | Seguito |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Rilascio, licenze e supporto | 11 | 0 | 0 | 0 | 1 | 1.0.2 pubblicata; anteprima e Stop dallo store confermati; trailer e rifiniture copy per ultimi. |
+| Riconoscimento e UX | 14 | 0 | 0 | 0 | 0 | Perimetro funzionale v1 accettato; regressioni e nuove valutazioni in 123. |
+| Cataloghi, formati e riferimenti | 17 | 0 | 0 | 0 | 0 | Dieci pool aggiornate al 12 novembre, immagini eliminate. |
+| Valutazione e modelli | 19 | 0 | 0 | 0 | 0 | 031/096/098 sospese; nessun nuovo training. |
+| Fondazione, cattura e sicurezza | 15 | 0 | 0 | 0 | 0 | Fondazione e cattura consegnate nei perimetri verificati. |
+| Prestazioni e manutenzione tecnica | 4 | 0 | 0 | 0 | 1 | 110/111 accettate per la v1; 114 conserva il confronto diretto/scheda non misurato. |
+| Browser e sistemi operativi | 6 | 0 | 0 | 1 | 0 | 127 privato e 131 matrice accettate; 132 store aggiuntivi On Hold, Firefox non pubblicato. |
+| Strixia e Lyceum | 4 | 0 | 0 | 0 | 1 | Documentazione accettata; 060 conserva pagine/dashboard quando esisterà il sito comune. |
 
 Le tre voci di training sospese, le tre Safari escluse e la voce continuativa post rilascio sono
 separate dai conteggi della tabella per macroarea.
@@ -80,6 +80,13 @@ Le prove aggiuntive non chiudono automaticamente profilazione, soak, rollback o
 distribuzione dei port. Le accettazioni precedenti restano legate ai loro artefatti.
 
 ### Ordine operativo corrente
+
+Decisione del 17 novembre: chiudere 110/111/127/131 nei perimetri funzionali
+indicati sotto; nessuna nuova misura dichiarata. 132 resta On Hold per gli store
+non pronti fino alla prima promozione e scelta del canale. 114 è soltanto il
+confronto misurato fra le due catture già implementate, non un percorso mancante.
+060 attende il sito comune. Trailer 149 e ulteriori rifiniture del copy vengono
+per ultimi; il copy già accettato/pubblicato non è riaperto implicitamente.
 
 Il lotto 147/146/148 e il ripristino 112 sono accettati. Il trailer 149 è
 rinviato dal proprietario. Nell’ambito della manutenzione 123, la 1.0.2 è stata
@@ -129,13 +136,41 @@ di manutenzione rimane in 123, non una nuova chiusura implicita.
 
 ## On Hold
 
-Nessuna storia.
+Il 17 novembre il proprietario rinvia gli store aggiuntivi quando non sono già
+pronti: ripresa dopo la prima promozione pubblica/influencer e una nuova scelta
+del canale. La 1.0.2 è già pubblica sul Chrome Web Store. Chrome/Brave usano quel
+canale; Edge può installare da lì senza una scheda Edge Add-ons separata.
+Firefox non è pubblicato: i blocchi del validatore, l’allineamento della futura
+build, account/canale, firma e invio restano qui. Opera non è validato nativamente;
+non viene scaricato né pubblicizzato come supportato. Safari resta escluso.
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-132"></a>[SCF-132](epics/e09.md#scf-132) | Release each additional desktop port after separate review | E09 | P2 | M | SCF-051, SCF-124 OR SCF-127 (selected port), SCF-131 (relevant cells) |
 
 ## In Review
 
 Nessuna storia.
 
 ## Done
+
+### Accettazione funzionale del proprietario — 17 novembre 2026
+
+Il proprietario chiede di chiudere 110/111 e accetta 127/131 per l’uso attuale.
+Il perimetro accettato è: reattività e sessioni v1 dai riscontri/prove esistenti,
+port Firefox privato macOS verificato e matrice con limiti espliciti. Non sono
+stati eseguiti una profilazione completa, un soak lungo o tutte le celle browser/OS;
+non si certificano prestazioni o compatibilità universali. Le precedenti richieste
+più estese sono conservate nelle schede come storico; eventuali regressioni o
+nuove misure vengono trattate in 123. Validazione e firma per uno store Firefox
+restano nell’attività 132 On Hold, non vengono dichiarate concluse dalla 127.
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-110"></a>[SCF-110](epics/e07.md#scf-110) | Accept v1 responsiveness from functional evidence and owner feedback | E07 | P1 | M | SCF-041 |
+| <a id="scf-111"></a>[SCF-111](epics/e07.md#scf-111) | Accept v1 session behavior from functional evidence | E07 | P1 | M | SCF-110 |
+| <a id="scf-127"></a>[SCF-127](epics/e09.md#scf-127) | Accept the tested private Firefox macOS port | E09 | P2 | M | SCF-126, SCF-116 |
+| <a id="scf-131"></a>[SCF-131](epics/e09.md#scf-131) | Publish the current evidence-based browser matrix | E09 | P2 | M | SCF-124, SCF-127 (only if Firefox selected) |
 
 ### SCF-148 accettata — 16 novembre 2026
 
@@ -307,8 +342,9 @@ Nessuna storia.
 
 ## Backlog
 
-8 record successivi o condizionali. I contenitori riassumono i figli; non sono
-nuove implementazioni duplicate. Nessun port o training viene dichiarato concluso.
+3 record successivi o condizionali: 114, 060 e 149. La distribuzione su store
+aggiuntivi è separata in 132 On Hold; nessun training o port pubblico viene
+dichiarato completato per effetto della chiusura funzionale.
 
 ### Lotto approvato — 13 novembre 2026
 
@@ -322,27 +358,12 @@ in revisione separatamente. La 1.0.1 pubblicata resta intatta.
 | --- | --- | --- | --- | --- | --- |
 | <a id="scf-149"></a>[SCF-149](epics/e08.md#scf-149) | Prepare an honest silent gameplay trailer | E08 | P1 | M | SCF-122 |
 
-### Prestazioni e manutenzione tecnica — 3
+### Prestazioni e manutenzione tecnica — 1
 
 | ID | User story / scope record | Epic | Priority | Size | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| <a id="scf-111"></a>[SCF-111](epics/e07.md#scf-111) | Verify stable long sessions and repeated activation | E07 | P1 | M | SCF-110 |
 
-| <a id="scf-110"></a>[SCF-110](epics/e07.md#scf-110) | Profile browser inference and bank loading costs | E07 | P1 | M | SCF-041 |
 | <a id="scf-114"></a>[SCF-114](epics/e07.md#scf-114) | Evaluate direct-video capture as a measured optimization | E07 | P2 | M | SCF-040, SCF-110 |
-
-### Browser e sistemi operativi — 3
-
-Firefox è rinviato dal proprietario. 127 conserva le prove native macOS e il
-problema di confezionamento trovato dal validatore Mozilla (22 JSON oltre 5 MiB);
-nessun pacchetto pubblico Firefox disponibile. Non proseguire ora con account,
-firma o modifica del formato condiviso. Safari è escluso, conservato sotto.
-
-| ID | User story / scope record | Epic | Priority | Size | Dependencies |
-| --- | --- | --- | --- | --- | --- |
-| <a id="scf-127"></a>[SCF-127](epics/e09.md#scf-127) | Validate Firefox packaging and tabletop behavior | E09 | P2 | M | SCF-126, SCF-116 |
-| <a id="scf-131"></a>[SCF-131](epics/e09.md#scf-131) | Certify advertised desktop browser and OS combinations | E09 | P2 | M | SCF-124, SCF-127 (only if Firefox selected) |
-| <a id="scf-132"></a>[SCF-132](epics/e09.md#scf-132) | Release each additional desktop port after separate review | E09 | P2 | M | SCF-051, SCF-124 OR SCF-127 (selected port), SCF-131 (relevant cells) |
 
 ### Strixia e Lyceum — 1
 
