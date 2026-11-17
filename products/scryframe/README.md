@@ -24,8 +24,8 @@ affiliation with Untapped.gg. Pause or Stop Scryframe to interact with that over
 with version and Add to Chrome verified on 17 November. Earlier functional
 checks cover Chrome and Brave on macOS in their recorded build scopes. The owner also reports a successful Brave Windows smoke test;
 OS/browser versions were not recorded. Other Windows browsers remain unverified.
-The owner accepted the 1.0.1 store-install check; a new 1.0.2 installation test
-has not been performed.
+The owner accepted the 1.0.1 store-install check. A separate 1.0.2 QA check
+verified store installation, Start and Stop; hover-to-preview was not verified.
 The 1.0.1 update refreshes all ten pools and has been checked privately in Brave
 on macOS. Version 1.0.2 adds the accepted bounded tilted-card recovery, with
 unchanged models, banks and thresholds. Google approved and published the update;

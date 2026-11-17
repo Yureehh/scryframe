@@ -6,7 +6,8 @@ Installation availability and verified recognition are different claims.
 The 1.0.1 release refreshed all ten catalog pools and has Brave/macOS checks.
 Version 1.0.2 adds the accepted bounded tilted-card recovery. Its executable and
 asset bytes match the tested private candidate; store publication is verified,
-not a new native installation or Windows test.
+and a separate Chrome/macOS store-install/Start/Stop check passed. That check
+did not verify hover-to-preview; no new Windows test is claimed.
 A separate private Firefox build has macOS checks, including a real Twitch live
 preview, but its publication is postponed. Earlier checks below remain tied to
 their tested builds. Safari is outside the planned product scope by owner decision.

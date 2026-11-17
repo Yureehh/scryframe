@@ -12,7 +12,8 @@ remain unidentified. See the [comparison and private promotion](../../docs/plann
 
 Version **1.0.2 is published**, verified in the authenticated dashboard and public
 listing on 17 November. Native checks cover the identical executable bytes of the
-accepted private candidate; no new store-install or Windows check is claimed.
+accepted private candidate. A separate QA check verified store installation,
+Start and Stop; hover-to-preview and Windows were not newly verified.
 [Exact artifact, checks and remaining gates](../../docs/planning/scryframe/followup-20261116.md).
 The model-free normal build remains separate. Dated implementation sections below
 are history and must not be read as current publication or browser-support claims.

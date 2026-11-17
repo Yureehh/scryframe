@@ -3,7 +3,8 @@
 Updated 17 November 2026. Public version verified: **1.0.2**, including the
 refreshed catalogs and bounded tilted-card recovery. Dashboard and public page
 show the released version and Add to Chrome. The earlier 1.0.1 store-install
-smoke check was accepted by the owner; no new 1.0.2 install check is claimed.
+smoke check was accepted by the owner. A separate 1.0.2 QA check verified store
+installation, Start and Stop, with hover-to-preview unverified.
 This is a draft for the owner
 to share, not a record of messages sent to creators.
 
