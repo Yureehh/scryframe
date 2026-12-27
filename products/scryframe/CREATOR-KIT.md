@@ -24,7 +24,7 @@ videos and live streams. Start it on your video tab, choose a format, and hover
 a visible card to see its full image and Scryfall page beside the video.
 Pin the preview, pause recognition, or stop the session with compact controls.
 
-Recognition runs locally using CardVision computer-vision models. Gameplay
+Recognition runs locally using TabletopCV (formerly RiftSight Vision) computer-vision models. Gameplay
 frames are not recorded or uploaded. Card previews contact Scryfall, which
 receives your IP address and the requested card. No account or telemetry.
 
@@ -50,7 +50,8 @@ Install: https://chromewebstore.google.com/detail/scryframe/mlmogdcgfhbhanmnhimo
 - MTG Arena is excluded; viewers can consider the separate Untapped.gg extension.
   Scryframe is not affiliated with Untapped.gg.
 - Do not advertise Firefox, Safari or Opera as fully supported from Chromium tests.
-- CardVision / RiftSight Vision: Raymond Yang / JuicyKaraageTCG. Kenbunshoku is
+- [TabletopCV](https://tabletop.cv) (formerly RiftSight Vision,
+  [source](https://github.com/ryangswe/tabletopcv)): Raymond Yang / JuicyKaraageTCG. Kenbunshoku is
   the browser implementation reference. Card data and images come from Scryfall.
   See [credits and rights inventory](LICENSES.md); none implies endorsement.
 

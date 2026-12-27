@@ -1,9 +1,10 @@
 Scryframe — credits and artifact boundaries
 
-Based on the work of Raymond Yang / JuicyKaraageTCG: CardVision /
-RiftSight Vision provides the models and browser toolkit; Kenbunshoku was an
-implementation reference. CardVision revision:
-b6ab0dbe8d22d3a4d7ec06e4b4957ed94d1353bc.
+Based on the work of Raymond Yang / JuicyKaraageTCG: TabletopCV (formerly
+RiftSight Vision; its code is named CardVision) provides the models and browser
+toolkit; Kenbunshoku was an implementation reference.
+TabletopCV: https://tabletop.cv — https://github.com/ryangswe/tabletopcv
+TabletopCV revision used: b6ab0dbe8d22d3a4d7ec06e4b4957ed94d1353bc.
 Kenbunshoku reference revision: 8a319d72ccf381836aaa8517c69b1a4756770f74.
 
 The original Riftbound YOLOX-Nano detector and MobileNetV3-Small 128-dimensional

@@ -63,7 +63,8 @@ Scryframe uses local computer-vision models: a detector finds possible cards,
 an embedding model describes each crop, and reference matching proposes an identity.
 It does not use an LLM or generative AI to invent card names, images or rules text.
 Displayed images and card metadata come from Scryfall; uncertain inputs may be
-rejected. The models are Raymond Yang’s (JuicyKaraageTCG) CardVision work, reused
+rejected. The models are Raymond Yang’s (JuicyKaraageTCG)
+[TabletopCV](https://tabletop.cv) (formerly RiftSight Vision) work, reused
 with the required credits and notices. Model weights, Magic artwork and source
 code have separate rights; see [credits and licenses](LICENSES.md).
 
@@ -238,7 +239,8 @@ That bounded batch does not authorize other application stories, data/model
 acquisition, training or distribution.
 
 Credit Raymond Yang (JuicyKaraageTCG), creator of
-[RiftSight Vision / CardVision](https://github.com/ryangswe/riftsight-vision) and
+[TabletopCV (formerly RiftSight Vision)](https://github.com/ryangswe/tabletopcv)
+([tabletop.cv](https://tabletop.cv)) and
 [Kenbunshoku](https://github.com/ryangswe/kenbunshoku), for the underlying research
 and implementation reference. Card data and image locations are provided by
 [Scryfall](https://scryfall.com); Scryframe has no affiliation with these projects,

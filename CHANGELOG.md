@@ -1,0 +1,38 @@
+# Changelog
+
+Scryframe entries only. Dates are release dates on the Chrome Web Store; an
+entry without a date has not been published.
+
+## 1.1.0 — not published
+
+### Fixed
+- A request the recognition engine refuses is answered at once. Before, it
+  cost a 10 second wait and stopped recognition until Scryframe was restarted.
+- One failed message no longer disconnects Scryframe from the page.
+- Scrolling chat or comments no longer resets recognition; only a moved video does.
+- The panel no longer flashes "Connection unavailable" on a single lost update.
+- Pages can no longer stop Scryframe by sending it a DOM event.
+
+### Changed
+- The toolbar popup shows when Scryframe is on and has a Stop button.
+- The panel explains why a video cannot be read (embedded from another site,
+  or zoomed, rotated or cropped by the player).
+- The card name stays visible while its image loads or cannot load, and is
+  announced to screen readers.
+- Outlines stay while the pointer moves towards a card.
+- Plain wording in the panel, popup and toolbar tooltip.
+- Secondary text meets 4.5:1 contrast on the light theme.
+- Less background work: a resting pointer on a paused video is re-checked once
+  a second instead of twice, repeated "nothing here" messages are dropped, the
+  tooltip is updated only when it changes, and a hidden panel does not poll.
+- Credits name TabletopCV (formerly RiftSight Vision) with links.
+
+### Build
+- The version is written once, in `apps/scryframe-extension/package.json`.
+- The store build refuses a missing or stale `dist/`.
+
+## 1.0.3 — published
+
+The version on the Chrome Web Store when this repository was split out of
+`oracle_suite`. Ten formats, YOLOX-Nano detector and MobileNetV3-Small
+recogniser from TabletopCV at commit `b6ab0dbe`.
