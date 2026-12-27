@@ -13,6 +13,12 @@ entry without a date has not been published.
   follow Scryfall where they changed. Banned cards stay recognisable.
 - Models and recognition settings are unchanged.
 
+### Firefox (prepared, not published)
+- The Firefox add-on is built from the same code at 1.2.0. Its large data files
+  are stored in parts under Mozilla's 5 MB per-file limit and still verified by hash.
+- `restore-assets.mjs` and `products/scryframe/FIREFOX-BUILD.md` let a reviewer
+  rebuild the package from source.
+
 ## 1.1.0 — not published
 
 ### Fixed

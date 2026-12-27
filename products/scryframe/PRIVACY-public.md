@@ -1,6 +1,6 @@
 # Scryframe privacy policy
 
-Last updated: 27 December 2026. Applies to the Scryframe 1.0.x and 1.1.x Chromium releases.
+Last updated: 27 December 2026. Applies to the Scryframe 1.0.x, 1.1.x and 1.2.x Chromium releases and to the Firefox add-on 1.2.x.
 The 1.1.0 update retains the same capture, storage, permissions and network behavior.
 
 ## Recognition and capture
@@ -43,6 +43,20 @@ content and embedded players cannot be accessed.
 You can stop a session, disable or uninstall Scryframe in your browser. Your
 browser manages removal of extension-local data. Browser/store services have
 their own privacy practices independently of Scryframe.
+
+## Firefox version
+
+The Firefox add-on (1.2.0, not yet published) follows everything above, with these
+differences. It requests only the activeTab and scripting permissions and has no
+tabCapture, offscreen or sidePanel permission: previews and controls are in the
+Firefox sidebar, and recognition runs inside that sidebar. Instead of a capture
+stream, Scryframe reads the current picture of the video element in the page you
+activated, a few times per second while you move the pointer over it. When a page
+does not allow that (for example a video served from another site), it takes a
+picture of the visible part of the tab instead, which can include other visible
+content such as chat, and uses only the video area. Pictures stay in memory on
+your device and are discarded after recognition. Closing the sidebar ends the
+session. The add-on declares to Mozilla that it collects no data.
 
 ## Optional financial support
 
