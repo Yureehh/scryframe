@@ -159,11 +159,11 @@ test('only current extension-bound outlines mount; geometry and Stop remove them
   c.incoming({type:'stop-pointer'},sender);assert.equal(c.overlays.at(-1).attached,false);
 });
 
-test('deliberate hover waits 120ms, tolerates 6px jitter and is not restarted by repeated pointer reports',async()=>{
+test('deliberate hover waits 60ms, tolerates 6px jitter and is not restarted by repeated pointer reports',async()=>{
  const c=await exercise();
  c.listeners.get('pointermove')({clientX:400,clientY:200});
  assert.equal(c.messages.at(-1).sample,null);
- await c.advance(100);
+ await c.advance(40);
  c.listeners.get('pointermove')({clientX:406,clientY:200});
  await c.advance(19);
  assert.equal(c.messages.filter(m=>m.type==='pointer' && m.sample?.x>=400).length,0);
@@ -176,10 +176,10 @@ test('deliberate hover waits 120ms, tolerates 6px jitter and is not restarted by
 test('movement beyond the anchor restarts hover and geometry invalidation requires a fresh dwell',async()=>{
  const c=await exercise();
  c.listeners.get('pointermove')({clientX:400,clientY:200});await c.advance(300);
- c.listeners.get('pointermove')({clientX:407,clientY:200});await c.advance(119);
+ c.listeners.get('pointermove')({clientX:407,clientY:200});await c.advance(59);
  assert.equal(c.messages.at(-1).sample,null);
  await c.advance(1);assert.equal(c.messages.at(-1).sample.x,407);
- c.listeners.get('seeking')();await c.advance(119);
+ c.listeners.get('seeking')();await c.advance(59);
  assert.equal(c.messages.filter(m=>m.type==='pointer').at(-1).sample,null);
  await c.advance(1);assert.equal(c.messages.at(-1).sample.x,407);
 });
@@ -201,7 +201,7 @@ test('pause or resume resets dwell only for the authenticated current session',a
  assert.equal(c.messages.length,before);
  c.incoming({type:'reset-hover',session:'session-1',paused:false},sender);
  assert.equal(c.messages.at(-1).sample,null);
- await c.advance(119);assert.equal(c.messages.at(-1).sample,null);
+ await c.advance(59);assert.equal(c.messages.at(-1).sample,null);
  await c.advance(1);assert.equal(c.messages.at(-1).sample.x,200);
 });
 

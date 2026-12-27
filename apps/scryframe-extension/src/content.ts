@@ -80,7 +80,7 @@ import {fromWorker} from './messages.js';
   };
   function restartHover() {
     clearTimeout(hoverTimer);hoverTimer=undefined;hoverAnchor=pointer;hoverSince=performance.now();
-    if(pointer && session)hoverTimer=setTimeout(()=>{hoverTimer=undefined;if(pointer && session)report(pointer);},120);
+    if(pointer && session)hoverTimer=setTimeout(()=>{hoverTimer=undefined;if(pointer && session)report(pointer);},60);
   }
   function invalidate() {
     outlines.clear();lastSent='';
@@ -134,7 +134,7 @@ import {fromWorker} from './messages.js';
     if(position!==observedSize){observedSize=position;invalidate();return;}
     // fill is supported only when it preserves the source aspect ratio.
     if (style.objectFit === "fill" && Math.abs(rect.width / rect.height / (video.videoWidth / video.videoHeight) - 1) > 0.01) { send(null); return false; }
-    if(!hoverAnchor || performance.now()-hoverSince<120){send(null);return;}
+    if(!hoverAnchor || performance.now()-hoverSince<60){send(null);return;}
     send({x:event.clientX, y:event.clientY, viewportWidth:innerWidth, viewportHeight:innerHeight,
       left:rect.left, top:rect.top, width:rect.width, height:rect.height, videoWidth:video.videoWidth, videoHeight:video.videoHeight, videoTime:Number.isFinite(video.currentTime)?video.currentTime:0, fit:style.objectFit === "cover" ? "cover" : "contain"},
       // A paused video shows one frame: the offscreen side may keep its answer instead of reading it again.
