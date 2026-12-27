@@ -196,7 +196,7 @@ def download(
     request = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "Scryframe/0.1 (+https://github.com/Yureehh/oracle_suite)",
+            "User-Agent": "Scryframe/0.1 (+https://github.com/Yureehh/scryframe)",
             "Accept": "image/jpeg,image/png,image/webp",
         },
     )

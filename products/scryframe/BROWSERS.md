@@ -1,5 +1,12 @@
 # Desktop browsers
 
+**Update — 27 December 2026:** 1.1.0 (faster, lighter, toolbar Stop) is submitted to
+the Chrome Web Store and awaits Google's review; until it is approved the store
+serves the previous version. 1.2.0 (card lists as of 27 December 2026, same
+models and permissions) is prepared on the `card-refresh` branch and not
+submitted. Its package passed the start/stop/restart flow in Chrome for Testing
+on macOS; Windows was not tested. See [CHANGELOG.md](../../CHANGELOG.md).
+
 Scryframe **1.0.2 is published** on the [Chrome Web Store](https://chromewebstore.google.com/detail/scryframe/mlmogdcgfhbhanmnhimogapcipponohj), verified 17 November 2026.
 Installation availability and verified recognition are different claims.
 

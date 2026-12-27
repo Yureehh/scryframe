@@ -19,6 +19,13 @@ requires setup by the broadcaster; it is not available on every stream or video.
 This is a practical recommendation, not a measured accuracy comparison or an
 affiliation with Untapped.gg. Pause or Stop Scryframe to interact with that overlay.
 
+**Update — 27 December 2026:** 1.1.0 (faster, lighter, toolbar Stop) is submitted to
+the Chrome Web Store and awaits Google's review; until it is approved the store
+serves the previous version. 1.2.0 (card lists as of 27 December 2026, same
+models and permissions) is prepared on the `card-refresh` branch and not
+submitted. Its package passed the start/stop/restart flow in Chrome for Testing
+on macOS; Windows was not tested. See [CHANGELOG.md](../../CHANGELOG.md).
+
 **Current status — 2026-11-17:** **1.0.2 is publicly available** on the
 [Chrome Web Store](https://chromewebstore.google.com/detail/scryframe/mlmogdcgfhbhanmnhimogapcipponohj),
 with version and Add to Chrome verified on 17 November. Earlier functional

@@ -24,7 +24,7 @@ from urllib.parse import urlsplit
 from strixia_scryframe.catalog import CatalogError, Json, _json_bytes, _load, _object
 
 MANIFEST_URL = "https://api.scryfall.com/bulk-data"
-USER_AGENT = "Scryframe/0.1 (local research; github.com/Yureehh/oracle_suite)"
+USER_AGENT = "Scryframe/0.1 (local research; github.com/Yureehh/scryframe)"
 
 
 @dataclass(frozen=True)
