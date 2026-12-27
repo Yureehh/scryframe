@@ -5,6 +5,10 @@ you watch gameplay video. Point at a card in a tabletop broadcast, MTGO or Endst
 video and the side panel shows the full card. Recognition runs on your device; no
 video frames are uploaded. Card images and text come from Scryfall.
 
+[![Scryframe showing Faerie Seer beside a tournament video](apps/web/projects/scryframe/demo-poster.jpg)](apps/web/projects/scryframe/demo.mp4)
+
+*20-second demo (click the picture). Footage: [Lega Pauper Italia, Paupergeddon Winter 2026](https://www.youtube.com/watch?v=mize99wP0LA&t=11312s) (CC BY). Card recognition: [TabletopCV](https://tabletop.cv).*
+
 - Chrome Web Store: <https://chromewebstore.google.com/detail/scryframe/mlmogdcgfhbhanmnhimogapcipponohj>
 - Current version: see [CHANGELOG.md](CHANGELOG.md)
 

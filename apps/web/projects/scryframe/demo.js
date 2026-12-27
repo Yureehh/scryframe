@@ -9,11 +9,11 @@ demo.addEventListener('loadeddata', () => {
 demo.addEventListener('error', () => {
   if (!tryingMp4) {
     tryingMp4 = true;
-    demo.src = 'demo.mp4?v=flow1';
+    demo.src = 'demo.mp4?v=110';
     return;
   }
   demo.hidden = true;
   fallback.hidden = false;
 });
 // WebM renders in browser previews where H.264 loads but leaves the picture blank.
-demo.src = 'demo.webm?v=flow1';
+demo.src = 'demo.webm?v=110';

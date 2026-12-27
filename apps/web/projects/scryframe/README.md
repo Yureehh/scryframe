@@ -20,38 +20,14 @@ with the system theme. Their baseline version and the 1.0.2 recovery addition ar
 stated alongside them. Research links lead to actual producer reports in Lyceum;
 there is no new database, experiment tracker or extension dependency.
 
-## Optional local demonstration
+## Demonstration
 
-Media stays outside Git under
-`/Users/yureeh/scryframe-research/final-batch-20261117/`:
-
-- `scryframe-full-procedure-v3-10s.webm` → `demo.webm` (preferred browser-preview format).
-- `scryframe-full-procedure-v3-10s.mp4` → `demo.mp4` (fallback).
-- `full-procedure-v3-poster.jpg` → `demo-poster.jpg`.
-
-Link or copy these files beside `index.html` for local preview. These exact names
-are ignored. Playback uses only the standard video controls, with no extra button.
-Without both video files, the page shows the source link instead.
-
-The ten-second demonstration keeps permissioned tabletop footage moving in a
-loop while showing real captures of the extension icon, Pauper selection, Start,
-initialization and Cryogen Relic preview. The actions were exercised in Chrome;
-the sidebar and popup captures are composited over that same tournament clip.
-Cursor motion is an editorial annotation. Initialization waits are cut, so this
-is an **edited walkthrough**, not a continuous screencast or a latency benchmark.
-The private build includes the lossless PNG optimization; the public store binary
-was not modified. No card preview or recognition result was fabricated.
-
-The earlier twelve-second illustrative teaser remains preserved externally.
-Review and authorization of the final artifact/channel precede public upload.
+`demo.webm` (preferred), `demo.mp4` (fallback) and `demo-poster.jpg` sit beside
+`index.html`: a 20-second highlights cut of a real Scryframe 1.1.0 recording on
+Lega Pauper Italia's Paupergeddon Winter 2026 broadcast (CC BY), credited in the
+video and on the page. Playback uses only the standard video controls.
+If neither video file loads, the page shows the source link instead.
 
 Font and icon provenance remain in the extension's existing asset inventories.
 Original page material is outside the three Apache-licensed code subtrees; refer
 to the product rights inventory rather than applying a repository-wide license.
-
-Cosmetic revision: new captures omit the QA target button; a dark editorial cursor
-with a white edge improves visibility. Only the demo is changed, not system or
-extension cursor settings. Receipt: `ui-demo-clean-provenance.json`.
-
-Current recipe and capture timeline: `full-procedure-20261118/`. Current provenance:
-`full-procedure-provenance.json`. The earlier three-state demos are superseded.
