@@ -72,3 +72,41 @@ def test_two_sided_card_names_its_other_face() -> None:
 def test_compact_is_the_shipped_byte_format() -> None:
     assert refresh_cards.compact({"b": "—", "a": 1}) == b'{"a":1,"b":"\\u2014"}\n'
     assert json.loads(refresh_cards.compact([1])) == [1]
+
+
+def test_text_update_changes_only_display_fields() -> None:
+    path = SCRIPT.with_name("update_card_text.py")
+    text_spec = importlib.util.spec_from_file_location("update_card_text", path)
+    assert text_spec is not None and text_spec.loader is not None
+    module = importlib.util.module_from_spec(text_spec)
+    text_spec.loader.exec_module(module)
+    stored = {
+        "id": "p:0",
+        "name": "Old name",
+        "imageUrl": "old",
+        "oracleText": "Old.",
+        "artist": "A",
+        "restrictedInFormat": True,
+    }
+    rebuilt = {
+        "id": "p:0",
+        "name": "New name",
+        "imageUrl": "new",
+        "oracleText": "New.",
+        "artist": "A",
+        "bannedInFormat": True,
+    }
+    row, changes = module.updated(stored, rebuilt)
+    assert row == {
+        "id": "p:0",
+        "name": "Old name",
+        "imageUrl": "old",
+        "oracleText": "New.",
+        "artist": "A",
+        "bannedInFormat": True,
+    }
+    assert changes == {
+        "oracleText": ["Old.", "New."],
+        "bannedInFormat": [None, True],
+        "restrictedInFormat": [True, None],
+    }
