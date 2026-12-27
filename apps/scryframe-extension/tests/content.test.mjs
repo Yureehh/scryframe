@@ -49,9 +49,12 @@ test('does not report before worker binding or accept a content-context binding'
 for (const property of ['paddingRight','paddingBottom','paddingLeft','paddingTop','borderRightWidth','borderBottomWidth']) {
   test(`rejects unsupported ${property}`, async () => assert.equal((await exercise({[property]:'100px'})).sample,null));
 }
-test('scroll invalidates and re-samples a stationary pointer with a new geometry generation', async () => {
+test('a scroll that moves the video invalidates and re-samples; an unrelated scroll does nothing', async () => {
   const context = await exercise();
-  const before = context.messages.at(-1).geometryGeneration;
+  const before = context.messages.at(-1).geometryGeneration,count=context.messages.length;
+  context.listeners.get('scroll')();
+  assert.equal(context.messages.length,count,'a chat or comment scroll must not reset recognition');
+  context.environment.document.elementsFromPoint()[0].getBoundingClientRect=()=>({left:0,top:-40,width:640,height:360});
   context.listeners.get('scroll')();
   assert.equal(context.messages.at(-1).type,'geometry');
   assert.equal(context.messages.at(-1).geometryGeneration,before+1);
@@ -148,7 +151,7 @@ test('only current extension-bound outlines mount; geometry and Stop remove them
   c.incoming({type:'draw-outlines',packet:{...packet,session:'old'}},sender,()=>{});assert.equal(c.overlays.length,0);
   let response;c.incoming({type:'draw-outlines',packet},sender,value=>response=value);
   assert.equal(response.drawn,true);assert.equal(c.overlays.at(-1).attached,true);assert.equal(c.overlays.at(-1).shown,true);
-  c.listeners.get('scroll')();assert.equal(c.overlays.at(-1).attached,false);
+  c.listeners.get('resize')();assert.equal(c.overlays.at(-1).attached,false);
   c.incoming({type:'draw-outlines',packet},sender,()=>{});assert.equal(c.overlays.length,1);
   await new Promise(resolve=>setImmediate(resolve));
   const next=c.messages.at(-1);c.incoming({type:'draw-outlines',packet:{...packet,geometryGeneration:next.geometryGeneration,sequence:next.sequence}},sender,()=>{});
@@ -292,4 +295,29 @@ test('player style mutations still clear hover when a transform becomes unsuppor
  assert.equal(c.messages[before].reason,'unsupported');
  assert.equal(c.messages[before+1].type,'geometry');
  c.incoming({type:'stop-pointer'},background);
+});
+
+test('one rejected message does not unbind the page while the extension is alive', async () => {
+  let fail=false;
+  const context = await exercise({},undefined,env=>{const real=env.chrome.runtime.sendMessage;env.chrome.runtime.sendMessage=async value=>{if(fail)throw new Error('transient');return real(value);};});
+  fail=true;context.listeners.get('resize')();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(context.listeners.has('pointermove'),true,'still bound after a transient failure');
+  context.environment.chrome.runtime.id=undefined;context.listeners.get('resize')();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(context.listeners.has('pointermove'),false,'unbinds once the extension context is gone');
+});
+test('a resting pointer is not re-sent more than once per second and repeats of nothing are sent once', async () => {
+  const context = await exercise();
+  const count=()=>context.messages.filter(m=>m.type==='pointer').length;
+  const before=count();
+  for(let i=0;i<6;i++){context.observers.at(-1).callback();await context.advance(100);}
+  assert.equal(count(),before,'identical samples within 1 s are dropped');
+  await context.advance(500);context.observers.at(-1).callback();
+  assert.equal(count(),before+1,'a keep-fresh sample is still sent');
+});
+test('the page cannot stop Scryframe through a DOM event', async () => {
+  const context = await exercise();
+  assert.equal(context.listeners.has('scryframe-pointer-proof'),false);
+  assert.equal(typeof context.environment.scryframeCleanup,'function');
 });

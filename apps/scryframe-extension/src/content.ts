@@ -3,9 +3,9 @@ import {outlinePacket} from './outlines.js';
 import {fromWorker} from './messages.js';
 // Isolated world only; geometry reports never accept page messages or forward URLs.
 (() => {
-  const marker = "scryframe-pointer-proof";
+  const world = globalThis as unknown as {scryframeCleanup?:()=>void};
   for(const old of document.querySelectorAll?.('[data-scryframe-outline]')??[])old.remove();
-  document.dispatchEvent(new Event(marker));
+  world.scryframeCleanup?.();
   let last = 0;
   let hoverAnchor: {clientX:number;clientY:number} | null = null;
   let hoverSince = 0;
@@ -58,15 +58,24 @@ import {fromWorker} from './messages.js';
       if(add)video.addEventListener(event,mediaChanged);else video.removeEventListener(event,mediaChanged);
     }
   }
-  const resizeObserver = new ResizeObserver(() => {
+  function videoMoved() {
     const rect = trackedVideo?.getBoundingClientRect();
     const size = rect ? `${rect.left},${rect.top},${rect.width},${rect.height}` : "";
     if (size !== observedSize) { observedSize = size; invalidate(); }
-  });
+  }
+  const resizeObserver = new ResizeObserver(videoMoved);
   const mutationObserver = new MutationObserver(() => {if(pointer && session && report(pointer)===false)invalidate();});
-  const send = (sample: unknown, reason = "outside") => {
-    if(sample===null)outlines.clear();
-    try{if(session)void chrome.runtime.sendMessage({target:"background",type:"pointer",sample,reason,session,geometryGeneration,sequence:++sequence}).catch(()=>cleanup());}
+  const contextGone=()=>{try{return !chrome.runtime?.id;}catch{return true;}};
+  let lastSent='';
+  let lastSentAt=0;
+  const send = (sample: unknown, reason = "outside", keepOutlines = false) => {
+    if(sample===null && !keepOutlines)outlines.clear();
+    // Repeats carry no news: an unchanged "nothing here" is sent once; an unchanged hover (paused video)
+    // once a second, which keeps the 2 s result alive at half the previous idle work.
+    const key=sample===null?`null:${reason}`:JSON.stringify(sample),now=performance.now();
+    if(key===lastSent && (sample===null || now-lastSentAt<1000))return;
+    lastSent=key;lastSentAt=now;
+    try{if(session)void chrome.runtime.sendMessage({target:"background",type:"pointer",sample,reason,session,geometryGeneration,sequence:++sequence}).catch(()=>{if(contextGone())cleanup();});}
     catch{cleanup();}
   };
   function restartHover() {
@@ -74,20 +83,20 @@ import {fromWorker} from './messages.js';
     if(pointer && session)hoverTimer=setTimeout(()=>{hoverTimer=undefined;if(pointer && session)report(pointer);},120);
   }
   function invalidate() {
-    outlines.clear();
+    outlines.clear();lastSent='';
     if (!session) return;
     if (pointerViewport.width !== innerWidth || pointerViewport.height !== innerHeight || pointerViewport.dpr !== devicePixelRatio) pointer = null;
     restartHover();
     const token = ++geometryGeneration;
     void chrome.runtime.sendMessage({target:"background", type:"geometry", session, geometryGeneration:token, viewport:{width:innerWidth,height:innerHeight}}).then(result => {
       if (session && token === geometryGeneration && result?.ready && pointer) report(pointer);
-    }).catch(() => cleanup());
+    }).catch(() => {if(contextGone())cleanup();});
   }
   function move(event: PointerEvent) {
     pointer = {clientX:event.clientX, clientY:event.clientY};
     outlines.highlight(pointer);
     if(!hoverAnchor || Math.hypot(pointer.clientX-hoverAnchor.clientX,pointer.clientY-hoverAnchor.clientY)>6){
-      restartHover();send(null);
+      restartHover();send(null,"outside",true);
     }
     pointerViewport = {width:innerWidth, height:innerHeight, dpr:devicePixelRatio};
     if (pointerTimer !== undefined) return;
@@ -160,7 +169,7 @@ import {fromWorker} from './messages.js';
     if(trackedVideo)watchMedia(trackedVideo,false);
     resizeObserver.disconnect(); mutationObserver.disconnect();
     window.removeEventListener("resize", invalidate);
-    document.removeEventListener("scroll", invalidate, true);
+    document.removeEventListener("scroll", videoMoved, true);
     document.removeEventListener("fullscreenchange", invalidate);
     visualViewport?.removeEventListener("resize", invalidate);
     visualViewport?.removeEventListener("scroll", invalidate);
@@ -169,17 +178,17 @@ import {fromWorker} from './messages.js';
     document.removeEventListener("pointerout", out, true);
     window.removeEventListener("blur", blur);
     window.removeEventListener("pagehide", cleanup);
-    document.removeEventListener(marker, cleanup);
+    if(world.scryframeCleanup===cleanup)delete world.scryframeCleanup;
     chrome.runtime.onMessage.removeListener(stop);
   }
-  document.addEventListener(marker, cleanup, {once:true});
+  world.scryframeCleanup=cleanup;
   document.addEventListener("pointermove", move, {passive:true});
   document.addEventListener("pointerleave", leave);
   document.addEventListener("pointerout", out, true);
   window.addEventListener("blur", blur);
   window.addEventListener("pagehide", cleanup);
   window.addEventListener("resize", invalidate);
-  document.addEventListener("scroll", invalidate, true);
+  document.addEventListener("scroll", videoMoved, true);
   document.addEventListener("fullscreenchange", invalidate);
   visualViewport?.addEventListener("resize", invalidate);
   visualViewport?.addEventListener("scroll", invalidate);
