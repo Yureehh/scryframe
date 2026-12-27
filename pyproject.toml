@@ -1,0 +1,38 @@
+[project]
+name = "scryframe-workspace"
+version = "0.1.0"
+description = "Development workspace for Scryframe"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/python/strixia_scryframe"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "T10", "RUF006", "RUF100"]
+# The formatter handles line layout; long strings/URLs need not be wrapped.
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["packages/python/strixia_scryframe/tests"]
+addopts = "--import-mode=importlib --strict-config --strict-markers"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["packages/python/strixia_scryframe/src", "packages/python/strixia_scryframe/tests", "scripts/scryframe/archive_extension.py", "scripts/scryframe/capture_fixture/generate.py", "scripts/scryframe/check_catalog_contract.py", "scripts/scryframe/verify_baseline_models.py", "scripts/scryframe/acquire_reference_batch.py", "scripts/scryframe/build_reference_bank.py", "scripts/scryframe/sample_tabletop_pilot.py", "scripts/scryframe/training_preflight.py", "scripts/scryframe/freeze_training_split.py", "scripts/scryframe/training_sources.py"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.0",
+    "pre-commit>=4.0,<5",
+    "pytest>=9.1.1",
+    "ruff>=0.17.0",
+]
