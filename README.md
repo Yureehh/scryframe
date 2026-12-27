@@ -47,6 +47,16 @@ uv sync --locked --all-packages
 uv run pytest
 ```
 
+## Licence
+
+Scryframe's own program source, tests and build configuration are licensed under
+Apache License 2.0. Each code directory carries its own `LICENSE` and `NOTICE`
+(`apps/scryframe-extension/`, `packages/python/strixia_scryframe/`,
+`scripts/scryframe/`), and those notices say exactly what is covered.
+Documentation and the Scryframe visual identity are not under that licence and
+remain rights reserved. Recognition models, card data, card images and fonts
+keep their own terms; the models and card data are not in this repository.
+
 ## Credits
 
 Scryframe is built on [TabletopCV](https://tabletop.cv) (formerly RiftSight
