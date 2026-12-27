@@ -68,14 +68,14 @@ import {fromWorker} from './messages.js';
   const contextGone=()=>{try{return !chrome.runtime?.id;}catch{return true;}};
   let lastSent='';
   let lastSentAt=0;
-  const send = (sample: unknown, reason = "outside", keepOutlines = false) => {
+  const send = (sample: unknown, reason = "outside", keepOutlines = false, still = false) => {
     if(sample===null && !keepOutlines)outlines.clear();
     // Repeats carry no news: an unchanged "nothing here" is sent once; an unchanged hover (paused video)
     // once a second, which keeps the 2 s result alive at half the previous idle work.
-    const key=sample===null?`null:${reason}`:JSON.stringify(sample),now=performance.now();
+    const key=sample===null?`null:${reason}`:JSON.stringify(sample)+still,now=performance.now();
     if(key===lastSent && (sample===null || now-lastSentAt<1000))return;
     lastSent=key;lastSentAt=now;
-    try{if(session)void chrome.runtime.sendMessage({target:"background",type:"pointer",sample,reason,session,geometryGeneration,sequence:++sequence}).catch(()=>{if(contextGone())cleanup();});}
+    try{if(session)void chrome.runtime.sendMessage({target:"background",type:"pointer",sample,reason,session,geometryGeneration,sequence:++sequence,...(still && sample!==null?{still:true}:{})}).catch(()=>{if(contextGone())cleanup();});}
     catch{cleanup();}
   };
   function restartHover() {
@@ -136,7 +136,9 @@ import {fromWorker} from './messages.js';
     if (style.objectFit === "fill" && Math.abs(rect.width / rect.height / (video.videoWidth / video.videoHeight) - 1) > 0.01) { send(null); return false; }
     if(!hoverAnchor || performance.now()-hoverSince<120){send(null);return;}
     send({x:event.clientX, y:event.clientY, viewportWidth:innerWidth, viewportHeight:innerHeight,
-      left:rect.left, top:rect.top, width:rect.width, height:rect.height, videoWidth:video.videoWidth, videoHeight:video.videoHeight, videoTime:Number.isFinite(video.currentTime)?video.currentTime:0, fit:style.objectFit === "cover" ? "cover" : "contain"});
+      left:rect.left, top:rect.top, width:rect.width, height:rect.height, videoWidth:video.videoWidth, videoHeight:video.videoHeight, videoTime:Number.isFinite(video.currentTime)?video.currentTime:0, fit:style.objectFit === "cover" ? "cover" : "contain"},
+      // A paused video shows one frame: the offscreen side may keep its answer instead of reading it again.
+      "outside", false, video.paused && !video.seeking);
   }
   function stop(message: unknown, sender: chrome.runtime.MessageSender,reply?:(value:unknown)=>void) {
     if (!fromWorker(sender) || message === null || typeof message !== "object") return;

@@ -188,3 +188,22 @@ test('format selection binds worker initialization and Stop prevents a previous 
  assert.equal(f.video.srcObject,null);
  assert.equal(f.workers.length,2);
 });
+test('a paused video keeps its answer without analysing the same frame again, and only while heartbeats arrive',async()=>{
+  const f=fixture();await f.start();
+  const sample={x:100,y:100,left:0,top:0,width:640,height:360,videoWidth:640,videoHeight:360,viewportWidth:1000,viewportHeight:700,videoTime:12.5};
+  const point=async(sequence,extra={},s=sample)=>{await f.send({type:'pointer',session:'a',documentId:'doc',sequence,geometryGeneration:0,sample:s,...extra});await drain();};
+  const analyses=()=>f.workers[0].messages.filter(m=>m.type==='analyze').length;
+  await point(1,{still:true});assert.equal(analyses(),1);
+  f.workers[0].emit({type:'analysis',id:f.workers[0].messages.findLast(m=>m.type==='analyze').id,prediction:{kind:'match',card},boxes:[]});await drain();
+  for(let sequence=2;sequence<6;sequence++){f.advance(1000);await point(sequence,{still:true});}
+  assert.equal(analyses(),1,'the paused frame is read once');
+  assert.equal((await f.send({type:'recognition-status'})).recognition.kind,'match','four seconds later the answer is still shown');
+  f.advance(1000);await point(6);
+  assert.equal(analyses(),2,'a playing video is analysed again');
+  f.workers[0].emit({type:'analysis',id:f.workers[0].messages.findLast(m=>m.type==='analyze').id,prediction:{kind:'match',card},boxes:[]});await drain();
+  f.advance(1000);await point(7,{still:true},{...sample,videoTime:13});
+  assert.equal(analyses(),3,'a different paused frame is analysed again');
+  f.workers[0].emit({type:'analysis',id:f.workers[0].messages.findLast(m=>m.type==='analyze').id,prediction:{kind:'match',card},boxes:[]});await drain();
+  f.advance(2001);assert.equal((await f.send({type:'recognition-status'})).recognition.kind,'idle','without heartbeats the answer still expires');
+  await f.send({type:'stop'});
+});

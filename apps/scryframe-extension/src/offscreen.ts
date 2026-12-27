@@ -40,9 +40,11 @@ let outlineFault=false;
 let outlines:OutlinePacket|null=null;
 let outlineExposed=false;
 let lastAnalysisAt=-Infinity;
+// Video time of the frame the current answer was read from; a paused video at that time still shows it.
+let resultTime=-1;
 function canAnalyze(){return !recognitionPaused && !analyzing && inference.state.phase==='ready' && phase==='ready' && geometryReady && performance.now()-lastAnalysisAt>=500;}
 function blockOutlinedSource(){outlineFault=true;outlinesEnabled=false;recognitionPaused=true;outlines=null;clearRecognition();}
-function clearRecognition(){recognition=idlePrediction();expires=0;pointerGeneration++;lastPointer='';}
+function clearRecognition(){recognition=idlePrediction();expires=0;resultTime=-1;pointerGeneration++;lastPointer='';}
 async function recognize(sample:PointerSample,direct?:VideoSourceFrame|TabSourceFrame){
   if(!canAnalyze() || (!stream && !isFirefoxBuild) || (isFirefoxBuild && !direct) || outlineFault)return;
   const age=direct?Date.now()-direct.capturedAt:0;
@@ -78,7 +80,7 @@ async function recognize(sample:PointerSample,direct?:VideoSourceFrame|TabSource
     if(direct?.source==='video' && result && outlinesEnabled && !recognitionPaused && session && performance.now()-started<MAX_RESULT_AGE_MS)outlines={session,geometryGeneration:epoch,sequence,sample,boxes:result.boxes,expiresAt:direct.capturedAt+MAX_RESULT_AGE_MS};
     if(pointToken!==pointerGeneration)return;
     recognition=!result?{kind:'failed',card:null}:performance.now()-started<MAX_RESULT_AGE_MS?result.prediction:idlePrediction();
-    expires=started+MAX_RESULT_AGE_MS;
+    expires=started+MAX_RESULT_AGE_MS;resultTime=direct?.videoTime??sample.videoTime??-1;
   }catch {if(token===generation && epoch===geometryGeneration){outlines=null;if(direct && outlineExposed)blockOutlinedSource();else if(pointToken===pointerGeneration)recognition={kind:'failed',card:null};}}
   finally{bitmap?.close();snapshot?.close();if(token===generation){analyzing=false;if(pointToken===pointerGeneration && recognition.kind==='processing')recognition=idlePrediction();}}
 }
@@ -201,9 +203,12 @@ function receive(message: unknown, sender:chrome.runtime.MessageSender, reply:(v
     const point = isSample(m.sample) ? mapPointer(m.sample, frame.width, frame.height) : null;
     const key=point && isSample(m.sample)?JSON.stringify([m.sample.x,m.sample.y,m.sample.left,m.sample.top,m.sample.width,m.sample.height,m.sample.fit]):'';
     if(key!==lastPointer){clearRecognition();lastPointer=key;}
-    if(point && isSample(m.sample)){if(m.source!=='video')void recognize(m.sample);}
+    // Same pointer, same paused frame, answer still valid: renew it instead of analysing the frame again.
+    const held=m.still===true && !!point && isSample(m.sample) && ['match','unknown','ambiguous'].includes(recognition.kind) && expires>performance.now() && resultTime===(m.sample.videoTime??0);
+    if(held){expires=performance.now()+MAX_RESULT_AGE_MS;if(outlines && outlines.expiresAt>Date.now())outlines.expiresAt=Date.now()+MAX_RESULT_AGE_MS;}
+    else if(point && isSample(m.sample)){if(m.source!=='video')void recognize(m.sample);}
     else clearRecognition();
-    reply({point, session, documentId, sequence, frameGeneration, geometryGeneration,requestFrame:!!point && (m.source==='video' || isFirefoxBuild) && canAnalyze()}); return;
+    reply({point, session, documentId, sequence, frameGeneration, geometryGeneration,requestFrame:!held && !!point && (m.source==='video' || isFirefoxBuild) && canAnalyze()}); return;
   }
   if (m.type !== "start") return;
   const selected=m.format===undefined?runtimeConfig:formatRuntime(m.format);

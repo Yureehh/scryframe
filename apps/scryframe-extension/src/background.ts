@@ -423,7 +423,7 @@ chrome.runtime.onMessage.addListener((message:unknown, sender, reply) => {
     if(pointerKey && directRequest?.pointerKey===pointerKey)return;
     const directKey=JSON.stringify([m.session,sender.documentId,m.geometryGeneration]);
     const source=unavailableDirect===directKey?'tab':'video';
-    const response: unknown = await offscreen({type:"pointer",source, sample:m.sample, session:m.session, documentId:sender.documentId, sequence:m.sequence, geometryGeneration:m.geometryGeneration});
+    const response: unknown = await offscreen({type:"pointer",source, sample:m.sample, session:m.session, documentId:sender.documentId, sequence:m.sequence, geometryGeneration:m.geometryGeneration,...(m.still?{still:true as const}:{})});
     if (!pointReply(response) || response.session !== state.session || response.documentId !== sender.documentId || response.sequence !== m.sequence || response.geometryGeneration !== m.geometryGeneration) return;
     const current = await readStatus();
     if (generation !== lifecycleGeneration || current.phase !== "ready" || current.session !== state.session || current.documentId !== sender.documentId || current.sequence !== response.sequence || !current.geometryReady || current.geometryGeneration !== response.geometryGeneration) return;

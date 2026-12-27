@@ -321,3 +321,11 @@ test('the page cannot stop Scryframe through a DOM event', async () => {
   assert.equal(context.listeners.has('scryframe-pointer-proof'),false);
   assert.equal(typeof context.environment.scryframeCleanup,'function');
 });
+test('a paused video marks its samples as still; a playing or seeking one does not',async()=>{
+  const paused=await exercise({},undefined,env=>{env.document.elementsFromPoint()[0].paused=true;});
+  assert.equal(paused.messages.findLast(m=>m.type==='pointer' && m.sample).still,true);
+  const playing=await exercise();
+  assert.equal(playing.messages.findLast(m=>m.type==='pointer' && m.sample).still,undefined);
+  const seeking=await exercise({},undefined,env=>{const v=env.document.elementsFromPoint()[0];v.paused=true;});
+  assert.equal(seeking.messages.some(m=>m.still && m.sample===null),false);
+});

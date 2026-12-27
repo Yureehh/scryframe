@@ -15,11 +15,11 @@ export type OffscreenMessage =
   | {target:"offscreen"; type:"recognition-control"; session:string; paused:boolean}
   | ({target:"offscreen"; type:"start";format?:Format; streamId:string; tabId:number; viewport:Viewport} & Binding)
   | ({target:"offscreen"; type:"geometry"} & Binding & Geometry)
-  | ({target:"offscreen"; type:"pointer";source?:'tab'|'video'} & Binding & Pointer)
+  | ({target:"offscreen"; type:"pointer";source?:'tab'|'video';still?:true} & Binding & Pointer)
   | ({target:'offscreen';type:'video-frame';sequence:number;geometryGeneration:number;frame:VideoSourceFrame|TabSourceFrame|null;sample:PointerSample} & Binding);
 export type ContentMessage =
   | ({target:"background"; type:"geometry"; session:string} & Geometry)
-  | ({target:"background"; type:"pointer"; session:string; reason?:"outside" | "unsupported" | "embedded" | "unavailable"} & Pointer);
+  | ({target:"background"; type:"pointer"; session:string; reason?:"outside" | "unsupported" | "embedded" | "unavailable"; still?:true} & Pointer);
 export type EndedMessage = {target:"background"; type:"ended"; tabId:number; session:string};
 export type Status = {
   tabId:number | null; phase:"stopped" | "starting" | "ready" | "paused";
@@ -55,7 +55,7 @@ export function contentMessage(value: unknown): value is ContentMessage {
   if (!record(value) || value.target !== "background" || !token(value.session) || !integer(value.geometryGeneration)) return false;
   if (value.type === "geometry") return viewport(value.viewport) && keys(value, ["target", "type", "session", "geometryGeneration", "viewport"]);
   if (value.sample !== null && value.reason !== undefined && value.reason !== "outside") return false;
-  return value.type === "pointer" && integer(value.sequence, 1) && sample(value.sample) && (value.reason === undefined || value.reason === "outside" || value.reason === "unsupported" || value.reason === "embedded" || value.reason === "unavailable") && keys(value, ["target", "type", "session", "geometryGeneration", "sequence", "sample", "reason"]);
+  return value.type === "pointer" && integer(value.sequence, 1) && sample(value.sample) && (value.reason === undefined || value.reason === "outside" || value.reason === "unsupported" || value.reason === "embedded" || value.reason === "unavailable") && keys(value, ["target", "type", "session", "geometryGeneration", "sequence", "sample", "reason", "still"]) && (value.still === undefined || (value.still === true && value.sample !== null));
 }
 export function offscreenMessage(value: unknown): value is OffscreenMessage {
   if (!record(value) || value.target !== "offscreen") return false;
@@ -67,7 +67,7 @@ export function offscreenMessage(value: unknown): value is OffscreenMessage {
   if(value.type==='video-frame')return integer(value.sequence,1) && integer(value.geometryGeneration) && value.sample!==null && sample(value.sample) && (value.frame===null || videoSourceFrame(value.frame) || (isFirefoxBuild && record(value.frame) && value.frame.source==='tab' && videoSourceFrame({...value.frame,source:'video'}))) && keys(value,['target','type','session','documentId','sequence','geometryGeneration','sample','frame']);
   if (value.type === "start") return (value.format===undefined || isFormat(value.format)) && token(value.streamId, 2048) && integer(value.tabId, 0, 2147483647) && viewport(value.viewport) && keys(value, ["target", "type", "session", "documentId", "streamId", "tabId", "viewport","format"]);
   if (value.type === "geometry") return integer(value.geometryGeneration, 1) && viewport(value.viewport) && keys(value, ["target", "type", "session", "documentId", "geometryGeneration", "viewport"]);
-  return value.type === "pointer" && (value.source===undefined || value.source==='tab' || value.source==='video') && integer(value.geometryGeneration) && integer(value.sequence, 1) && sample(value.sample) && keys(value, ["target", "type", "session", "documentId", "geometryGeneration", "sequence", "sample","source"]);
+  return value.type === "pointer" && (value.source===undefined || value.source==='tab' || value.source==='video') && integer(value.geometryGeneration) && integer(value.sequence, 1) && sample(value.sample) && keys(value, ["target", "type", "session", "documentId", "geometryGeneration", "sequence", "sample","source", "still"]) && (value.still === undefined || (value.still === true && value.sample !== null));
 }
 export function endedMessage(value: unknown): value is EndedMessage {
   return record(value) && value.target === "background" && value.type === "ended" && token(value.session) && integer(value.tabId, 0, 2147483647) && keys(value, ["target", "type", "session", "tabId"]);
