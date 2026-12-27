@@ -102,7 +102,7 @@ async function stop() {
     } finally {
       if (state?.tabId !== null && state?.tabId !== undefined) {
         await chrome.tabs.sendMessage(state.tabId, {type:"stop-pointer"}, {frameId:0}).catch(() => {});
-        await badge(state.tabId, closed ? "" : "!", closed ? "stopped — click to capture this tab locally" : "could not confirm capture stopped").catch(() => {});
+        await badge(state.tabId, closed ? "" : "!", closed ? "stopped — click to start" : "could not confirm capture stopped").catch(() => {});
       }
       lastCaptureState=null;
     }
@@ -261,7 +261,16 @@ chrome.tabs.onRemoved.addListener(id => {
 chrome.tabs.onUpdated.addListener((id, change) => {
   if(change.status==="loading" && popupTarget?.tabId===id)popupTarget=null;
   if (change.status === "loading" && starting?.tabId === id) starting.controller.abort();
-  if (change.status === "loading") queue = queue.then(async () => { if (await existing()) { const state = await readStatus(); if (state.tabId === id) await stop(); } }).catch(() => {});
+  if (change.status === "loading" || change.status === "complete") queue = queue.then(async () => {
+    if (!(await existing())) return;
+    const state = await readStatus();
+    if (state.tabId !== id) return;
+    // history.pushState also reports "loading" (YouTube does it for every next video). Only a new document
+    // ends the session; a probe that fails or takes over a second counts as a new document.
+    const probe = chrome.scripting.executeScript({target:{tabId:id,frameIds:[0]},func:()=>0}).then(([top])=>top?.documentId,()=>undefined);
+    const current = await Promise.race([probe,new Promise<undefined>(resolve=>setTimeout(resolve,1000))]);
+    if (!current || current !== state.documentId) await stop();
+  }).catch(() => {});
 });
 // Why the video under the pointer cannot be read, for the panel to explain.
 let lastTitle='';

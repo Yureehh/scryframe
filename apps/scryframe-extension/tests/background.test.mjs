@@ -68,9 +68,13 @@ test('stale ended and content-context control messages cannot stop a newer sessi
   incoming({target:'background',type:'start',tabId:2},{id:'owned',tab:{id:1},frameId:0});
   await drain(); assert.equal(present,true); assert.equal(state.tabId,1); assert.equal(badges.get(1),'ON');
 });
-test('unrelated navigation does not stop capture; selected-tab navigation does', async () => {
+// A real navigation replaces the top document; the background notices through its script probe.
+async function navigateAway(event){const original=chrome.scripting.executeScript;chrome.scripting.executeScript=async()=>[{documentId:'document-2',result:0}];try{event();await drain();}finally{chrome.scripting.executeScript=original;}}
+test('unrelated navigation does not stop capture; a new document in the selected tab does', async () => {
   updated(999,{status:'loading'}); await drain(); assert.equal(present,true);
-  updated(1,{status:'loading'}); await drain(); assert.equal(present,false); assert.equal(badges.get(1),'');
+  updated(1,{status:'loading'}); await drain(); assert.equal(present,true,'history.pushState keeps the document, so the session survives');
+  updated(1,{status:'complete'}); await drain(); assert.equal(present,true);
+  await navigateAway(()=>updated(1,{status:'loading'})); assert.equal(present,false); assert.equal(badges.get(1),'');
 });
 test('tab closure stops its capture', async () => {
   click(tab); await drain(); removed(1); await drain(); assert.equal(present,false); assert.equal(badges.get(1),'');
@@ -224,7 +228,7 @@ test('failed stop messaging still closes the offscreen context and clears active
   const original = chrome.runtime.sendMessage;
   chrome.runtime.sendMessage = async m => { if (m.type === 'stop') throw new Error('context disconnected'); return original(m); };
   try {
-    updated(1,{status:'loading'}); await drain();
+    await navigateAway(()=>updated(1,{status:'loading'}));
     assert.equal(present,false);
     assert.equal(badges.get(1),'');
     assert.match(titles.get(1),/stopped/);
