@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {webcrypto} from 'node:crypto';
 import {runInNewContext} from 'node:vm';
 import {buildSync} from 'esbuild';
-const code=buildSync({entryPoints:[new URL('../proofs/firefox-runtime/background.ts',import.meta.url).pathname],bundle:true,format:'cjs',write:false}).outputFiles[0].text;
+const code=buildSync({entryPoints:[fileURLToPath(new URL('../proofs/firefox-runtime/background.ts',import.meta.url))],bundle:true,format:'cjs',write:false}).outputFiles[0].text;
 const fixture='http://127.0.0.1:8128/';
 const side={id:'proof',url:'moz-extension://proof/sidebar.html'};
 function harness({waitPointer=false}={}){

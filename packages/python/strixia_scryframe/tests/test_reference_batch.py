@@ -7,6 +7,7 @@ from contextlib import nullcontext
 from email.message import Message
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -424,7 +425,7 @@ def test_frozen_500_manifest_checked_before_network(
 
     source, names, published = _batch_inputs(tmp_path)
     template = json.loads(source.read_text())
-    cards = [
+    cards: list[dict[str, Any]] = [
         dict(
             template,
             id=f"00000000-0000-4000-8000-{i:012d}",
