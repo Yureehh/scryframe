@@ -60,7 +60,7 @@ Install: https://chromewebstore.google.com/detail/scryframe/mlmogdcgfhbhanmnhimo
 Include Scryframe version, browser/OS, selected format, the action and what happened.
 Public video URLs and screenshots are optional; never send private browsing data.
 
-[GitHub Issues](https://github.com/Yureehh/oracle_suite/issues), or
+[GitHub Issues](https://github.com/Yureehh/scryframe/issues), or
 **yureefabbri@gmail.com** for private support and rights requests.
 Optional support: [Ko-fi / Yureeh](https://ko-fi.com/yureeh); all features remain free.
 

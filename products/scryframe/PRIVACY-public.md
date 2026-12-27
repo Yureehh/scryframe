@@ -1,7 +1,7 @@
 # Scryframe privacy policy
 
-Last updated: 16 November 2026. Applies to the Scryframe 1.0.x Chromium releases.
-The 1.0.2 update retains the same capture, storage, permissions and network behavior.
+Last updated: 27 December 2026. Applies to the Scryframe 1.0.x and 1.1.x Chromium releases.
+The 1.1.0 update retains the same capture, storage, permissions and network behavior.
 
 ## Recognition and capture
 
@@ -11,8 +11,11 @@ other visible content in that tab, such as chat. Scryframe does not record or
 upload gameplay frames, capture audio, or send browsing URLs to its developer.
 It has no telemetry, advertising tracking or required account.
 
-Pause suspends recognition but keeps the capture stream active. Stop ends the
-capture session. Closing the preview panel or navigating away ends the session.
+Pause suspends recognition but keeps the capture stream active. Stop, in the
+panel or in the toolbar popup, ends the capture session. Closing the preview panel,
+closing the tab or loading a different page also ends it. From 1.1.0, moving
+between videos inside the same site without a page load keeps the session on
+until you stop it.
 
 ## Card images and local settings
 
@@ -43,8 +46,9 @@ their own privacy practices independently of Scryframe.
 
 ## Optional financial support
 
-The “Support development” link opens Yureeh / Strixia’s Ko-fi page only when you
-choose to click it. No Ko-fi scripts, widgets, tracking pixels or payment forms
+The “Buy me a coffee” link opens Yureeh / Strixia’s Ko-fi page only when you
+choose to click it. The panel's other links (the card's Scryfall page, the credits
+file and an Untapped.gg guide for MTG Arena) likewise open only when clicked. No Ko-fi scripts, widgets, tracking pixels or payment forms
 are embedded in Scryframe. The extension does not receive payment details or
 supporter identities, and contributions do not unlock features. Ko-fi and your
 chosen payment provider handle their own pages and transactions under their

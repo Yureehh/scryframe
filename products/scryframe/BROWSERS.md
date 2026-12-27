@@ -32,7 +32,7 @@ Checked 12 November 2026. No instructions require disabling signature checks or 
 
 ## Report a browser problem
 
-Use [GitHub Issues](https://github.com/Yureehh/oracle_suite/issues) or
+Use [GitHub Issues](https://github.com/Yureehh/scryframe/issues) or
 email **yureefabbri@gmail.com**. Include browser/OS versions, Scryframe version,
 selected format and the action that failed. Screenshots and public video links
 are optional; do not share private browsing data. A failed preview does not by

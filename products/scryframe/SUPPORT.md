@@ -91,7 +91,7 @@ Nessuna promessa di accuratezza universale o sicurezza assoluta.
 
 ## Segnalare un problema
 
-[GitHub Issues](https://github.com/Yureehh/oracle_suite/issues) è pubblico: usare il
+[GitHub Issues](https://github.com/Yureehh/scryframe/issues) è pubblico: usare il
 template Scryframe, indicando build, browser/versione, OS, formato, passi,
 risultato atteso e osservato. Evitare dati personali, URL privati e diagnostica
 sensibile; screenshot e link sono facoltativi. Non allegare pesi, banchi o video.
