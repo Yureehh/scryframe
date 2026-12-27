@@ -7,10 +7,12 @@ import {createHash} from 'node:crypto';
 import {isRuntimeConfig,assetNames,assetByteLimits} from './dist/runtime-protocol.js';
 import {formats} from './dist/popup-protocol.js';
 import {sharePackage} from './shared-package.mjs';
+import {sourceStamp} from './source-stamp.mjs';
 const pin='b6ab0dbe8d22d3a4d7ec06e4b4957ed94d1353bc';
 const [sourceArg,assetsArg,outputArg,mode]=process.argv.slice(2);
 if(!sourceArg || !assetsArg || !outputArg || (mode!==undefined && mode!=='--formats' && mode!=='--firefox') || process.argv.length!==(mode?6:5))throw new Error('Usage: node build-private.mjs UPSTREAM ARTIFACTS NEW_EXTERNAL_OUTPUT [--formats|--firefox]');
 const firefox=mode==='--firefox';
+if(JSON.parse(await readFile('dist/build-stamp.json','utf8').catch(()=>'{}')).source!==await sourceStamp())throw new Error('dist is missing or stale: run npm run build (or npm run build:store) first');
 const upstream=await realpath(sourceArg),assets=await realpath(assetsArg),repo=await realpath('../..');
 const output=join(await realpath(resolve(outputArg,'..')),basename(resolve(outputArg)));
 function inside(root,path){const rel=relative(root,path);return !rel || (!isAbsolute(rel) && rel!=='..' && !rel.startsWith('..'+sep));}
@@ -90,7 +92,6 @@ for(const variant of variants){
 await writeFile(join(output,'runtime-config.js'),`export const runtimeConfig=${JSON.stringify(config)};\nexport const runtimeFormats=${JSON.stringify(runtimeFormats??{modern:config})};\n`);
 const manifest=JSON.parse(await readFile(join(output,'manifest.json')));
 manifest.name='Scryframe';
-manifest.version='1.0.3';
 if(mode){manifest.action.default_popup='popup.html';manifest.action.default_title='Open Scryframe';}
 manifest.description='Recognize Magic cards in gameplay videos locally. Card previews load from Scryfall.';
 manifest.content_security_policy.extension_pages="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src 'self' blob:; object-src 'none'; connect-src 'self' https://cards.scryfall.io; frame-src 'none'; base-uri 'none'; form-action 'none'";

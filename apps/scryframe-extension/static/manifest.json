@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Scryframe \u2014 capture proof",
-  "version": "0.1.0",
+  "name": "Scryframe (capture only)",
+  "version": "0.0.0",
   "description": "Local video-only capture and hover-coordinate proof. No card recognition yet.",
   "minimum_chrome_version": "142",
   "permissions": [
