@@ -1,0 +1,24 @@
+# Python and tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+# Secrets
+.env
+.env.*
+!.env.example
+# Editor and OS state
+.idea/
+.vscode/
+.DS_Store
+# Generated storage: keep fixtures and source outside these root directories
+/storage/
+/tmp/
+# Frontend
+node_modules/
+*.tsbuildinfo
