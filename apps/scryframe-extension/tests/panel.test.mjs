@@ -19,7 +19,7 @@ async function fixture(loader=async()=>{throw new Error('not requested');}) {
   const context={runtimeFormats:{modern:{releaseId:"1111111111111111"},standard:{releaseId:"2222222222222222"},pioneer:{releaseId:"3333333333333333"},vintage:{releaseId:"4444444444444444"},duel:{releaseId:"5555555555555555"}},panelState,URL:{createObjectURL:()=> 'blob:owned',revokeObjectURL:url=>revoked.push(url)},AbortController,setTimeout,clearTimeout,loadCardImage:loader,document:{body:{dataset:{}},querySelector:id=>{
     if(!elements.has(id)) elements.set(id,{textContent:'',hidden:['#preview','#card-image','#card-link','#load-image','#pause'].includes(id),disabled:false,decode:async()=>{},naturalWidth:640,naturalHeight:890,contains:()=>false,focus(){this.focused=true;},setAttribute(name,value){this[name]=value;},removeAttribute(name){delete this[name];},addEventListener:(type,fn)=>elements.get(id)[type]=fn});
     return elements.get(id);
-  }},chrome:{runtime:{connect:options=>{context.portName=options.name;return {postMessage:message=>{context.portMessage=message;},onDisconnect:{addListener:fn=>{context.portDisconnect=fn;}},disconnect:()=>{context.portDisconnected=true;context.portDisconnect?.();}};},sendMessage:m=>new Promise((resolve,reject)=>replies.push({m,resolve,reject}))},windows:{getCurrent:async()=>({id:7})},sidePanel:{close:async options=>{context.closed=options;}}},
+  }},chrome:{runtime:{connect:options=>{context.portName=options.name;return {postMessage:message=>{context.portMessage=message;},onMessage:{addListener:fn=>{context.portPush=fn;}},onDisconnect:{addListener:fn=>{context.portDisconnect=fn;}},disconnect:()=>{context.portDisconnected=true;context.portDisconnect?.();}};},sendMessage:m=>new Promise((resolve,reject)=>replies.push({m,resolve,reject}))},windows:{getCurrent:async()=>({id:7})},sidePanel:{close:async options=>{context.closed=options;}}},
   setInterval:(fn,ms)=>{context.pollMs=ms;poll=fn;return 1;},clearInterval:()=>{},window:{addEventListener:(name,fn)=>events[name]=fn}};
   vm.runInNewContext(source,context);
   replies.shift().resolve(ready);await drain();
@@ -433,6 +433,8 @@ test('Duel Commander restricted status describes the commander role, not a one-c
 test('preview attests its own window and pagehide disconnects its capture owner',async()=>{
  const f=await fixture();
  assert.equal(f.context.portName,'scryframe-preview');assert.equal(f.context.portMessage.windowId,7);
+ const before=f.replies.filter(value=>value.m.type==='panel-read').length;f.context.portPush({type:'changed'});
+ assert.equal(f.replies.filter(value=>value.m.type==='panel-read').length,before+1,'a push from the background reads the state at once');
  f.events.pagehide();assert.equal(f.context.portDisconnected,true);
  const request=f.replies.find(value=>value.m.type==='panel-stop');
  assert.equal(request.m.session,'session-1');request.resolve(stopped);await drain();

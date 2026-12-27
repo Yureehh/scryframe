@@ -248,6 +248,7 @@ void chrome.windows.getCurrent().then(current=>{
     // Fail closed if the background connection disappears while this preview is active.
     if(session)void chrome.runtime.sendMessage({target:'background',type:'panel-stop',session}).catch(()=>{});
   });
+  port.onMessage.addListener(()=>void refresh());
   port.postMessage({windowId:current.id});
 }).catch(()=>{});
 void refresh();

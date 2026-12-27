@@ -451,6 +451,8 @@ chrome.runtime.onMessage.addListener((message:unknown, sender, reply) => {
         const input=frame??tabFrame;
         if(!input){unavailableDirect=directKey;if(outlineSession===m.session){await sourceFailed(latest);return;}}
         await offscreen({type:'video-frame',session:m.session,documentId:sender.documentId,sequence:m.sequence,geometryGeneration:m.geometryGeneration,sample:m.sample,frame:input});
+        // Tell open panels at once; their own polling stays as the fallback.
+        for(const port of previewPorts.values())try{port.postMessage({type:'changed'});}catch{/* a closing panel */}
         const analyzed=await readStatus();
         if(analyzed.outlineFault)await clearOutlines(analyzed);else await publishOutlines(analyzed);
       }catch{
