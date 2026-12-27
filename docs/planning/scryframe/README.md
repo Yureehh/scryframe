@@ -1,3 +1,14 @@
+[Pulizia della ricerca e archivio minimo — 19 novembre](../../audits/scryframe-retained-minimum-20261119.md):
+build quotidiana, aggiornamenti, demo e dati unici conservati; vecchi ambienti e copie ritirati.
+
+[Audit del codice e pulizia SSD — 18 novembre](../../audits/scryframe-deep-audit-20261118.md):
+contorni, metadati compressi, verifiche e [inventario spazio](../../audits/scryframe-storage-20261118.md).
+
+[Chiusura delle consegne e scheda Google — 18 novembre](store-refresh-20261118.md):
+060/114/149 accettate, 93 Done. Restano distribuzione 132 sospesa e manutenzione 123.
+Metadati e nuove immagini inviati a Google, Pending review; pacchetto 1.0.2 invariato.
+Trailer [pubblicato Non in elenco](https://youtu.be/RHq_BEUeHAw) e incluso nel nuovo invio Google. Stato canonico sulla [board](kanban.md).
+
 [Chiusure funzionali e priorità del 17 novembre](roadmap.md): perimetri accettati nelle schede; store aggiuntivi sospesi nella [board](kanban.md).
 
 [Consegna e pubblicazione della 1.0.2 — verificata il 17 novembre](followup-20261116.md).
@@ -18,7 +29,7 @@ product_contract_source: ce-plan-bootstrap
 execution: code
 ---
 
-Current entry point (2026-11-13):
+Historical entry point (2026-11-13):
 [Refresh di tutte le dieci pool, 1.0.1 pubblicata, cataloghi e verifiche](release-finalization-20261112.md),
 [audit del repository e dei limiti runtime](../../audits/scryframe-release-20261112.md),
 [esperimento geometrico](geometric-release-review-20261112.md),

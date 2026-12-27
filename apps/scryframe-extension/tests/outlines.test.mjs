@@ -50,3 +50,18 @@ test('outline reliability uses detector score independently of accepted identity
  assert.deepEqual(detectionOutlines([{...face(box,.4),face:{accepted:true,kept:true,cardId:'known'}}],640,360),[]);
  for(const score of [undefined,NaN,-1,1.1])assert.throws(()=>detectionOutlines([{...face(box),score}],640,360));
 });
+
+test('pointer motion within one surface avoids style writes and still clears an ambiguous highlight',()=>{
+ const {view,nodes,packet}=viewFixture();
+ try{
+  view.draw(packet,{clientX:70,clientY:50});
+  let writes=0;
+  for(const mark of nodes[0].children)mark.style=new Proxy(mark.style,{set(target,key,value){writes++;target[key]=value;return true;}});
+  for(let x=71;x<100;x++)view.highlight({clientX:x,clientY:50});
+  assert.equal(writes,0);
+  view.highlight({clientX:200,clientY:50});
+  assert.ok(nodes[0].children.every(mark=>mark.style.border.startsWith('1px')));
+  assert.equal(writes,2);
+  view.highlight(null);assert.equal(writes,2);
+ }finally{view.clear();delete globalThis.document;}
+});

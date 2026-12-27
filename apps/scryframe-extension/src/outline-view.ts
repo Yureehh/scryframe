@@ -2,12 +2,17 @@ import {outlinePacket,projectOutlines,type OutlinePacket} from './outlines.js';
 export class OutlineView {
   private host:HTMLDivElement|null=null;
   private timer:ReturnType<typeof setTimeout>|undefined;
-  private marks:{element:HTMLDivElement;left:number;top:number;width:number;height:number}[]=[];
+  private marks:{element:HTMLDivElement;left:number;top:number;width:number;height:number;selected?:boolean}[]=[];
   constructor(private readonly video:()=>HTMLVideoElement|null){}
   clear(){clearTimeout(this.timer);this.host?.remove();this.host=null;this.marks=[];}
   highlight(pointer:{clientX:number;clientY:number}|null){
     const hits=pointer?this.marks.filter(m=>pointer.clientX>=m.left && pointer.clientX<m.left+m.width && pointer.clientY>=m.top && pointer.clientY<m.top+m.height):[];
-    for(const mark of this.marks){const selected=hits.length===1 && hits[0]===mark;mark.element.style.border=selected?'2px solid rgba(245,248,255,.9)':'1px solid rgba(180,211,213,.62)';mark.element.style.boxShadow=selected?'0 0 0 1px rgba(0,0,0,.45)':'none';}
+    for(const mark of this.marks){
+      const selected=hits.length===1 && hits[0]===mark;
+      if(mark.selected===selected)continue;
+      mark.selected=selected;
+      mark.element.style.border=selected?'2px solid rgba(245,248,255,.9)':'1px solid rgba(180,211,213,.62)';mark.element.style.boxShadow=selected?'0 0 0 1px rgba(0,0,0,.45)':'none';
+    }
   }
   draw(value:unknown,pointer:{clientX:number;clientY:number}|null):boolean{
     this.clear();

@@ -157,10 +157,14 @@ class _Client:
         raise CatalogError("request attempt budget exhausted")
 
 
-def _hash(path: Path) -> str:
+def _hash(path: Path, *, compressed: bool = False, maximum: int | None = None) -> str:
     digest = hashlib.sha256()
-    with path.open("rb") as source:
+    size = 0
+    with gzip.open(path, "rb") if compressed else path.open("rb") as source:
         for chunk in iter(lambda: source.read(65536), b""):
+            size += len(chunk)
+            if maximum is not None and size > maximum:
+                raise CatalogError("cached snapshot exceeds current budget")
             digest.update(chunk)
     return digest.hexdigest()
 
@@ -239,9 +243,13 @@ def acquire_snapshot(
             ("source.jsonl", "expanded_sha256"),
         ):
             bound = limits.compressed if name.endswith(".gz") else limits.expanded
-            if (cache / name).stat().st_size > bound:
+            path = cache / name
+            archived = name == "source.jsonl" and not path.exists()
+            if archived:
+                path = cache / "source.jsonl.gz"
+            if not archived and path.stat().st_size > bound:
                 raise CatalogError("cached snapshot exceeds current budget")
-            if _hash(cache / name) != previous.get(field):
+            if _hash(path, compressed=archived, maximum=bound) != previous.get(field):
                 raise CatalogError("cached snapshot hash mismatch")
     stage = Path(tempfile.mkdtemp(prefix=".scf-bulk-", dir=output.parent))
     published = False

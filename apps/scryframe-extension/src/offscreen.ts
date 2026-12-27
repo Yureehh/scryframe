@@ -5,7 +5,7 @@ import {formatRuntime} from './format-runtime.js';
 import {RuntimeHost} from "./runtime-host.js";
 import {runtimeConfig} from "./runtime-config.js";
 import {isSample, mapPointer} from "./geometry.js";
-import type {VideoSourceFrame} from './video-source.js';
+import {decodeVideoPng,type VideoSourceFrame} from './video-source.js';
 import {isFirefoxBuild} from './browser-platform.js';
 import type {TabSourceFrame} from './firefox-tab-source.js';
 
@@ -55,7 +55,7 @@ async function recognize(sample:PointerSample,direct?:VideoSourceFrame|TabSource
   try {
     if(recognition.kind==='idle'){recognition={kind:'processing',card:null};expires=started+MAX_RESULT_AGE_MS;}
     if(direct){
-      const bytes=Uint8Array.from(atob(direct.png.slice(22)),c=>c.charCodeAt(0));
+      const bytes=decodeVideoPng(direct.png);
       bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
       if(bitmap.width!==direct.width || bitmap.height!==direct.height)throw new Error('Decoded source dimensions differ');
       snapshot=new VideoFrame(bitmap,{timestamp:0});

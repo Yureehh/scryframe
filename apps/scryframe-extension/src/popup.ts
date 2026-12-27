@@ -1,10 +1,8 @@
 import {isFormat,popupTicket,type PopupTicket} from './popup-protocol.js';
-import {runtimeCatalogDate} from './runtime-config.js';
 import {openPreview} from './browser-platform.js';
 const select=document.querySelector<HTMLSelectElement>('#format')!;
 const start=document.querySelector<HTMLButtonElement>('#start')!;
 const message=document.querySelector<HTMLElement>('#message')!;
-if(runtimeCatalogDate)document.querySelector<HTMLElement>('#catalog-info')!.textContent=`Card library · ${new Intl.DateTimeFormat('en',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(runtimeCatalogDate))}`;
 let ticket:PopupTicket|null=null;
 let bound:PopupTicket|null=null,starting=false,hidden=false;
 let refresh:ReturnType<typeof setTimeout>|undefined;

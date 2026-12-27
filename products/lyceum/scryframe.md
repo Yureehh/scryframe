@@ -15,11 +15,17 @@ private frames, model banks or local filesystem paths to a public service.
 | Was the geometry decision revisited? | [Frozen negative-query experiment](../../docs/planning/scryframe/geometric-release-review-20261112.md) | Correlated development queries are not an independent release-accuracy estimate; geometry remains outside the shipped runtime. |
 | Was fine-tuning promoted? | [Owner's v1 baseline decision](../../docs/planning/scryframe/owner-review-v1-focus-20261025.md) | Completing a training experiment does not mean its weights replaced the original models. Further training is not currently scheduled. |
 | What is validated for release? | [Functional first-beta gate](../../docs/planning/scryframe/release-functional-gate-20261102.md), [browser matrix](../scryframe/BROWSERS.md) | No public accuracy percentage, universal browser support or guarantee of complete recognition. |
+| What costs were measured after release? | [17 November capture and lossless-decode comparison](../../docs/planning/scryframe/final-static-demo-performance-20261117.md): actual Chrome tabCapture/offscreen versus direct video, plus byte-identical PNG decoding | Fixture timings are not hover-to-image guarantees, Brave/Windows measurements or accuracy. |
+| Did always comparing four orientations help? | Same report: 44 development points per arm, no outcome changes and higher median latency; experiment rejected | Existing unknowns and disputed labels remain; predictions do not become ground truth. |
 
 The [product](../scryframe/README.md), [privacy policy](../scryframe/PRIVACY-public.md)
 and [public release](https://chromewebstore.google.com/detail/scryframe/mlmogdcgfhbhanmnhimogapcipponohj)
 are the viewer entry points. The extension performs recognition without Strixia
 or Lyceum being reachable; these pages add explanation, not runtime dependencies.
+
+The [local static product page](../../apps/web/projects/scryframe/README.md)
+consumes these links and the two architecture diagrams. It is not deployed and
+does not implement a shared Strixia router or Lyceum dashboard.
 
 Future visual consumers should link the producer's configuration and source/model/
 catalog/bank hashes, distinguish development from independent evaluation, and show

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read Magic cards while you watch. Scryframe recognizes cards locally in supported tabletop, MTGO and Endstep videos and streams.">
+  <meta name="color-scheme" content="light dark">
+  <title>Scryframe — Strixia</title>
+  <link rel="icon" href="../../../scryframe-extension/static/icons/icon-32.png">
+  <link rel="stylesheet" href="../../../scryframe-extension/static/fonts.css">
+  <link rel="stylesheet" href="scryframe.css?v=2">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header><a class="wordmark" href="../../../../README.md">Strixia <span>/ Scryframe</span></a><a href="#how">How it works</a></header>
+  <main id="main">
+    <section class="hero" aria-labelledby="title">
+      <img class="logo" src="../../../scryframe-extension/static/icons/icon-128.png" width="80" height="80" alt="">
+      <p class="eyebrow">Magic: The Gathering</p>
+      <h1 id="title">Read the cards<br>while you watch.</h1>
+      <p class="intro">Hover a card. Read it beside the video.</p>
+      <p class="description">A free browser extension for tabletop broadcasts, MTGO and Endstep videos. Recognition runs on your device; full-card previews come from Scryfall.</p>
+      <a class="button" href="https://chromewebstore.google.com/detail/scryframe/mlmogdcgfhbhanmnhimogapcipponohj">Get Scryframe <span aria-hidden="true">↗</span></a>
+      <p class="small">Public beta · 1.0.2 · Chrome and Brave</p>
+    </section>
+    <section aria-labelledby="demo-title">
+      <p class="eyebrow">10-second demo</p><h2 id="demo-title">See Scryframe in action.</h2>
+      <video id="demo" controls muted loop playsinline preload="metadata" poster="demo-poster.jpg?v=flow1" hidden aria-label="Ten-second edited demonstration: looping video, activation, Pauper selection, Start, hover and card preview"></video>
+      <p id="demo-fallback">The preview is unavailable. You can <a href="https://www.youtube.com/watch?v=EuZlxIa26AI&amp;t=23460s">watch the tournament example</a>.</p>
+      <p class="small"><a href="https://www.youtube.com/watch?v=EuZlxIa26AI&amp;t=23460s">Paupergeddon Spring 2026</a>. 10-second edited demo: looping tournament footage with real popup and sidebar captures. Cursor movement is illustrated; this is not a continuous screen recording or speed test.</p>
+    </section>
+    <section id="how" aria-labelledby="how-title">
+      <p class="eyebrow">Getting started</p><h2 id="how-title">Choose a format. Start. Hover.</h2>
+      <ol class="steps">
+        <li><span class="number">01</span><h3>Pick your format</h3><p>Choose the right card pool, then start Scryframe on the video tab.</p></li>
+        <li><span class="number">02</span><h3>Hover a visible card</h3><p>When Scryframe identifies it, the full card appears beside the video.</p></li>
+        <li><span class="number">03</span><h3>Pin a preview</h3><p>Pin a preview, open Scryfall, pause recognition or stop the session.</p></li>
+      </ol>
+      <p class="note">MTG Arena is outside Scryframe’s scope. For Arena streams, try the broadcaster-enabled <a href="https://articles.mtga.untapped.gg/set-up-untappedgg-twitch-extension-for-mtg-arena-marvel-snap/">Untapped.gg overlay</a>. No affiliation is implied.</p>
+    </section>
+    <section aria-labelledby="inside-title">
+      <p class="eyebrow">How recognition works</p><h2 id="inside-title">From video frame to card.</h2>
+      <p>One model finds possible cards. A second converts the selected crop into numbers, which Scryframe compares with references from the chosen format. Uncertain matches stay unidentified. An outline marks a detection, not a confirmed card name.</p>
+      <div class="diagrams">
+        <figure><a href="../../../../docs/architecture/scryframe/user-experience-light.svg" aria-label="Open the user experience diagram">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="../../../../docs/architecture/scryframe/user-experience-dark.svg"><img loading="lazy" src="../../../../docs/architecture/scryframe/user-experience-light.svg" alt="User flow: select format, start, hover, preview or unknown, use controls, then stop."></picture>
+        </a><figcaption>The viewing experience · <a href="../../../../docs/architecture/scryframe/user-experience.drawio">Editable diagram</a></figcaption></figure>
+        <figure><a href="../../../../docs/architecture/scryframe/recognition-flow-light.svg" aria-label="Open the internal recognition diagram">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="../../../../docs/architecture/scryframe/recognition-flow-dark.svg"><img loading="lazy" src="../../../../docs/architecture/scryframe/recognition-flow-light.svg" alt="Internal flow: activation, local capture and geometry, worker detection, crop embedding, bank matching and sidebar; only accepted card-image requests reach Scryfall."></picture>
+        </a><figcaption>Behind the scenes · <a href="../../../../docs/architecture/scryframe/recognition-flow.drawio">Editable diagram</a></figcaption></figure>
+      </div>
+      <p class="small">Diagrams describe the 1.0.1 baseline. Version 1.0.2 adds bounded tilted-card recovery; <a href="../../../../docs/architecture/scryframe/README.md">read the complete flow</a>.</p>
+    </section>
+    <section class="evidence" aria-labelledby="evidence-title">
+      <div><p class="eyebrow">Models &amp; credits</p><h2 id="evidence-title">Built on CardVision.</h2><p>Original YOLOX-Nano detection and MobileNetV3-Small recognition models by Raymond Yang / JuicyKaraageTCG. Browser implementation informed by Kenbunshoku.</p><p>Ten format catalogs with English reference images. Small, obscured, overlapping or unfamiliar appearances may be missed. Support depends on the page and player; protected surfaces may be unavailable.</p></div>
+      <div class="links"><a href="../../../../products/lyceum/scryframe.md">Research evidence in Lyceum ↗</a><a href="../../../../products/scryframe/BROWSERS.md">Browser checks and limitations ↗</a><a href="../../../../products/scryframe/LICENSES.md">Credits, licenses and provenance ↗</a><a href="../../../../products/scryframe/SUPPORT.md">Installation and support ↗</a></div>
+    </section>
+  </main>
+  <footer>
+    <p>No account is needed. Gameplay frames stay on your device, and Scryframe has no telemetry. Scryfall receives your IP address and the requested card when a preview loads. <a href="../../../../products/scryframe/PRIVACY-public.md">Privacy</a></p>
+    <div class="footer-links"><a href="https://ko-fi.com/yureeh"><span aria-hidden="true">☕</span> Support development</a><a href="mailto:yureefabbri@gmail.com">Contact</a><a href="https://github.com/Yureehh/oracle_suite/issues">Report an issue</a></div>
+    <p class="small">Scryframe is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
+    <p class="small">Independent of Scryfall and the upstream authors. Optional contributions unlock no features.</p>
+  </footer>
+  <script src="demo.js?v=7" defer></script>
+</body>
+</html>

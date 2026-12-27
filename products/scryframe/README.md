@@ -54,6 +54,7 @@ Contributions are optional. All Scryframe features remain free, with no paid per
 The external payment page is opened only when you follow the link.
 
 [Come funziona: esperienza utente e flusso interno](../../docs/architecture/scryframe/README.md) ·
+[Pagina statica locale per Strixia](../../apps/web/projects/scryframe/README.md) ·
 [Recap e richieste ancora aperte](../../docs/planning/scryframe/recap-20261113.md)
 
 ## Recognition technology
@@ -92,7 +93,7 @@ recognition works; icon provenance remains recorded in the rights inventory.
   banks and catalog generations must remain compatible.
 - The catalog uses English visual references. Other languages have no recognition
   guarantee. Split/Adventure cards retain one full image; supported double-faced
-  cards offer a face switch. Monthly/manual new-set refresh is a maintainer
+  cards offer a face switch. Weekly/manual new-set refresh is a maintainer
   pipeline delivered in reviewed releases.
 - No account, telemetry, cloud inference or gameplay upload. Accepted previews
   fetch images from Scryfall. No AI badge is required in the ordinary interface;

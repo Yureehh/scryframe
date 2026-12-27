@@ -75,7 +75,6 @@ const catalogDates=mode?await Promise.all(variants.map(async v=>{
  return date;
 })):[];
 if(new Set(catalogDates).size>1)throw new Error('Format family must share a catalog snapshot');
-const runtimeCatalogDate=catalogDates[0]??null;
 await mkdir(output);
 try{
 await mkdir(join(output,'assets'));await mkdir(join(output,'legal'));
@@ -88,10 +87,10 @@ for(const variant of variants){
  await mkdir(join(output,variant.assetRoot),{recursive:true});
  for(const [name,bytes] of variant.data)await writeFile(join(output,variant.assetRoot,name),bytes,{flag:'wx'});
 }
-await writeFile(join(output,'runtime-config.js'),`export const runtimeConfig=${JSON.stringify(config)};\nexport const runtimeCatalogDate=${JSON.stringify(runtimeCatalogDate)};\nexport const runtimeFormats=${JSON.stringify(runtimeFormats??{modern:config})};\n`);
+await writeFile(join(output,'runtime-config.js'),`export const runtimeConfig=${JSON.stringify(config)};\nexport const runtimeFormats=${JSON.stringify(runtimeFormats??{modern:config})};\n`);
 const manifest=JSON.parse(await readFile(join(output,'manifest.json')));
 manifest.name='Scryframe';
-manifest.version='1.0.2';
+manifest.version='1.0.3';
 if(mode){manifest.action.default_popup='popup.html';manifest.action.default_title='Open Scryframe';}
 manifest.description='Recognize Magic cards in gameplay videos locally. Card previews load from Scryfall.';
 manifest.content_security_policy.extension_pages="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src 'self' blob:; object-src 'none'; connect-src 'self' https://cards.scryfall.io; frame-src 'none'; base-uri 'none'; form-action 'none'";

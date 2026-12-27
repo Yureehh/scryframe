@@ -1,12 +1,49 @@
 # Refresh del catalogo — SCF-078
 
+## Aggiornamento dopo un nuovo set — proposta del 23 novembre 2026
+
+Il controllo settimanale prepara metadati per un inventario; non aggiorna
+automaticamente i dieci banchi distribuiti. La rimozione della data dal popup non
+cambia questo comportamento. Nessuna nuova schedulazione o acquisizione viene
+avviata dalla presente proposta.
+
+Frequenza scelta dal proprietario: controllo ogni sette giorni, più avvio
+manuale per i nuovi set. Il coordinamento completo resta proposto. Un cambio
+di timestamp del bulk, da solo, non giustifica una release dell'estensione.
+Accorpare cambiamenti dello stesso set e impedire job sovrapposti.
+
+1. Acquisire uno snapshot metadati entro budget approvato e calcolare il delta
+   per tutti e dieci i formati, conservando stampe, facce e legalità.
+2. Riutilizzare riferimenti immutati; acquisire soltanto immagini nuove o
+   modificate, con tetti finiti approvati. Se il delta supera il budget, fermare
+   la preparazione e conservare la release precedente.
+3. Generare solo i vettori mancanti con il riconoscitore fissato, ricomporre e
+   verificare banchi/cataloghi compatibili. Eliminare artwork dopo la verifica.
+4. Eseguire regressioni, build riproducibile e verifica di avvio/anteprima/Stop.
+   Conservare pacchetto precedente e istruzioni di rollback.
+5. Preparare ZIP con versione incrementata e descrizione store con la data dello
+   snapshot effettivamente distribuito. Approvazione del pacchetto prima
+   dell'invio pubblico; in seguito Google revisiona e distribuisce l'update.
+
+L'eventuale automazione di upload tramite API richiede credenziali publisher e
+una decisione separata sui gate; non estrarle dai profili browser. Un job locale
+richiede che il Mac sia acceso. L'alternativa è un runner CI con storage e segreti
+configurati, non un nuovo backend richiesto agli utenti. Nessun download del bulk
+o aggiornamento silenzioso dei banchi viene introdotto nel browser.
+
+Il controllo già installato e descritto sotto verifica la scadenza di sette giorni:
+non dichiararlo automaticamente completo finché il coordinatore proposto
+non è implementato e verificato. Il passaggio a un nuovo set può richiedere tempo
+per metadati e immagini disponibili; l'uscita commerciale non garantisce che
+tutti i riferimenti siano immediatamente pronti.
+
 Comando del manutentore locale: nessun bulk viene scaricato dal browser, nessun
 servizio o job Codex viene creato. Invocare all'avvio del workflow di manutenzione:
-controlla una scadenza di 30 giorni dall'ultima verifica riuscita; se il Mac era
+controlla una scadenza di sette giorni dall'ultima verifica riuscita; se il Mac era
 spento, una singola esecuzione recupera il controllo, senza accodare mesi arretrati.
 Sul Mac del proprietario è configurato il LaunchAgent locale
 `com.strixia.scryframe.catalog-refresh`: controlla ogni 86.400 secondi e al caricamento.
-Il coordinatore effettua richieste solo se sono trascorsi 30 giorni. Il job non
+Il coordinatore effettua richieste solo se sono trascorsi sette giorni. Il job non
 accende il Mac e non esegue catch-up sovrapposti.
 
 Dalla root Strixia, per lo snapshot privato attuale:

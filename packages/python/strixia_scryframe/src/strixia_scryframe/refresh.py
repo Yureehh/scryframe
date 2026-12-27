@@ -1,7 +1,8 @@
-"""Maintainer-triggered monthly metadata refresh; bank promotion remains separate."""
+"""Maintainer-triggered weekly metadata refresh; bank promotion remains separate."""
 
 import argparse
 import fcntl
+import gzip
 import hashlib
 import os
 import shutil
@@ -11,7 +12,7 @@ from pathlib import Path
 
 from strixia_scryframe.bulk import acquire_snapshot
 from strixia_scryframe.catalog import CatalogError, Json, _json_bytes, _load, _object
-from strixia_scryframe.inventory import freeze_inventory
+from strixia_scryframe.inventory import INVENTORY_FORMATS, freeze_inventory
 
 
 def _read(path: Path) -> dict[str, Json]:
@@ -45,8 +46,18 @@ def _save(path: Path, value: dict[str, Json]) -> None:
         temporary.unlink(missing_ok=True)
 
 
-def _references(path: Path, source_hash: Json) -> dict[str, str]:
+def _references(path: Path, source_hash: Json) -> tuple[str, dict[str, str]]:
     manifest = _read(path / "manifest.json")
+    recipe = _object(manifest.get("recipe"), "inventory recipe")
+    if recipe.get("schema") == "scryframe-modern-inventory-v1":
+        format_name = "modern"
+    elif recipe.get("schema") == "scryframe-format-inventory-v1":
+        selected = recipe.get("format")
+        if not isinstance(selected, str) or selected not in INVENTORY_FORMATS:
+            raise CatalogError("unsupported inventory recipe format")
+        format_name = selected
+    else:
+        raise CatalogError("unsupported inventory recipe")
     if manifest.get("metadata_complete") is not True:
         raise CatalogError("incomplete catalog cannot be selected")
     if manifest.get("source_sha256") != source_hash:
@@ -54,7 +65,12 @@ def _references(path: Path, source_hash: Json) -> dict[str, str]:
     expected = _object(manifest.get("files"), "inventory files")
     identity_digest = hashlib.sha256()
     updates: dict[str, Json] = {}
-    with (path / "identities.jsonl").open("rb") as stream:
+    identities = path / "identities.jsonl"
+    with (
+        identities.open("rb")
+        if identities.exists()
+        else gzip.open(path / "identities.jsonl.gz", "rb") as stream
+    ):
         while line := stream.readline(16 * 1024 * 1024 + 1):
             if len(line) > 16 * 1024 * 1024:
                 raise CatalogError("identity exceeds line limit")
@@ -73,7 +89,12 @@ def _references(path: Path, source_hash: Json) -> dict[str, str]:
         raise CatalogError("identity hash mismatch")
     digest = hashlib.sha256()
     result: dict[str, str] = {}
-    with (path / "references.jsonl").open("rb") as stream:
+    references = path / "references.jsonl"
+    with (
+        references.open("rb")
+        if references.exists()
+        else gzip.open(path / "references.jsonl.gz", "rb") as stream
+    ):
         while line := stream.readline(1024 * 1024 + 1):
             if len(line) > 1024 * 1024:
                 raise CatalogError("reference exceeds line limit")
@@ -90,7 +111,7 @@ def _references(path: Path, source_hash: Json) -> dict[str, str]:
             ).hexdigest()
     if digest.hexdigest() != expected.get("references.jsonl"):
         raise CatalogError("reference hash mismatch")
-    return result
+    return format_name, result
 
 
 def refresh_catalog(
@@ -101,7 +122,7 @@ def refresh_catalog(
     manual: bool = False,
     now: datetime | None = None,
 ) -> dict[str, Json]:
-    """Check every 30 days or manually; retain immutable candidates and receipts.
+    """Check every seven days or manually; retain immutable candidates and receipts.
 
     Invoke from the maintainer's local workflow. This does not schedule a daemon,
     acquire artwork, or change the extension's active model/bank/catalog set.
@@ -130,13 +151,15 @@ def refresh_catalog(
             }
             _save(saved_path, saved)
         if not manual and current_time < _date(saved.get("last_success")) + timedelta(
-            days=30
+            days=7
         ):
             return {"status": "not_due", **saved}
         previous_cache = Path(str(saved["snapshot"]))
         previous_inventory = Path(str(saved["inventory"]))
         previous_metadata = _read(previous_cache / "snapshot.json")
-        old = _references(previous_inventory, previous_metadata.get("expanded_sha256"))
+        format_name, old = _references(
+            previous_inventory, previous_metadata.get("expanded_sha256")
+        )
         generations = state / "generations"
         checks = state / "checks"
         generations.mkdir(exist_ok=True)
@@ -164,8 +187,16 @@ def refresh_catalog(
                 "snapshot_metadata": metadata,
             }
             if not unchanged:
-                freeze_inventory(job / "snapshot" / "source.jsonl", job / "inventory")
-                new = _references(job / "inventory", metadata.get("expanded_sha256"))
+                freeze_inventory(
+                    job / "snapshot" / "source.jsonl",
+                    job / "inventory",
+                    format_name=format_name,
+                )
+                new_format, new = _references(
+                    job / "inventory", metadata.get("expanded_sha256")
+                )
+                if new_format != format_name:
+                    raise CatalogError("inventory recipe format changed during refresh")
                 added = sorted(new.keys() - old.keys())
                 removed = sorted(old.keys() - new.keys())
                 changed = sorted(

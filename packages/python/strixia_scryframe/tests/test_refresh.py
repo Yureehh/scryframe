@@ -1,4 +1,4 @@
-"""Monthly and manual maintenance never silently promotes a new recognition bank."""
+"""Weekly and manual maintenance never silently promotes a new recognition bank."""
 
 import gzip
 import hashlib
@@ -51,7 +51,7 @@ def fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
     return tmp_path / "maintenance", cache, inventory
 
 
-def test_monthly_boundary_manual_diff_and_idempotence(
+def test_weekly_boundary_manual_diff_and_idempotence(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state, cache, inventory = fixture(tmp_path)
@@ -64,27 +64,27 @@ def test_monthly_boundary_manual_diff_and_idempotence(
 
     monkeypatch.setattr(refresh, "acquire_snapshot", acquire)
     assert (
-        refresh.refresh_catalog(state, cache, inventory, now=DAY + timedelta(days=29))[
-            "status"
-        ]
+        refresh.refresh_catalog(
+            state, cache, inventory, now=DAY + timedelta(days=7, seconds=-1)
+        )["status"]
         == "not_due"
     )
     assert calls == []
     result = refresh.refresh_catalog(
-        state, cache, inventory, now=DAY + timedelta(days=30)
+        state, cache, inventory, now=DAY + timedelta(days=7)
     )
     assert result["status"] == "refreshed"
     assert result["counts"] == {"added": 1, "removed": 1, "changed": 1}
     assert result["bank_promotion_required"] is True
     assert (inventory / "manifest.json").exists()
     assert (
-        refresh.refresh_catalog(state, cache, inventory, now=DAY + timedelta(days=31))[
+        refresh.refresh_catalog(state, cache, inventory, now=DAY + timedelta(days=8))[
             "status"
         ]
         == "not_due"
     )
     manual = refresh.refresh_catalog(
-        state, cache, inventory, manual=True, now=DAY + timedelta(days=31)
+        state, cache, inventory, manual=True, now=DAY + timedelta(days=8)
     )
     assert manual["status"] == "unchanged"
     assert manual["bank_promotion_required"] is True
@@ -94,6 +94,34 @@ def test_monthly_boundary_manual_diff_and_idempotence(
     assert saved["inventory"] == result["inventory"]
     assert len(list((state / "checks").glob("*.json"))) == 2
     assert len(list((state / "generations").iterdir())) == 1
+
+
+@pytest.mark.parametrize("tampered", [False, True])
+def test_refresh_reads_sealed_archived_inventory_without_reexpanding_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tampered: bool
+) -> None:
+    state, cache, inventory = fixture(tmp_path)
+    for name in ("identities.jsonl", "references.jsonl"):
+        path = inventory / name
+        data = path.read_bytes()
+        if tampered and name == "identities.jsonl":
+            data = b" " + data
+        path.with_name(name + ".gz").write_bytes(gzip.compress(data, mtime=0))
+        path.unlink()
+
+    monkeypatch.setattr(
+        refresh,
+        "acquire_snapshot",
+        lambda output, **kwargs: snapshot(output, [card(1), card(3)]),
+    )
+    if tampered:
+        with pytest.raises(CatalogError, match="identity hash mismatch"):
+            refresh.refresh_catalog(state, cache, inventory, manual=True, now=DAY)
+    else:
+        result = refresh.refresh_catalog(state, cache, inventory, manual=True, now=DAY)
+        assert result["status"] == "unchanged"
+    assert not (inventory / "identities.jsonl").exists()
+    assert not (inventory / "references.jsonl").exists()
 
 
 def test_failure_preserves_last_success_and_another_trigger_cannot_overlap(
@@ -185,3 +213,56 @@ def test_image_update_with_unchanged_url_is_reported(
     result = refresh.refresh_catalog(state, cache, inventory, manual=True, now=DAY)
     assert result["counts"] == {"added": 0, "removed": 0, "changed": 1}
     assert result["bank_promotion_required"] is True
+
+
+def test_refresh_preserves_pauper_pool_instead_of_switching_to_modern(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def member(n: int, format_name: str) -> Json:
+        row = card(n)
+        assert isinstance(row, dict)
+        row["legalities"] = {format_name: "legal"}
+        return row
+
+    cache = tmp_path / "cache"
+    snapshot(cache, [member(1, "modern"), member(2, "pauper")])
+    inventory = tmp_path / "inventory"
+    freeze_inventory(cache / "source.jsonl", inventory, format_name="pauper")
+
+    def acquire(output: Path, **kwargs: object) -> dict[str, Json]:
+        return snapshot(
+            output, [member(1, "modern"), member(2, "pauper"), member(3, "pauper")]
+        )
+
+    monkeypatch.setattr(refresh, "acquire_snapshot", acquire)
+    result = refresh.refresh_catalog(
+        tmp_path / "state", cache, inventory, manual=True, now=DAY
+    )
+    assert result["counts"] == {"added": 1, "removed": 0, "changed": 0}
+    current = Path(str(result["inventory"]))
+    manifest = json.loads((current / "manifest.json").read_text())
+    assert manifest["recipe"]["format"] == "pauper"
+    assert {
+        json.loads(line)["name"]
+        for line in (current / "identities.jsonl").read_text().splitlines()
+    } == {"Fictional 2", "Fictional 3"}
+
+
+@pytest.mark.parametrize(
+    "recipe", [{}, {"schema": "future-recipe", "format": "pauper"}]
+)
+def test_refresh_rejects_unknown_recipe_before_acquisition(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, recipe: dict[str, str]
+) -> None:
+    state, cache, inventory = fixture(tmp_path)
+    manifest_path = inventory / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["recipe"] = recipe
+    manifest_path.write_text(json.dumps(manifest))
+
+    def acquire(output: Path, **kwargs: object) -> dict[str, Json]:
+        pytest.fail("unknown inventory recipe must not trigger acquisition")
+
+    monkeypatch.setattr(refresh, "acquire_snapshot", acquire)
+    with pytest.raises(CatalogError, match="recipe"):
+        refresh.refresh_catalog(state, cache, inventory, manual=True, now=DAY)

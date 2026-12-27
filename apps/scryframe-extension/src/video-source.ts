@@ -1,6 +1,13 @@
 import type {PointerSample} from './geometry.js';
 export type VideoSourceFrame={source:'video';png:string;width:number;height:number;videoTime:number;capturedAt:number};
 
+// The message envelope is validated before decoding; avoid an iterator callback per byte.
+export function decodeVideoPng(png:string):Uint8Array<ArrayBuffer> {
+  const raw=atob(png.slice(22)),bytes=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  return bytes;
+}
+
 // executeScript serializes this function: do not reference module values inside it.
 export function captureVideoSource(sample:PointerSample):VideoSourceFrame|null {
   let canvas:HTMLCanvasElement|undefined;

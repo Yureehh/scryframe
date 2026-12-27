@@ -8,7 +8,9 @@ boundaries remain in force. Keep increments small and tied to actual evidence.
 ## Product and evidence
 
 - Tabletop broadcasts, MTGO and Endstep are the focus. Arena and Safari are
-  excluded; Firefox distribution and the trailer are postponed. Do not restart
+  excluded; Firefox distribution is postponed. On 17 November the owner resumed
+  SCF-114/060/149, approved a dependency-free static product page and confirmed
+  public promotional permission for the supplied Paupergeddon video. Do not restart
   deferred browser profiling while the owner uses Brave. Consult the board before
   resuming any of these branches; an overarching goal does not erase a deferral.
 - Chrome/Brave are the released route. Keep browser/OS/build evidence separate;

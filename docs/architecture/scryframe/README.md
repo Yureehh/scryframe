@@ -4,6 +4,11 @@ Questa descrizione riguarda il pacchetto Chromium pubblicato il 13 novembre 2026
 non tutti i sorgenti sperimentali presenti nel working tree. Il [recap](../../planning/scryframe/recap-20261113.md)
 collega richieste, evidenze, accettazioni e lavoro residuo.
 
+Entrambi gli schemi sono incorporati nella
+[pagina statica locale Scryframe per Strixia](../../../apps/web/projects/scryframe/README.md),
+con anteprime light/dark e sorgenti modificabili. Questa presentazione non
+aggiunge dipendenze di runtime o una dashboard Lyceum.
+
 ## Esperienza utente
 
 <picture>

@@ -127,6 +127,30 @@ def test_complete_snapshot_and_conditional_verified_cache(
     assert all("Scryframe/" in request[1] for request in requests)
 
 
+@pytest.mark.parametrize("failure", [None, "hash", "budget"])
+def test_archived_cache_verifies_expanded_hash_and_bound_without_restoring_input(
+    endpoint: dict[str, object], tmp_path: Path, failure: str | None
+) -> None:
+    cache = tmp_path / "first"
+    acquire_snapshot(cache)
+    (cache / "source.jsonl").unlink()
+    if failure == "hash":
+        metadata = json.loads((cache / "snapshot.json").read_bytes())
+        metadata["expanded_sha256"] = "0" * 64
+        (cache / "snapshot.json").write_text(json.dumps(metadata))
+    limits = Limits(expanded=8) if failure == "budget" else Limits()
+    output = tmp_path / "second"
+    if failure:
+        with pytest.raises(CatalogError, match="hash mismatch|exceeds current budget"):
+            acquire_snapshot(output, cache=cache, limits=limits)
+        assert not output.exists()
+    else:
+        acquire_snapshot(output, cache=cache, limits=limits)
+        assert json.loads((output / "source.jsonl").read_bytes())["id"] == "fictional"
+    assert not (cache / "source.jsonl").exists()
+    assert len(cast(list[object], endpoint["requests"])) == 2
+
+
 @pytest.mark.parametrize("status", [429, 503])
 def test_retry_policy(endpoint: dict[str, object], tmp_path: Path, status: int) -> None:
     endpoint["status"] = [status, 200]

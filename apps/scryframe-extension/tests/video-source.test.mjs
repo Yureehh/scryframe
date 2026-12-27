@@ -1,13 +1,20 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
-import {captureVideoSource,videoSourceFrame} from '../dist/video-source.js';
+import {captureVideoSource,videoSourceFrame,decodeVideoPng} from '../dist/video-source.js';
 import {contentMessage,offscreenMessage} from '../dist/messages.js';
 function frame(width=640,height=360){
   const header=Buffer.alloc(33);Buffer.from([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82]).copy(header);header.writeUInt32BE(width,16);header.writeUInt32BE(height,20);
   return {source:'video',png:'data:image/png;base64,'+header.toString('base64'),width,height,videoTime:12,capturedAt:1000};
 }
 const sample={x:100,y:100,left:0,top:0,width:640,height:360,videoWidth:640,videoHeight:360,viewportWidth:1000,viewportHeight:700};
+test('video PNG decoding preserves every byte, padding and the maximum accepted image size',()=>{
+  for(const length of [33,256,257,258,8*1024*1024]){
+    const input=Buffer.alloc(length);for(let i=0;i<length;i++)input[i]=i%256;
+    assert.deepEqual(decodeVideoPng('data:image/png;base64,'+input.toString('base64')),new Uint8Array(input));
+  }
+  assert.throws(()=>decodeVideoPng('data:image/png;base64,!!!'));
+});
 test('PNG envelope rejects oversized, malformed, mismatched and privileged inputs before decode',()=>{
   const valid=frame();assert.equal(videoSourceFrame(valid),true);
   for(const change of [{source:'tab'},{width:641},{height:0},{width:1921},{capturedAt:NaN},{capturedAt:-1},{videoTime:Infinity},{png:valid.png+'!'},{png:'data:image/jpeg;base64,'+valid.png.slice(22)},{png:'data:image/png;base64,'+Buffer.alloc(33).toString('base64')},{png:'data:image/png;base64,'+'A'.repeat(12*1024*1024)},{png:'data:image/png;base64,'+'A'.repeat(11184820)},{url:'https://page.invalid'}])assert.equal(videoSourceFrame({...valid,...change}),false);

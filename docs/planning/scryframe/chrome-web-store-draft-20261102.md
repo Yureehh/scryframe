@@ -1,4 +1,57 @@
-# Chrome Web Store — bozza 1.0.0 del 2 novembre
+# Chrome Web Store — testo e cronologia della scheda
+
+## Modifica del 23 novembre 2026 — data fuori dal popup
+
+Il proprietario richiede di spostare la data del catalogo dal popup alla scheda
+store. Rimossi etichetta e codice di presentazione dal popup; conservati i
+controlli di provenienza e uniformità dello snapshot nel builder. La modifica
+del popup richiede una nuova versione del pacchetto; la 1.0.3 già pubblicata
+non viene modificata da un aggiornamento della sola descrizione.
+
+Riga inserita dopo il paragrafo dei formati, senza cambiare i testi storici:
+
+> Card catalog updated: November 12, 2026.
+
+Data verificata nei dieci `preparation.json` della generazione distribuita.
+Non sostituirla con la data di una semplice verifica dei metadati: deve descrivere
+il catalogo effettivamente incluso nella release. Descrizione salvata e inviata
+a Google il 23 novembre: osservato «Status: Pending review», con la nuova riga
+presente nel testo. Pubblicazione automatica selezionata. Nessun nuovo ZIP
+caricato: la rimozione del popup resta una modifica sorgente per il prossimo
+pacchetto, non una modifica della 1.0.3 installata. Build strict e 264 test
+estensione passati; `git diff --check` superato. Nessuna nuova prova nativa della
+sessione completa o aggiornamento dei banchi eseguito.
+
+## Aggiornamento corrente — 18 novembre 2026
+
+Il proprietario autorizza la rifinitura della scheda. Aggiornati testo, due immagini
+con UI reale e riquadri promozionali. Ricevuta di invio Google osservata; stato
+Pending review. Nessun nuovo ZIP o modifica della versione 1.0.2. Trailer in attesa
+della conferma del modulo YouTube, non caricato. [Rapporto e inventario](store-refresh-20261118.md).
+
+### Descrizione inviata il 18 novembre
+
+Read the cards while you watch.
+
+Hover a Magic card in a gameplay video to see its full image beside the player, with a link to Scryfall. Scryframe is built for tabletop broadcasts, MTGO and Endstep videos and live streams, including supported players on YouTube and Twitch.
+
+Pick the format you are watching, press Start and point at a visible card. Keep a preview pinned, open its Scryfall page, pause recognition or stop whenever you want. Card outlines are available where the video can be read directly.
+
+Choose from Modern, Standard, Pioneer, Pauper, Legacy, Vintage, Commander, Historic, Premodern and Duel Commander. The catalogs use English reference images. Having a card or printing in the selected pool does not guarantee recognition.
+
+Scryframe is free and needs no account. Recognition runs on your device using computer-vision models. There is no telemetry, and gameplay frames are not uploaded. Card previews load from Scryfall, which receives your IP address and the requested card.
+
+This is a public beta. Small or obscured cards, overlaps, glare and unfamiliar artwork can be missed or left unidentified. Protected pages and some embedded players will not work. MTG Arena is not supported; for Arena streams, try the Untapped.gg overlay when enabled by the broadcaster.
+
+Built on CardVision / RiftSight Vision by Raymond Yang (JuicyKaraageTCG), with Kenbunshoku as a browser implementation reference. Card data and previews come from Scryfall. Scryframe is independent and is not endorsed by Scryfall, Wizards of the Coast or the upstream authors.
+
+Support and rights requests: yureefabbri@gmail.com
+Optional support for Yureeh / Strixia: https://ko-fi.com/yureeh
+All features stay free. Tips unlock no perks.
+
+Scryframe is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.
+
+## Cronologia precedente
 
 ## Descrizione aggiornata — 13 novembre 2026
 

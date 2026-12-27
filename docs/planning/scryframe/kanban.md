@@ -41,28 +41,29 @@ Dependencies determine execution order; numerical order does not.
 
 <a id="situazione-e-macroaree--12-novembre-2026"></a>
 
-## Situazione e macroaree — 17 novembre 2026
+## Situazione e macroaree — 18 novembre 2026
 
 [Recap delle richieste dall’11 novembre](recap-20261113.md). Il nuovo bug di
 riconoscimento, copy e trailer sono consegne 146–149, non chiusure implicite di 123.
 
-**101 record: 90 Done, 0 In Progress, 0 In Review, 1 On Hold, 3 Backlog, 1 Post rilascio, 6 Non pianificate.**
-Restano 11 record aperti, inclusi i contenitori: non sono tutte nuove funzionalità
-necessarie prima dello store. Il riordino ha conservato ID, priorità e dipendenze;
+**101 record: 93 Done, 0 In Progress, 0 In Review, 1 On Hold, 0 Backlog, 1 Post rilascio, 6 Non pianificate.**
+Restano due voci operative: distribuzione aggiuntiva 132 On Hold e manutenzione
+continuativa 123. Le sei schede training/Safari fuori perimetro restano conservate
+come non pianificate, senza dichiarare lavoro mai eseguito. Il riordino ha conservato ID, priorità e dipendenze;
 051 è accettata per il pacchetto esatto e 122 è conclusa dopo la prova dallo store. Le tabelle di
 stato sotto sono i record canonici; questa mappa li
 raggruppa per scopo, indipendentemente dal vecchio numero o epic.
 
 | Macroarea | Done | In Progress | In Review | On Hold | Backlog | Seguito |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Rilascio, licenze e supporto | 11 | 0 | 0 | 0 | 1 | 1.0.2 pubblicata; anteprima e Stop dallo store confermati; trailer e rifiniture copy per ultimi. |
+| Rilascio, licenze e supporto | 12 | 0 | 0 | 0 | 0 | 1.0.2 pubblicata; demo completa locale di dieci secondi accettata, upload separato. |
 | Riconoscimento e UX | 14 | 0 | 0 | 0 | 0 | Perimetro funzionale v1 accettato; regressioni e nuove valutazioni in 123. |
 | Cataloghi, formati e riferimenti | 17 | 0 | 0 | 0 | 0 | Dieci pool aggiornate al 12 novembre, immagini eliminate. |
 | Valutazione e modelli | 19 | 0 | 0 | 0 | 0 | 031/096/098 sospese; nessun nuovo training. |
 | Fondazione, cattura e sicurezza | 15 | 0 | 0 | 0 | 0 | Fondazione e cattura consegnate nei perimetri verificati. |
-| Prestazioni e manutenzione tecnica | 4 | 0 | 0 | 0 | 1 | 110/111 accettate per la v1; 114 conserva il confronto diretto/scheda non misurato. |
+| Prestazioni e manutenzione tecnica | 5 | 0 | 0 | 0 | 0 | 110/111 accettate per la v1; 114 ha un confronto misurato Chrome; nessuna promessa universale. |
 | Browser e sistemi operativi | 6 | 0 | 0 | 1 | 0 | 127 privato e 131 matrice accettate; 132 store aggiuntivi On Hold, Firefox non pubblicato. |
-| Strixia e Lyceum | 4 | 0 | 0 | 0 | 1 | Documentazione accettata; 060 conserva pagine/dashboard quando esisterà il sito comune. |
+| Strixia e Lyceum | 5 | 0 | 0 | 0 | 0 | 060 consegna pagina statica con diagrammi; sito comune/dashboard restano futuri. |
 
 Le tre voci di training sospese, le tre Safari escluse e la voce continuativa post rilascio sono
 separate dai conteggi della tabella per macroarea.
@@ -72,8 +73,11 @@ La 1.0.2 è pubblicata: dashboard e pagina pubblica verificati il 17 novembre.
 Il candidato accettato resta attivo privatamente, senza sostituzioni automatiche
 delle installazioni del proprietario. La precedente osservazione Pending review
 è superata dall’esito successivo.
-Il proprietario sceglie di mantenere i dati locali: ulteriore archiviazione e
-obiettivo SSD sotto il 70% sono rinviati, senza nuove cancellazioni o spostamenti.
+Decisione del 16 novembre: mantenere i dati locali. Il 18 novembre il proprietario
+autorizza una nuova pulizia approfondita: metadati archiviati in gzip verificati,
+cache e fixture ricostruibili rimosse; ricerca e build corrente conservate.
+[Audit e interventi](../../audits/scryframe-deep-audit-20261118.md) ·
+[Inventario SSD](../../audits/scryframe-storage-20261118.md).
 Il proprietario rinvia le misure native 110/114 il 12 novembre («Rimandiamo le
 misure, continuo a usare Brave»). Preparazione conservata; build installata intatta.
 Le prove aggiuntive non chiudono automaticamente profilazione, soak, rollback o
@@ -131,8 +135,7 @@ con amici mai eseguita. Il 95% resta un obiettivo, non un risultato pubblicizzat
 
 ## In Progress
 
-Nessuna storia. Le consegne del lotto sono accettate; il seguito operativo
-di manutenzione rimane in 123, non una nuova chiusura implicita.
+Nessuna storia. 060/114/149 accettate il 18 novembre; il seguito operativo resta in 123.
 
 ## On Hold
 
@@ -150,9 +153,25 @@ non viene scaricato né pubblicizzato come supportato. Safari resta escluso.
 
 ## In Review
 
-Nessuna storia.
+Nessuna storia: il proprietario accetta le consegne con «metti tutte le task in done».
 
 ## Done
+
+### Accettazione del proprietario — 18 novembre 2026
+
+Il proprietario accetta 060, 114 e 149 e chiede di chiudere le consegne, lasciando
+le voci sospese. La pagina è locale con entrambi gli schemi e copy rivisto; 114
+consegna il confronto misurato, senza promessa universale; 149 consegna il nuovo
+montaggio di dieci secondi, con video in loop, popup Pauper/Start e anteprima reale.
+Non è una ripresa continua né un benchmark. Pubblicazione della pagina, hosting
+del trailer e nuova build restano distinti dalla chiusura delle storie.
+[Evidenze](final-static-demo-performance-20261117.md) · [Demo](trailer-20261113.md).
+
+| ID | User story / scope record | Epic | Priority | Size | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| <a id="scf-060"></a>[SCF-060](epics/e10.md#scf-060) | Complete real Strixia and Lyceum presentation | E10 | P2 | L/refine | SCF-133, SCF-134, SCF-135 |
+| <a id="scf-114"></a>[SCF-114](epics/e07.md#scf-114) | Evaluate direct-video capture as a measured optimization | E07 | P2 | M | SCF-040, SCF-110 |
+| <a id="scf-149"></a>[SCF-149](epics/e08.md#scf-149) | Prepare an honest silent gameplay trailer | E08 | P1 | M | SCF-122 |
 
 ### Accettazione funzionale del proprietario — 17 novembre 2026
 
@@ -342,39 +361,29 @@ Nessuna storia.
 
 ## Backlog
 
-3 record successivi o condizionali: 114, 060 e 149. La distribuzione su store
-aggiuntivi è separata in 132 On Hold; nessun training o port pubblico viene
-dichiarato completato per effetto della chiusura funzionale.
-
-### Lotto approvato — 13 novembre 2026
-
-Il proprietario approva il recap e l'ordine 147 → 146 → 148 → 149.
-Successivamente rinvia il trailer: «lo farò poi, metti in back». 149 Backlog,
-con storyboard/provenienza conservati e senza obbligo di registrazione ora. L'ordine non
-è una dipendenza di accettazione fra correzioni indipendenti: ogni consegna va
-in revisione separatamente. La 1.0.1 pubblicata resta intatta.
-
-| ID | User story / scope record | Epic | Priority | Size | Dependencies |
-| --- | --- | --- | --- | --- | --- |
-| <a id="scf-149"></a>[SCF-149](epics/e08.md#scf-149) | Prepare an honest silent gameplay trailer | E08 | P1 | M | SCF-122 |
-
-### Prestazioni e manutenzione tecnica — 1
-
-| ID | User story / scope record | Epic | Priority | Size | Dependencies |
-| --- | --- | --- | --- | --- | --- |
-
-| <a id="scf-114"></a>[SCF-114](epics/e07.md#scf-114) | Evaluate direct-video capture as a measured optimization | E07 | P2 | M | SCF-040, SCF-110 |
-
-### Strixia e Lyceum — 1
-
-| ID | User story / scope record | Epic | Priority | Size | Dependencies |
-| --- | --- | --- | --- | --- | --- |
-| <a id="scf-060"></a>[SCF-060](epics/e10.md#scf-060) | Complete real Strixia and Lyceum presentation | E10 | P2 | L/refine | SCF-133, SCF-134, SCF-135 |
+Nessuna storia: 114, 060 e 149 accettate il 18 novembre. Gli store aggiuntivi
+rimangono in 132 On Hold; manutenzione e feedback restano in 123.
 
 ## Post rilascio
 
+18 novembre: descrizione e quattro asset della scheda inviati a Google; stato
+Pending review, nessun nuovo pacchetto. Trailer [YouTube Non in elenco](https://youtu.be/RHq_BEUeHAw)
+pubblicato e incluso nell’invio finale; precedente revisione riportata a bozza per aggiungerlo. [Ricevuta e seguito](store-refresh-20261118.md).
+
+18 novembre: audit e pulizia richiesti dal proprietario; ottimizzazione dei contorni
+verificata nei sorgenti e compatibilità gzip per non interrompere il refresh.
+Verifiche finali: 264 test estensione e 544 test repository passati, 10 saltati. Nessun
+nuovo pacchetto o aggiornamento installato automaticamente.
+
 Attività continuativa, non una funzionalità da completare una volta per tutte.
 Qui confluiscono feedback, correzioni, richieste sui diritti e valutazioni estese.
+Seguito del 17 novembre: possibile falso riconoscimento nella sorgente video a
+720p e identità esplorativa Candy Trail/Lembas da verificare, senza correggere
+le annotazioni dalla sola predizione. Prova di tutte le rotazioni respinta: 44
+punti per braccio, nessun esito migliorato, più latenza. Ottimizzazione lossless
+PNG installata il 18 novembre nelle build private Chrome/Brave; store invariato.
+Avvio su video in pausa e cambi geometria durante la demo restano da diagnosticare
+in 123; non contati come prove riuscite. [Evidenze](final-static-demo-performance-20261117.md).
 
 | ID | User story / scope record | Epic | Priority | Size | Dependencies |
 | --- | --- | --- | --- | --- | --- |
