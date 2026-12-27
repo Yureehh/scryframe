@@ -63,7 +63,7 @@ pin.addEventListener('click',()=>{
   if(!cardKey)return;
   if(pinned){revision++;clearPreview();void refresh();return;}
   pinned=true;clearTimeout(expiry);pin.title='Unpin card';pin.setAttribute('aria-label','Unpin card');pin.setAttribute('aria-pressed','true');
-  document.querySelector<HTMLElement>('#mode')!.textContent='Pinned reference';
+  document.querySelector<HTMLElement>('#mode')!.textContent='Pinned';
 });
 window.addEventListener('keydown',event=>{
   if(event.key==='Escape' && cardKey){event.preventDefault();dismissPreview();}
@@ -71,7 +71,7 @@ window.addEventListener('keydown',event=>{
 async function loadImage(){
   if(!selectedImage || imageButton.disabled)return;
   const key=cardKey,url=selectedImage,signal=imageAbort.signal;
-  imageButton.disabled=true;imageButton.hidden=true;imageStatus.textContent='Loading image…';
+  imageButton.disabled=true;imageButton.hidden=true;imageStatus.textContent=displayedName;
   try {
     let blob=imageCache.get(url);
     if(!blob){
@@ -92,7 +92,7 @@ async function loadImage(){
   }catch {
     if(signal.aborted || key!==cardKey)return;
     if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=null;image.hidden=true;image.removeAttribute('src');
-    cancelImageDownload();imageStatus.textContent='Image unavailable.';imageButton.disabled=false;imageButton.hidden=false;
+    cancelImageDownload();imageStatus.textContent=`${displayedName} · image unavailable`;imageButton.disabled=false;imageButton.hidden=false;
   }
 }
 imageButton.addEventListener('click',()=>void loadImage());
@@ -110,7 +110,7 @@ function showFace(){
   flip.title=`Show ${flipped?displayedCard.name:displayedCard.otherFace?.name}`;
   flip.setAttribute('aria-label',flip.title);
   imageButton.hidden=true;imageButton.disabled=false;
-  imageStatus.textContent=selectedImage?'':'Image unavailable.';
+  imageStatus.textContent=selectedImage?'':`${face.name} · image unavailable`;
   if(selectedImage)void loadImage();
 }
 flip.addEventListener('click',()=>{
@@ -126,9 +126,8 @@ function render(result:PanelState) {
   pause.hidden=result.runtime.phase==='disabled' || session===null;pause.disabled=result.outlines?.failed??false;pause.title=recognitionPaused?'Resume recognition':'Pause recognition';pause.setAttribute('aria-label',pause.title);pause.title=recognitionPaused?'Resume recognition':'Pause recognition (capture stays on)';pause.setAttribute('aria-pressed',String(recognitionPaused));document.body.dataset.paused=String(recognitionPaused);
   document.body.dataset.phase=result.phase;
   const active=result.phase==='ready';
-  const statusText=active ? (recognitionPaused?'Recognition paused · capture still on':'Local capture on') : result.phase==='paused' ? 'Paused' : result.phase==='starting' ? 'Connecting' : 'Capture off';
-  if(status.textContent!==statusText)status.textContent=statusText;
-  heading.textContent=active ? 'Capture is ready.' : result.phase==='paused' ? 'Ready when you return.' : 'A closer look at every card.';
+  let statusText=active ? (recognitionPaused?'Recognition paused · capture still on':'Local capture on') : result.phase==='paused' ? 'Paused' : result.phase==='starting' ? 'Connecting' : 'Capture off';
+  heading.textContent=active ? 'Move over a card.' : result.phase==='paused' ? 'Ready when you return.' : 'A closer look at every card.';
   description.textContent=active ? (result.runtime.phase==='disabled'?'Your tab is being captured locally. Card recognition is not connected in this capture-only build.':'Hover a face-up card in the video. Overlapping or uncertain cards may remain unidentified.') : result.phase==='paused' ? 'Selection pauses while you use another tab.' : 'Click Scryframe in the toolbar on a video tab to start.';
   document.querySelector<HTMLElement>('#mode')!.textContent='';
   const found=result.recognition;
@@ -139,23 +138,24 @@ function render(result:PanelState) {
   const sameSession=cardKey && cardSession===result.session;
   if(pinned && sameSession && (active || result.phase==='paused')){
     heading.textContent=displayedName;
-    document.querySelector<HTMLElement>('#mode')!.textContent='Pinned reference';
+    document.querySelector<HTMLElement>('#mode')!.textContent='Pinned';
   }else if(isReading() && active && sameSession && incomingKey!==cardKey){
     heading.textContent=displayedName;
-    document.querySelector<HTMLElement>('#mode')!.textContent='Reference · no longer live';
+    document.querySelector<HTMLElement>('#mode')!.textContent='Kept open while you read';
   }else if(!previewBlocked && active && result.geometryReady && found.kind==='match' && found.card && incomingKey!==dismissedKey){
     const card=found.card,key=`${result.session}:${card.id}`;
     if(cardKey!==key){clearPreview();cardKey=key;cardSession=result.session;displayedCard=card;showFace();}
     preview.hidden=false;pin.disabled=false;heading.textContent=displayedName;
     link.hidden=!card.pageUrl;if(card.pageUrl)link.href=card.pageUrl;
-    clearTimeout(expiry);expiry=setTimeout(()=>{if(isReading()){document.querySelector<HTMLElement>('#mode')!.textContent='Reference · no longer live';}else{clearPreview();heading.textContent='Move over a card.';}},result.validForMs);
+    clearTimeout(expiry);expiry=setTimeout(()=>{if(isReading()){document.querySelector<HTMLElement>('#mode')!.textContent='Kept open while you read';}else{clearPreview();heading.textContent='Move over a card.';}},result.validForMs);
   }else if(isReading() && active && cardKey && cardSession===result.session){
-    document.querySelector<HTMLElement>('#mode')!.textContent='Reference · no longer live';
+    document.querySelector<HTMLElement>('#mode')!.textContent='Kept open while you read';
   }else{
     clearPreview();
     if(active && result.runtime.phase!=='disabled')heading.textContent=({ambiguous:'Overlapping cards.',unknown:'Card not identified.',processing:'Looking at this card…',failed:'Recognition unavailable.',idle:'Move over a card.',match:'Move over a card.'})[found.kind];
   }
   if(active && !result.geometryReady && !pinned){clearPreview();heading.textContent='Waiting for the video.';description.textContent='Make sure a video is visible. If access does not return, stop and start Scryframe.';}
+  if(active && preview.hidden && result.notice && !recognitionPaused){heading.textContent='This video can’t be read.';}
   if(recognitionPaused && preview.hidden)heading.textContent=result.outlines?.failed?'Restart Scryframe.':'Paused.';
   heading.hidden=!preview.hidden;description.hidden=!preview.hidden;
   const formatStatus=document.querySelector<HTMLElement>('#format-status')!;
@@ -163,13 +163,17 @@ function render(result:PanelState) {
   const restriction=displayedCard?.bannedInFormat?'Banned':displayedCard?.restrictedInFormat?(format==='duel'?'Banned as commander':'Restricted'):null;
   formatStatus.hidden=!restriction || !format;
   formatStatus.textContent=restriction && format?`${restriction} in ${format==='duel'?'Duel Commander':format[0]!.toUpperCase()+format.slice(1)}`:'';
-  if(session && preview.hidden && result.runtime.phase==='loading'){heading.textContent='Preparing recognition…';description.textContent='This may take a moment the first time.';}
+  if(session && preview.hidden && result.runtime.phase==='loading'){heading.textContent='Preparing recognition…';description.textContent='This takes a few seconds.';}
   else if(session && preview.hidden && result.runtime.phase==='failed'){heading.textContent='Couldn’t start recognition.';description.textContent='Stop and start Scryframe to try again.';}
   else if(!active && result.phase==='stopped'){heading.textContent='Ready when you are.';description.textContent='Start Scryframe from the toolbar on a video.';}
-  else if(session && preview.hidden && result.outlines?.failed){heading.textContent='Video access changed.';description.textContent='Stop and start Scryframe again.';}
+  else if(session && preview.hidden && result.outlines?.failed){heading.textContent='Scryframe lost the video.';description.textContent='Stop and start Scryframe again.';}
+  else if(active && preview.hidden && result.notice && !recognitionPaused){description.textContent=result.notice==='embedded'?'It is embedded from another site. Open the video on its own page (YouTube or Twitch) and start Scryframe there.':'This player zooms, rotates or crops the video. Reset the zoom, or try the normal or theatre view.';}
   else if(active && preview.hidden && found.kind==='failed'){heading.textContent='Recognition unavailable.';description.textContent='Stop and start Scryframe to try again.';}
   else if(active && preview.hidden && result.geometryReady && result.runtime.phase==='ready'){description.textContent=recognitionPaused?'Resume to identify cards.':({ambiguous:'Move onto an exposed part of one card.',unknown:'Try another card or a clearer frame.',processing:'Keep the pointer still for a moment.',idle:'Hover a card in the video.',match:'Hover a card in the video.',failed:'Stop and start Scryframe to try again.'})[found.kind];}
+  if(!preview.hidden && displayedName)statusText=displayedName;
+  if(status.textContent!==statusText)status.textContent=statusText;
 }
+let failures=0;
 async function refresh() {
   if (pending || stopping) return;
   pending=true;
@@ -178,12 +182,14 @@ async function refresh() {
     const result:unknown=await chrome.runtime.sendMessage({target:'background',type:'panel-read'});
     if (readRevision!==revision) return;
     if (!panelState(result)) throw new Error('Preview connection unavailable');
-    render(result);
+    failures=0;render(result);
   } catch {
     if (readRevision!==revision) return;
+    // One lost read while the background restarts is normal; only a run of them is worth showing.
+    if(++failures<5)return;
     clearPreview();stop.disabled=session===null;pause.disabled=true;outlines.disabled=true;document.body.dataset.phase='failed';
     status.textContent='Connection unavailable';heading.hidden=false;description.hidden=false;heading.textContent='Connection unavailable.';
-    description.textContent=session?'Status unavailable. Stop remains available.':'Use the Scryframe toolbar button to stop or reconnect.';
+    description.textContent=session?'Scryframe isn’t responding. You can still stop it.':'Click the Scryframe toolbar button to start again.';
   } finally {pending=false;}
 }
 outlines.addEventListener('click',async()=>{
@@ -193,7 +199,7 @@ outlines.addEventListener('click',async()=>{
     const result:unknown=await chrome.runtime.sendMessage({target:'background',type:'panel-outlines',session,enabled:!outlinesEnabled});
     if(controlRevision!==revision)return;
     if(!panelState(result))throw new Error('Outline change not confirmed');render(result);
-  }catch{if(controlRevision!==revision)return;description.textContent='Could not change outlines. Stop remains available.';outlines.disabled=false;}
+  }catch{if(controlRevision!==revision)return;description.textContent='Couldn’t change outlines. Try again.';outlines.disabled=false;}
 });
 pause.addEventListener('click',async()=>{
   if(!session || stopping || pause.disabled)return;
@@ -203,7 +209,7 @@ pause.addEventListener('click',async()=>{
     if(pauseRevision!==revision)return;
     if(!panelState(result))throw new Error('Pause not confirmed');
     render(result);
-  }catch {if(pauseRevision!==revision)return;description.textContent='Could not change recognition pause. Stop remains available.';pause.disabled=false;}
+  }catch {if(pauseRevision!==revision)return;description.textContent='Couldn’t pause or resume. Try again.';pause.disabled=false;}
 });
 async function stopCapture():Promise<boolean>{
   if (stopping) return false;
@@ -215,8 +221,8 @@ async function stopCapture():Promise<boolean>{
     if(result.phase!=='stopped')throw new Error('Stop not confirmed');
     render(result);return true;
   } catch {
-    heading.textContent='Stop not confirmed.';description.hidden=false;
-    description.textContent='Could not confirm Stop. Use the Scryframe toolbar button to retry.';
+    heading.textContent='Couldn’t stop.';description.hidden=false;
+    description.textContent='Click the Scryframe toolbar button and choose Stop.';
     stop.disabled=session===null;return false;
   } finally {stopping=false;}
 }
@@ -245,5 +251,6 @@ void chrome.windows.getCurrent().then(current=>{
   port.postMessage({windowId:current.id});
 }).catch(()=>{});
 void refresh();
-const timer=setInterval(()=>void refresh(),100);
+// ponytail: 10 Hz polling kept, skipped while the panel is hidden. Push updates if it ever shows in a profile.
+const timer=setInterval(()=>{if(!document.hidden)void refresh();},100);
 window.addEventListener('pagehide',()=>{hidden=true;previewPort?.disconnect();clearInterval(timer);cancelImageDownload();imageCache.clear();clearPreview();},{once:true});

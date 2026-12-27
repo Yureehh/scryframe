@@ -1,8 +1,17 @@
-import {isFormat,popupTicket,type PopupTicket} from './popup-protocol.js';
+import {isFormat,popupTicket,popupRunning,type PopupTicket} from './popup-protocol.js';
 import {openPreview} from './browser-platform.js';
 const select=document.querySelector<HTMLSelectElement>('#format')!;
 const start=document.querySelector<HTMLButtonElement>('#start')!;
 const message=document.querySelector<HTMLElement>('#message')!;
+const stop=document.querySelector<HTMLButtonElement>('#stop');
+function showRunning(running:boolean){if(!stop)return;stop.hidden=!running;start.textContent=running?'Restart with this format':'Start';if(running)message.textContent='Scryframe is on.';}
+stop?.addEventListener('click',()=>{
+ stop.disabled=true;clearTimeout(refresh);
+ void chrome.runtime.sendMessage({target:'background',type:'popup-stop'}).then((result:unknown)=>{
+  if((result as {ok?:unknown}|null)?.ok!==true)throw new Error('Stop not confirmed');
+  window.close();
+ }).catch(()=>{stop.disabled=false;message.textContent='Couldn’t stop. Try again, or close the Scryframe panel.';});
+});
 let ticket:PopupTicket|null=null;
 let bound:PopupTicket|null=null,starting=false,hidden=false;
 let refresh:ReturnType<typeof setTimeout>|undefined;
@@ -11,7 +20,9 @@ function prepare(){
  clearTimeout(refresh);ticket=null;start.disabled=true;select.disabled=true;
  void chrome.runtime.sendMessage({target:'background',type:'popup-prepare'}).then((value:unknown)=>{
  if(starting || hidden)return;
+ if(popupRunning(value)){fail('Scryframe is on in another tab. Open a video page to start it here.');showRunning(true);return;}
  if(!popupTicket(value)){fail('Open a video page to use Scryframe.');return;}
+ showRunning(value.running===true);
  if(bound && (bound.tabId!==value.tabId || bound.windowId!==value.windowId || bound.documentId!==value.documentId)){fail('Page changed. Reopen Scryframe to try again.');return;}
  if(value.expires<=Date.now()){fail('Scryframe is unavailable. Please reopen it.');return;}
  ticket=value;

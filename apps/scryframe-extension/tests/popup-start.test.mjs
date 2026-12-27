@@ -199,3 +199,15 @@ test('a duplicate panel port cannot replace or disconnect the active capture own
  const duplicate=h.connectPanel(1);assert.equal(duplicate.disconnected,true);await drain();assert.equal(h.present,true);
  owner.disconnect();await drain();assert.equal(h.present,false);
 });
+test('a running session is reported to the popup and popup Stop ends it',async()=>{
+ const h=harness();await drain();
+ const ticket=await h.message({target:'background',type:'popup-prepare'});
+ assert.equal(ticket.running,undefined);
+ assert.equal((await h.message({target:'background',type:'popup-start',nonce:ticket.nonce,format:'standard'})).ok,true);
+ const again=await h.message({target:'background',type:'popup-prepare'});
+ assert.equal(popupTicket(again),true);assert.equal(again.running,true);
+ assert.equal((await h.message({target:'background',type:'popup-stop'})).ok,true);
+ assert.equal(h.present,false);
+ assert.equal((await h.message({target:'background',type:'popup-prepare'})).running,undefined);
+ assert.equal((await h.message({target:'background',type:'popup-start',nonce:again.nonce,format:'standard'})).ok,false,'Stop also spends the prepared ticket');
+});

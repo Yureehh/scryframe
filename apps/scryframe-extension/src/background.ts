@@ -74,6 +74,7 @@ async function sourceFailed(state:Status){
   await clearOutlines(state);
 }
 async function badge(tabId: number, text: string, title: string) {
+  lastTitle='';
   await Promise.all([chrome.action.setBadgeText({tabId, text}), chrome.action.setTitle({tabId, title:`Scryframe: ${title}`})]);
 }
 async function stop() {
@@ -262,6 +263,9 @@ chrome.tabs.onUpdated.addListener((id, change) => {
   if (change.status === "loading" && starting?.tabId === id) starting.controller.abort();
   if (change.status === "loading") queue = queue.then(async () => { if (await existing()) { const state = await readStatus(); if (state.tabId === id) await stop(); } }).catch(() => {});
 });
+// Why the video under the pointer cannot be read, for the panel to explain.
+let lastTitle='';
+let pointerNotice:{session:string;reason:'unsupported'|'embedded'}|null=null;
 async function previewState():Promise<PanelState> {
   if (!(await existing())) return {phase:"stopped",session:null,geometryReady:false,width:0,height:0,runtime:disabledRuntime(),recognition:idlePrediction(),validForMs:0,recognitionPaused:false,outlines:{enabled:false,available:false,failed:false}};
   const epoch=lifecycleGeneration;
@@ -272,7 +276,7 @@ async function previewState():Promise<PanelState> {
   if(!recognitionStatus(result))throw new Error('Invalid recognition status');
   const current=await readStatus();
   if(epoch!==lifecycleGeneration || current.session!==state.session || current.geometryGeneration!==state.geometryGeneration)throw new Error('Preview changed');
-  return {phase:current.phase,session:current.session,geometryReady:current.geometryReady,width:current.width,height:current.height,runtime,...result,outlines:{enabled:current.outlinesEnabled??false,available:current.source==='video' && runtime.phase==='ready' && !current.outlineFault,failed:current.outlineFault??false}};
+  return {phase:current.phase,session:current.session,geometryReady:current.geometryReady,width:current.width,height:current.height,runtime,...result,outlines:{enabled:current.outlinesEnabled??false,available:current.source==='video' && runtime.phase==='ready' && !current.outlineFault,failed:current.outlineFault??false},...(pointerNotice && pointerNotice.session===current.session && current.phase==='ready'?{notice:pointerNotice.reason}:{})};
 }
 async function popupPanelReady(target:PopupTarget):Promise<boolean>{
   for(let attempt=0;attempt<20;attempt++){
@@ -296,16 +300,22 @@ chrome.runtime.onMessage.addListener((message:unknown, sender, reply) => {
       popupTarget=null;
       void (async()=>{
         const supported=formats.filter(format=>formatRuntime(format)!==null);
+        // The popup shows "on" and a Stop button whichever tab it is opened on.
+        const none=await existing()?{running:true as const}:null;
         const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});
-        if(!supported.length || !tab || tab.id===undefined || tab.windowId===undefined || !tab.url || !/^https?:\/\//.test(tab.url)){reply(null);return;}
+        if(!supported.length || !tab || tab.id===undefined || tab.windowId===undefined || !tab.url || !/^https?:\/\//.test(tab.url)){reply(none);return;}
         const [measurement]=await chrome.scripting.executeScript({target:{tabId:tab.id,frameIds:[0]},func:()=>({width:innerWidth,height:innerHeight})});
-        if(!measurement?.documentId || !isViewport(measurement.result)){reply(null);return;}
+        if(!measurement?.documentId || !isViewport(measurement.result)){reply(none);return;}
         const [current]=await chrome.tabs.query({active:true,lastFocusedWindow:true});
-        if(current?.id!==tab.id || current.windowId!==tab.windowId){reply(null);return;}
+        if(current?.id!==tab.id || current.windowId!==tab.windowId){reply(none);return;}
         const target={nonce:crypto.randomUUID(),tabId:tab.id,windowId:tab.windowId,documentId:measurement.documentId,expires:Date.now()+60000,revision:captureRevision};
         popupTarget=target;
-        reply({nonce:target.nonce,tabId:target.tabId,windowId:target.windowId,documentId:target.documentId,expires:target.expires,formats:supported});
+        reply({nonce:target.nonce,tabId:target.tabId,windowId:target.windowId,documentId:target.documentId,expires:target.expires,formats:supported,...none});
       })().catch(()=>reply(null));return true;
+    }
+    if(message.type==='popup-stop'){
+      popupTarget=null;starting?.controller.abort();
+      queue=queue.then(stop).then(()=>reply({ok:true}),()=>reply({ok:false}));return true;
     }
     const target=popupTarget;popupTarget=null;
     if(!target || target.nonce!==message.nonce || target.revision!==captureRevision || target.expires<=Date.now() || !formatRuntime(message.format)){reply({ok:false});return;}
@@ -387,14 +397,15 @@ chrome.runtime.onMessage.addListener((message:unknown, sender, reply) => {
     if (state.tabId !== sourceTab || state.phase !== "ready" || sender.documentId !== state.documentId || m.session !== state.session) return;
     if (m.type === "geometry") {
       if (!isViewport(m.viewport) || typeof m.geometryGeneration !== "number" || !Number.isSafeInteger(m.geometryGeneration) || m.geometryGeneration <= state.geometryGeneration) { reply({ready:false}); return; }
-      await chrome.action.setTitle({tabId:sourceTab, title:"Scryframe: geometry changing — waiting for a fresh matching capture frame"});
+      await chrome.action.setTitle({tabId:sourceTab, title:"Scryframe is on — adjusting to the video"});
       const result: unknown = await offscreen({type:"geometry", viewport:m.viewport, geometryGeneration:m.geometryGeneration, session:m.session, documentId:sender.documentId});
       const ready = geometryReply(result, m.geometryGeneration) && result.ready;
       const current = await readStatus();
       if (generation !== lifecycleGeneration || current.session !== m.session || current.geometryGeneration !== m.geometryGeneration) { reply({ready:false}); return; }
-      await chrome.action.setTitle({tabId:sourceTab, title:ready ? "Scryframe: geometry ready — move over a supported video" : "Scryframe: geometry unavailable — capture remains stoppable"});
+      await chrome.action.setTitle({tabId:sourceTab, title:ready ? "Scryframe is on — move over a card" : "Scryframe is on — waiting for the video"});
       reply({ready:ready}); return;
     }
+    pointerNotice=m.sample===null && (m.reason==='unsupported' || m.reason==='embedded')?{session:m.session,reason:m.reason}:null;
     if (!state.geometryReady || m.geometryGeneration !== state.geometryGeneration) return;
     const pointerKey=isSample(m.sample)?JSON.stringify([m.session,sender.documentId,m.geometryGeneration,
       m.sample.x,m.sample.y,m.sample.viewportWidth,m.sample.viewportHeight,m.sample.left,m.sample.top,
@@ -444,16 +455,14 @@ chrome.runtime.onMessage.addListener((message:unknown, sender, reply) => {
       }finally{if(directRequest===request)directRequest=null;}
       return;
     }
-    let title = "local capture ON; pointer outside a supported top-frame video — click to stop";
-    if (m.reason === "unsupported") title = "unsupported player geometry — click to stop";
-    if (m.reason === "embedded") title = "embedded-player hover unsupported (top-frame access only) — click to stop";
-    if (m.reason === "unavailable") title = "pointer left top document; embedded-player hover unsupported — click to stop";
-    if (p) {
-      title = `${current.source==='video'?'direct video':'tab capture'} (${Math.round(p.videoX)}, ${Math.round(p.videoY)}), capture (${Math.round(p.captureX)}, ${Math.round(p.captureY)}), frame ${response.frameGeneration} — click to stop`;
-    } else if (isSample(m.sample)) {
-      title = `geometry unavailable (capture ${state.width}×${state.height}; viewport ${m.sample.viewportWidth}×${m.sample.viewportHeight}) — click to stop`;
-    }
-    await chrome.action.setTitle({tabId:sourceTab, title:`Scryframe: ${title} [${state.width}×${state.height}; ${state.videoTracks} video/${state.audioTracks} audio]`});
+    let title = "move over the video";
+    if (m.reason === "unsupported") title = "this video player isn’t supported";
+    if (m.reason === "embedded") title = "videos embedded from another site aren’t supported";
+    if (p) title = "looking at the video";
+    else if (isSample(m.sample)) title = "waiting for the video";
+    title=`Scryframe is on — ${title}`;
+    // The tooltip changes a few times a session, not on every pointer message.
+    if(title!==lastTitle){lastTitle=title;await chrome.action.setTitle({tabId:sourceTab, title});}
   })().catch(() => { if (m.type === "geometry") reply({ready:false}); });
   if (m.type === "geometry") return true;
 });

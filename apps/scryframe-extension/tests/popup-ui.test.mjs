@@ -95,3 +95,10 @@ test('Start during renewal and a response after popup closure cannot start or re
  const closing=f.advance(21000);f.hide();await closing;
  assert.equal(f.button.disabled,true);assert.equal(f.timers,0);
 });
+test('popup protocol accepts the running flag and the stop message, and nothing looser',async()=>{
+ const {popupTicket,popupRunning,popupMessage}=await import('../dist/popup-protocol.js');
+ const ticket={nonce:'0'.repeat(36),tabId:9,windowId:1,documentId:'d',expires:5,formats:['modern']};
+ assert.equal(popupTicket({...ticket,running:true}),true);assert.equal(popupTicket({...ticket,running:false}),false);
+ assert.equal(popupRunning({running:true}),true);assert.equal(popupRunning({running:true,extra:1}),false);
+ assert.equal(popupMessage({target:'background',type:'popup-stop'}),true);assert.equal(popupMessage({target:'background',type:'popup-stop',tabId:1}),false);
+});

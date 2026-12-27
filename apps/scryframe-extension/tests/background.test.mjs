@@ -79,7 +79,7 @@ test('an in-player sample that cannot map reports geometry failure, not outside 
   click(tab); await drain();
   incoming({target:'background',type:'pointer',geometryGeneration:0,session:state.session,sequence:1,sample:{x:300,y:250,viewportWidth:1000,viewportHeight:700,left:100,top:100,width:640,height:360,videoWidth:640,videoHeight:360}}, {id:'owned',tab:{id:1},documentId:'document-1',url:tab.url,frameId:0});
   await drain();
-  assert.match(titles.get(1),/geometry unavailable/);
+  assert.match(titles.get(1),/waiting for the video/);
   click(tab); await drain();
 });
 test('rejects a hover from an old document or capture session before forwarding it', async () => {
@@ -124,7 +124,7 @@ test('authorizes geometry updates and acknowledges matching fresh geometry', asy
   await drain();
   assert.equal(result.ready,true);
   assert.equal(state.geometryGeneration,1);
-  assert.match(titles.get(1),/geometry ready/);
+  assert.match(titles.get(1),/move over a card/);
   click(tab); await drain();
 });
 
@@ -256,9 +256,11 @@ test('cancelled startup cannot claim stopped when context closure fails', async 
 test('iframe and unavailable pointer states explain the top-frame limitation', async () => {
   click(tab); await drain();
   let sequence = 0;
-  for (const reason of ['embedded','unavailable']) {
+  for (const [reason,title,notice] of [['embedded',/embedded from another site/,'embedded'],['unsupported',/player isn’t supported/,'unsupported'],['unavailable',/move over the video/,undefined]]) {
     incoming({target:'background',type:'pointer',session:state.session,sequence:++sequence,geometryGeneration:0,sample:null,reason}, {id:'owned',tab:{id:1},url:tab.url,documentId:'document-1',frameId:0});
-    await drain(); assert.match(titles.get(1),/embedded-player hover unsupported/);
+    await drain(); assert.match(titles.get(1),title);
+    let panel;incoming({target:'background',type:'panel-read'},{id:'owned',url:'chrome-extension://owned/panel.html'},value=>panel=value);
+    await drain(); assert.equal(panel.notice,notice,'the panel is told why the video cannot be read');
   }
   click(tab); await drain();
 });

@@ -4,6 +4,7 @@ export type PanelState = {
   phase:'stopped'|'starting'|'ready'|'paused'; session:string|null;
   geometryReady:boolean; width:number; height:number; runtime:RuntimeState;
   recognition:Prediction;validForMs:number;recognitionPaused:boolean;outlines?:{enabled:boolean;available:boolean;failed:boolean};
+  notice?:'unsupported'|'embedded';
 };
 export type PanelMessage = {target:'background';type:'panel-outlines';session:string;enabled:boolean} | {target:'background'; type:'panel-read'} |
   {target:'background'; type:'panel-stop'; session:string} |
@@ -24,7 +25,7 @@ export function panelMessage(value:unknown):value is PanelMessage {
 export function panelState(value:unknown):value is PanelState {
   if (!value || typeof value!=='object' || Array.isArray(value)) return false;
   const s=value as Record<string,unknown>;
-  return Object.keys(s).length===(s.outlines===undefined?9:10) && (s.outlines===undefined || (!!s.outlines && typeof s.outlines==='object' && Object.keys(s.outlines).sort().join(',')==='available,enabled,failed' && Object.values(s.outlines).every(v=>typeof v==='boolean'))) && typeof s.recognitionPaused==='boolean' && recognitionStatus({recognition:s.recognition,validForMs:s.validForMs,recognitionPaused:s.recognitionPaused}) && (s.phase==='ready' || (s.recognition as Prediction).kind==='idle') && runtimeState(s.runtime) && ['stopped','starting','ready','paused'].includes(s.phase as string) &&
+  return Object.keys(s).length===(s.outlines===undefined?9:10)+Number(s.notice!==undefined) && (s.notice===undefined || ((s.notice==='unsupported' || s.notice==='embedded') && s.phase==='ready')) && (s.outlines===undefined || (!!s.outlines && typeof s.outlines==='object' && Object.keys(s.outlines).sort().join(',')==='available,enabled,failed' && Object.values(s.outlines).every(v=>typeof v==='boolean'))) && typeof s.recognitionPaused==='boolean' && recognitionStatus({recognition:s.recognition,validForMs:s.validForMs,recognitionPaused:s.recognitionPaused}) && (s.phase==='ready' || (s.recognition as Prediction).kind==='idle') && runtimeState(s.runtime) && ['stopped','starting','ready','paused'].includes(s.phase as string) &&
     (s.session===null || (typeof s.session==='string' && s.session.length>0 && s.session.length<=128)) &&
     typeof s.geometryReady==='boolean' && (s.phase!=='paused' || !s.geometryReady) && [s.width,s.height].every(v=>typeof v==='number' && Number.isSafeInteger(v) && v>=0 && v<=32768) &&
     (s.phase==='stopped' ? s.session===null && !s.geometryReady : s.session!==null);

@@ -38,12 +38,12 @@ test('Stop cannot be overwritten by an older pending status response',async()=>{
 test('failed Stop remains actionable with an honest error instead of clearing it',{timeout:1000},async()=>{
   const f=await fixture();const stop=f.elements.get('#stop').click();
   f.replies.shift().resolve(null);await stop;
-  assert.match(f.elements.get('#description').textContent,/Could not confirm Stop/);
+  assert.match(f.elements.get('#description').textContent,/toolbar button and choose Stop/);
   assert.equal(f.elements.get('#stop').disabled,false);
 });
 test('active panel describes capture honestly without duplicating browser branding',async()=>{
   const f=await fixture();
-  assert.equal(f.elements.get('#heading').textContent,'Capture is ready.');
+  assert.equal(f.elements.get('#heading').textContent,'Move over a card.');
   assert.match(f.elements.get('#description').textContent,/not connected in this capture-only build/);
   const html=await readFile(new URL('../dist/panel.html',import.meta.url),'utf8');
   assert.doesNotMatch(html,/<img class="mark"|<span>Scryframe<\/span>/);
@@ -72,7 +72,7 @@ test('preview renders metadata as text, holds only an explicitly stale reference
   assert.equal(f.elements.get('#card-link').href,card.pageUrl);
   f.elements.get('#preview').pointerenter();
   f.poll();f.replies.shift().resolve({...match,recognition:{kind:'idle',card:null},validForMs:0});await drain();
-  assert.match(f.elements.get('#mode').textContent,/no longer live/);
+  assert.match(f.elements.get('#mode').textContent,/Kept open while you read/);
   assert.equal(f.elements.get('#preview').hidden,false);
   const stop=f.elements.get('#stop').click();f.replies.shift().resolve(stopped);await stop;
   assert.equal(f.elements.get('#preview').hidden,true);
@@ -90,7 +90,7 @@ test('keyboard focus keeps a labeled reference usable until blur, but never acro
   f.elements.get('#preview').focusin();
   f.poll();f.replies.shift().resolve({...match,recognition:{kind:'idle',card:null},validForMs:0});await drain();
   assert.equal(f.elements.get('#preview').hidden,false);
-  assert.match(f.elements.get('#mode').textContent,/no longer live/);
+  assert.match(f.elements.get('#mode').textContent,/Kept open while you read/);
   f.elements.get('#preview').focusout({relatedTarget:null});
   f.poll();f.replies.shift().resolve({...match,recognition:{kind:'idle',card:null},validForMs:0});await drain();
   assert.equal(f.elements.get('#preview').hidden,true);
@@ -107,7 +107,7 @@ test('pin retains a labeled reference through new predictions, seeks and tab pau
   const f=await fixture();f.poll();f.replies.shift().resolve(match);await drain();
   f.elements.get('#pin').click();assert.equal(f.elements.get('#pin')['aria-pressed'],'true');
   f.poll();f.replies.shift().resolve({...match,geometryReady:false,recognition:{kind:'idle',card:null},validForMs:0});await drain();
-  assert.equal(f.elements.get('#preview').hidden,false);assert.match(f.elements.get('#mode').textContent,/Pinned reference/);
+  assert.equal(f.elements.get('#preview').hidden,false);assert.match(f.elements.get('#mode').textContent,/Pinned/);
   f.poll();f.replies.shift().resolve({...match,phase:'paused',geometryReady:false,recognition:{kind:'idle',card:null},validForMs:0});await drain();
   assert.equal(f.elements.get('#preview').hidden,false);
   f.poll();f.replies.shift().resolve({...match,session:'different'});await drain();
@@ -131,7 +131,7 @@ test('unpin refreshes current state instead of converting a stale reference into
 test('reading controls holds the original card while a different prediction arrives',async()=>{
   const f=await fixture();f.poll();f.replies.shift().resolve(match);await drain();f.elements.get('#preview').focusin();
   f.poll();f.replies.shift().resolve({...match,recognition:{kind:'match',card:{...card,id:'other',name:'Next card'}}});await drain();
-  assert.equal(f.elements.get('#heading').textContent,card.name);assert.match(f.elements.get('#mode').textContent,/no longer live/);
+  assert.equal(f.elements.get('#heading').textContent,card.name);assert.match(f.elements.get('#mode').textContent,/Kept open while you read/);
 });
 
 test('recognition pause is explicit about the still-running capture and Stop outranks a late pause reply',async()=>{
@@ -215,6 +215,8 @@ test('outline control has a tooltip, session binding and truthful unrecoverable-
 test('a failed status read clears predictions but preserves session-specific Stop and close',async()=>{
   const f=await fixture();f.poll();f.replies.shift().resolve(match);await drain();
   f.poll();f.replies.shift().resolve(null);await drain();
+  assert.equal(f.elements.get('#preview').hidden,false,'one lost read does not flash an error');
+  for(let i=0;i<4;i++){f.poll();f.replies.shift().resolve(null);await drain();}
   assert.equal(f.elements.get('#preview').hidden,true);
   assert.equal(f.elements.get('#stop').disabled,false);
   assert.equal(f.elements.get('#pause').disabled,true);
@@ -266,7 +268,7 @@ test('failed image download is retryable instead of retaining a rejected cached 
   let calls=0;const f=await fixture(async()=>{if(++calls===1)throw new Error('temporary network failure');return new Blob(['image']);});
   const state={...match,recognition:{kind:'match',card:{...card,imageUrl:'https://cards.scryfall.io/normal/front/a/b/card.jpg'}}};
   f.poll();f.replies.shift().resolve(state);await drain();
-  assert.equal(f.elements.get('#image-status').textContent,'Image unavailable.');
+  assert.match(f.elements.get('#image-status').textContent,/ · image unavailable$/);
   assert.equal(f.elements.get('#load-image').disabled,false);
   await f.elements.get('#load-image').click();await drain();
   assert.equal(calls,2);assert.equal(f.elements.get('#card-image').hidden,false);
@@ -325,7 +327,7 @@ test('a known reverse face without an image clears the front and reports the mis
   f.elements.get('#flip').click();await drain();
   assert.equal(f.elements.get('#card-image').hidden,true);
   assert.equal(f.elements.get('#card-image').src,undefined);
-  assert.equal(f.elements.get('#image-status').textContent,'Image unavailable.');
+  assert.match(f.elements.get('#image-status').textContent,/ · image unavailable$/);
   assert.equal(calls,1);assert.equal(f.elements.get('#flip')['aria-label'],`Show ${card.name}`);
   f.events.pagehide();
 });
@@ -439,4 +441,22 @@ test('lost background port requests Stop for only the currently displayed sessio
  const f=await fixture();f.context.portDisconnect();
  assert.deepEqual(f.replies.map(value=>value.m.type),['panel-stop']);
  assert.equal(f.replies[0].m.session,'session-1');f.replies[0].resolve(stopped);await drain();
+});
+test('the card name is announced and stays readable when its image cannot load',async()=>{
+  const f=await fixture(async()=>{throw new Error('offline');});
+  const named={...card,name:'Brainstorm',imageUrl:'https://cards.scryfall.io/normal/front/a/b/card.jpg'};
+  f.poll();f.replies.shift().resolve({...match,recognition:{kind:'match',card:named}});await drain();
+  assert.equal(f.elements.get('#status').textContent,'Brainstorm','screen readers hear the card through the live region');
+  assert.equal(f.elements.get('#image-status').textContent,'Brainstorm · image unavailable');
+});
+test('an unreadable video is explained instead of looking idle',async()=>{
+  const f=await fixture();
+  const idle={...match,recognition:{kind:'idle',card:null},validForMs:0};
+  f.poll();f.replies.shift().resolve({...idle,notice:'embedded'});await drain();
+  assert.equal(f.elements.get('#heading').textContent,'This video can’t be read.');
+  assert.match(f.elements.get('#description').textContent,/embedded from another site/);
+  f.poll();f.replies.shift().resolve({...idle,notice:'unsupported'});await drain();
+  assert.match(f.elements.get('#description').textContent,/zooms, rotates or crops/);
+  f.poll();f.replies.shift().resolve(idle);await drain();
+  assert.equal(f.elements.get('#heading').textContent,'Move over a card.');
 });
