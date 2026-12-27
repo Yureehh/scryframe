@@ -26,6 +26,11 @@ entry without a date has not been published.
   a second instead of twice, repeated "nothing here" messages are dropped, the
   tooltip is updated only when it changes, and a hidden panel does not poll.
 - Credits name TabletopCV (formerly RiftSight Vision) with links.
+- A paused video is read once: the answer stays while the pointer rests on
+  the card, instead of the same frame being analysed again every second.
+- The card appears sooner: the pointer has to rest 60 ms instead of 120 ms,
+  and the panel is told as soon as a result is ready.
+- Videos inside custom players that use an open shadow root are found.
 
 ### Build
 - The version is written once, in `apps/scryframe-extension/package.json`.
