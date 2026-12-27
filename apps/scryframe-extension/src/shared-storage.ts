@@ -1,13 +1,17 @@
-type StoredFile={path:string;bytes:number;sha256:string};
+type StoredFile={path:string;bytes:number;sha256:string;parts?:number};
 export type SharedStorage={files:Record<string,StoredFile>;banks:Record<string,StoredFile>;pool:StoredFile};
+// ponytail: files over Mozilla's 5 MB per-file parse limit are stored as plain byte parts; the whole is still sealed by one hash.
 export async function readStoredFile(file:StoredFile,root:string,fetcher:typeof fetch,limit:number):Promise<Uint8Array<ArrayBuffer>>{
-  if(!/^shared\/[a-f0-9]{64}\.(json|bin)$/.test(file.path) || !/^[a-f0-9]{64}$/.test(file.sha256) || !Number.isSafeInteger(file.bytes) || file.bytes<=0 || file.bytes>limit)throw Error('Invalid shared asset pin');
-  const response=await fetcher(new URL(file.path,root).href,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
-  if(!response.ok || !response.body)throw Error('Shared asset unavailable');
-  const reader=response.body.getReader(),bytes=new Uint8Array(file.bytes);let size=0;
-  try{
-    for(;;){const {value,done}=await reader.read();if(done)break;if(size+value.byteLength>bytes.length)throw Error('Shared asset size mismatch');bytes.set(value,size);size+=value.byteLength;}
-  }finally{await reader.cancel().catch(()=>{});}
+  if(!/^shared\/[a-f0-9]{64}\.(json|bin)$/.test(file.path) || !/^[a-f0-9]{64}$/.test(file.sha256) || !Number.isSafeInteger(file.bytes) || file.bytes<=0 || file.bytes>limit || (file.parts!==undefined && (!Number.isSafeInteger(file.parts) || file.parts<2 || file.parts>64)))throw Error('Invalid shared asset pin');
+  const bytes=new Uint8Array(file.bytes);let size=0;
+  for(const path of file.parts?Array.from({length:file.parts},(_,i)=>`${file.path}.${i}.part`):[file.path]){
+    const response=await fetcher(new URL(path,root).href,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+    if(!response.ok || !response.body)throw Error('Shared asset unavailable');
+    const reader=response.body.getReader();
+    try{
+      for(;;){const {value,done}=await reader.read();if(done)break;if(size+value.byteLength>bytes.length)throw Error('Shared asset size mismatch');bytes.set(value,size);size+=value.byteLength;}
+    }finally{await reader.cancel().catch(()=>{});}
+  }
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   if(size!==file.bytes || digest!==file.sha256)throw Error('Shared asset seal mismatch');
   return bytes;

@@ -6,10 +6,15 @@ const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 export async function sharePackage(output,variants){
   const storage={files:{},banks:{},pool:null},rows=[],ids=new Map(),written=new Set();
   await mkdir(join(output,'shared'));
+  const partBytes=4*1024*1024; // Mozilla's linter refuses text files over 5 MB
   async function store(bytes,extension){
-    const sha256=hash(bytes),path=`shared/${sha256}.${extension}`;
-    if(!written.has(path)){await writeFile(join(output,path),bytes,{flag:'wx'});written.add(path);}
-    return {path,bytes:bytes.length,sha256};
+    const sha256=hash(bytes),path=`shared/${sha256}.${extension}`,parts=extension==='json' && bytes.length>partBytes?Math.ceil(bytes.length/partBytes):0;
+    if(!written.has(path)){
+      if(parts)for(let i=0;i<parts;i++)await writeFile(join(output,`${path}.${i}.part`),bytes.subarray(i*partBytes,(i+1)*partBytes),{flag:'wx'});
+      else await writeFile(join(output,path),bytes,{flag:'wx'});
+      written.add(path);
+    }
+    return {path,bytes:bytes.length,sha256,...(parts?{parts}:{})};
   }
   for(const variant of variants)for(const [name,bytes] of variant.data){
     const path=`${variant.assetRoot}/${name}`;
