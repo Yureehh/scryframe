@@ -15,16 +15,18 @@ scope.onmessage=event=>{
   if(!m || typeof m!=='object' || Array.isArray(m))return;
   if(m.type==='analyze'){
     const frame=m.frame;
-    if(!(frame instanceof VideoFrame))return;
-    if(disposed || analysis || !loaded){frame.close();return;}
+    // A refused request is answered at once; silence used to cost the host a 10 s timeout and the whole runtime.
+    const drop=()=>{if(frame instanceof VideoFrame)frame.close();if(!disposed && typeof m.id==='number')scope.postMessage({type:'dropped',id:m.id});};
+    if(!(frame instanceof VideoFrame)){drop();return;}
+    if(disposed || analysis || !loaded){drop();return;}
     const roi=m.roi as Record<string,unknown>|null,point=m.point as Record<string,unknown>|null;
     if(Object.keys(m).length!==6 || !Number.isSafeInteger(m.id) || typeof m.id!=='number' || m.id<1 || !roi || !point ||
       !['left','top','width','height'].every(k=>typeof roi[k]==='number' && Number.isFinite(roi[k])) ||
       !['x','y'].every(k=>typeof point[k]==='number' && Number.isFinite(point[k])) ||
-      typeof m.videoTime!=='number' || !Number.isFinite(m.videoTime) || m.videoTime<0){frame.close();return;}
+      typeof m.videoTime!=='number' || !Number.isFinite(m.videoTime) || m.videoTime<0){drop();return;}
     const r=roi as {left:number;top:number;width:number;height:number};
     const p=point as {x:number;y:number};
-    if(r.left<0 || r.top<0 || r.width<=0 || r.height<=0 || r.left+r.width>frame.displayWidth+1 || r.top+r.height>frame.displayHeight+1 || p.x<0 || p.y<0 || p.x>r.width || p.y>r.height){frame.close();return;}
+    if(r.left<0 || r.top<0 || r.width<=0 || r.height<=0 || r.left+r.width>frame.displayWidth+1 || r.top+r.height>frame.displayHeight+1 || p.x<0 || p.y<0 || p.x>r.width || p.y>r.height){drop();return;}
     const current=loaded;
     analysis=(async()=>{
       try {

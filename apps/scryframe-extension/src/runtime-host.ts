@@ -44,6 +44,7 @@ export class RuntimeHost {
         if(this.worker!==worker)return;
         const value:unknown=event.data;
         const reply=value as {type?:unknown;id?:unknown;prediction?:unknown;boxes?:unknown}|null;
+        if(reply?.type==='dropped'){if(this.pending && reply.id===this.pending.id)this.settle(null);return;}
         if(reply?.type==='analysis'){
           if(!this.pending || reply.id!==this.pending.id)return;
           if(Object.keys(reply).length!==4 || !prediction(reply.prediction) || !outlineBoxes(reply.boxes)){fail();return;}

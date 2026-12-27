@@ -205,3 +205,11 @@ test('an interrupted local asset stream is cancelled and a fresh attempt can rec
   const load=pinnedFetch(cfg,'chrome-extension://owned/',async()=>new Response(bytes));
   assert.equal(new TextDecoder().decode(await (await load('chrome-extension://owned/assets/release.json')).arrayBuffer()),'{}');
 });
+
+test('a refused analysis request settles at once and leaves the runtime ready',async()=>{
+  const w=new FakeWorker(),host=new RuntimeHost(config,()=>w);host.start('analysis');w.emit(ready);
+  const result=host.analyze({close(){}},{left:0,top:0,width:100,height:100},{x:50,y:50},0);
+  w.emit({type:'dropped',id:w.messages.at(-1).id});
+  assert.equal(await result,null);assert.equal(host.state.phase,'ready');assert.equal(w.terminated,false);
+  await host.stop();
+});

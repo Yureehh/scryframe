@@ -78,7 +78,7 @@ test('invalid frame bounds are closed without entering upstream inference',async
   w.send({type:'initialize',config});await flush();
   const frame=new Frame();
   w.send({type:'analyze',id:1,frame,roi:{left:600,top:0,width:100,height:100},point:{x:1,y:1},videoTime:0});
-  assert.equal(frame.closed,true);assert.equal(w.messages.length,1);
+  assert.equal(frame.closed,true);assert.equal(JSON.stringify(w.messages.at(-1)),'{"type":"dropped","id":1}');
 });
 test('valid completed analysis returns Unknown when no card contains the pointer',async()=>{
   const value={...release(),release:{...release().release,runtime:{analysisWidth:720}},pipeline:{reset(){},analyze:async()=>({boxes:[],hover:{cards:[]},frame:{width:640,height:360}})}};
