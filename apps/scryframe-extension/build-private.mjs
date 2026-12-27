@@ -84,7 +84,7 @@ for(const name of ['manifest.json','offscreen.html','panel.html','panel.css','po
 await cp('dist/fonts',join(output,'fonts'),{recursive:true});
 await cp('dist/icons',join(output,'icons'),{recursive:true});
 for(const name of await readdir('src'))if(name.endsWith('.ts') && !name.endsWith('.d.ts'))await copyFile(join('dist',name.replace(/\.ts$/,'.js')),join(output,name.replace(/\.ts$/,'.js')));
-const bundled=await build({entryPoints:['src/inference-worker.ts'],outfile:join(output,'inference-worker.js'),bundle:true,format:'esm',platform:'browser',target:firefox?'firefox159':'chrome142',minify:true,...(firefox?{define:{__SCRYFRAME_FIREFOX__:'true'}}:{}),legalComments:'linked',metafile:true,nodePaths:[resolve('node_modules')],plugins:[{name:'cardvision-entry',setup(b){if(firefox)b.onResolve({filter:/runtime-storage\.js$/},()=>({path:'./runtime-storage.js',external:true}));b.onLoad({filter:/[\\/]browser[\\/]src[\\/]pipeline\.ts$/},async args=>({contents:focusPipeline(await readFile(args.path,'utf8'),resolve('src/focus.ts')),loader:'ts'}));b.onResolve({filter:/^cardvision-browser$/},()=>({path:'entry',namespace:'cardvision-entry'}));b.onLoad({filter:/.*/,namespace:'cardvision-entry'},()=>({contents:entrySource,resolveDir:upstream,loader:'js'}));}}]});
+const bundled=await build({entryPoints:['src/inference-worker.ts'],outfile:join(output,'inference-worker.js'),bundle:true,format:'esm',platform:'browser',target:firefox?'firefox159':'chrome142',minify:true,...(firefox?{define:{__SCRYFRAME_FIREFOX__:'true'},alias:{'onnxruntime-web/all':'onnxruntime-web/wasm'}}:{}),legalComments:'linked',metafile:true,nodePaths:[resolve('node_modules')],plugins:[{name:'cardvision-entry',setup(b){if(firefox)b.onResolve({filter:/runtime-storage\.js$/},()=>({path:'./runtime-storage.js',external:true}));b.onLoad({filter:/[\\/]browser[\\/]src[\\/]pipeline\.ts$/},async args=>({contents:focusPipeline(await readFile(args.path,'utf8'),resolve('src/focus.ts')),loader:'ts'}));b.onResolve({filter:/^cardvision-browser$/},()=>({path:'entry',namespace:'cardvision-entry'}));b.onLoad({filter:/.*/,namespace:'cardvision-entry'},()=>({contents:entrySource,resolveDir:upstream,loader:'js'}));}}]});
 for(const variant of variants){
  await mkdir(join(output,variant.assetRoot),{recursive:true});
  for(const [name,bytes] of variant.data)await writeFile(join(output,variant.assetRoot,name),bytes,{flag:'wx'});
@@ -109,7 +109,8 @@ if(firefox){
  await sharePackage(output,variants);
 }
 await writeFile(join(output,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
-for(const suffix of ['.mjs','.wasm','.jsep.mjs','.jsep.wasm']){
+// Firefox recognises on WebAssembly only (see inference-worker.ts), so the WebGPU runtime files stay out of its package.
+for(const suffix of firefox?['.mjs','.wasm']:['.mjs','.wasm','.jsep.mjs','.jsep.wasm']){
  const name=`ort-wasm-simd-threaded${suffix}`;
  await copyFile(join('node_modules/onnxruntime-web/dist',name),join(output,name));
 }
@@ -131,6 +132,9 @@ async function seal(dir=''){
  }
 }
 await seal();
+// addons.mozilla.org refuses a ZIP of 200 MB or more, 250 MiB or more unpacked, or any file over 100 MiB.
+// ponytail: one bound covers all three: under 190 MB unpacked, the ZIP cannot reach 200 MB either.
+if(firefox){const total=files.reduce((sum,file)=>sum+file.bytes,0);if(total>190_000_000)throw new Error(`Firefox package too large for addons.mozilla.org: ${total} bytes unpacked (limit here 190000000)`);}
 await writeFile(join(output,'private-build.json'),JSON.stringify({source,upstream:pin,releaseId:release.id,assets:config.files,...(runtimeFormats?{formats:runtimeFormats}:{}),...(firefox?{browser:'firefox'}:{}),dependencies:JSON.parse(await readFile('package-lock.json')),inputs,inputPins,files,distributionApproved:false},null,2)+'\n',{flag:'wx'});
 console.log(JSON.stringify({output,releaseId:release.id,bundledInputs:inputs.length,distributionApproved:false}));
 }catch(error){

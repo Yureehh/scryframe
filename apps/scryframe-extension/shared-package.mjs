@@ -1,20 +1,18 @@
 import {writeFile,mkdir,unlink} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
+import {gzipSync} from 'node:zlib';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 // Reconstruct exact original bank bytes: no quantization or changed release pins.
 export async function sharePackage(output,variants){
   const storage={files:{},banks:{},pool:null},rows=[],ids=new Map(),written=new Set();
   await mkdir(join(output,'shared'));
-  const partBytes=4*1024*1024; // Mozilla's linter refuses text files over 5 MB
+  // Mozilla caps the unpacked package at 250 MiB (and its linter refuses text files over 5 MB): large JSON travels gzip-compressed.
+  const gzipFrom=1024*1024;
   async function store(bytes,extension){
-    const sha256=hash(bytes),path=`shared/${sha256}.${extension}`,parts=extension==='json' && bytes.length>partBytes?Math.ceil(bytes.length/partBytes):0;
-    if(!written.has(path)){
-      if(parts)for(let i=0;i<parts;i++)await writeFile(join(output,`${path}.${i}.part`),bytes.subarray(i*partBytes,(i+1)*partBytes),{flag:'wx'});
-      else await writeFile(join(output,path),bytes,{flag:'wx'});
-      written.add(path);
-    }
-    return {path,bytes:bytes.length,sha256,...(parts?{parts}:{})};
+    const sha256=hash(bytes),path=`shared/${sha256}.${extension}`,packed=extension==='json' && bytes.length>gzipFrom?gzipSync(bytes,{level:9}):null;
+    if(!written.has(path)){await writeFile(join(output,packed?`${path}.gz`:path),packed??bytes,{flag:'wx'});written.add(path);}
+    return {path,bytes:bytes.length,sha256,...(packed?{gzip:{bytes:packed.length,sha256:hash(packed)}}:{})};
   }
   for(const variant of variants)for(const [name,bytes] of variant.data){
     const path=`${variant.assetRoot}/${name}`;
