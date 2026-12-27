@@ -117,7 +117,7 @@ test('Stop while the native pointer proof waits prevents late input from startin
 
 
 test('owned pointer probe ignores synthetic/outside points and releases listeners after a trusted point',async()=>{
- const pointerCode=buildSync({entryPoints:[new URL('../proofs/firefox-runtime/pointer.ts',import.meta.url).pathname],bundle:true,format:'cjs',write:false}).outputFiles[0].text;
+ const pointerCode=buildSync({entryPoints:[fileURLToPath(new URL('../proofs/firefox-runtime/pointer.ts',import.meta.url))],bundle:true,format:'cjs',write:false}).outputFiles[0].text;
  const handlers=new Map(),timers=new Map(),pointerModule={exports:{}};
  const video={videoWidth:320,videoHeight:180,getBoundingClientRect:()=>({left:40,top:20,width:640,height:360}),addEventListener:(name,fn)=>handlers.set(name,fn),removeEventListener:name=>handlers.delete(name)};
  runInNewContext(pointerCode,{module:pointerModule,location:{href:fixture},document:{querySelector:()=>video},window:{addEventListener:(name,fn)=>handlers.set(name,fn),removeEventListener:name=>handlers.delete(name)},setTimeout:fn=>{timers.set(1,fn);return 1;},clearTimeout:id=>timers.delete(id)});
