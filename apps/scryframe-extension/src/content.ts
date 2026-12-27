@@ -108,7 +108,11 @@ import {fromWorker} from './messages.js';
     }, delay);
   }
   function report(event: {clientX:number; clientY:number}) {
-    const elements = document.elementsFromPoint(event.clientX, event.clientY);
+    // Custom players keep their <video> in a shadow tree, where the document only sees the host element.
+    // ponytail: open shadow roots only; a closed one cannot be looked into, so those players stay unsupported.
+    const elements: Element[] = [], seen = new Set<Element>();
+    const collect = (root: Document | ShadowRoot) => { for (const element of root.elementsFromPoint(event.clientX, event.clientY)) { if (seen.has(element)) continue; seen.add(element); if (element.shadowRoot) collect(element.shadowRoot); elements.push(element); } };
+    collect(document);
     if (elements.some(element => element instanceof HTMLIFrameElement)) { send(null, "embedded"); return; }
     const video = elements.find(element => element instanceof HTMLVideoElement);
     if (!(video instanceof HTMLVideoElement)) { send(null); return; }

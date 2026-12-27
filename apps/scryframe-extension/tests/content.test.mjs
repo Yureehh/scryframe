@@ -329,3 +329,12 @@ test('a paused video marks its samples as still; a playing or seeking one does n
   const seeking=await exercise({},undefined,env=>{const v=env.document.elementsFromPoint()[0];v.paused=true;});
   assert.equal(seeking.messages.some(m=>m.still && m.sample===null),false);
 });
+test('a video inside an open shadow root is found through its host element',async()=>{
+  const c=await exercise({},undefined,env=>{
+    const video=env.document.elementsFromPoint()[0];
+    const host={shadowRoot:null,parentElement:null};
+    host.shadowRoot={elementsFromPoint:()=>[video,host]};
+    env.document.elementsFromPoint=()=>[host];
+  });
+  assert.ok(c.messages.some(m=>m.type==='pointer' && m.sample),'the pointer over the shadow video is sampled');
+});
