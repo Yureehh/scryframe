@@ -3,6 +3,16 @@
 Scryframe entries only. Dates are release dates on the Chrome Web Store; an
 entry without a date has not been published.
 
+## 1.2.0 — not published
+
+### Changed
+- Card lists follow Scryfall as of 27 December 2026 (before: 12 November 2026).
+  Between 30 and 185 printings are added per format; no existing card is
+  removed or re-embedded, so earlier recognition results stay the same.
+- Rules text, artist credits and banned or restricted marks of existing cards
+  follow Scryfall where they changed. Banned cards stay recognisable.
+- Models and recognition settings are unchanged.
+
 ## 1.1.0 — not published
 
 ### Fixed
