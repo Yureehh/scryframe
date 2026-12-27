@@ -269,8 +269,18 @@ def main() -> int:
 
     out: Path = args.output
     out.mkdir(parents=True, exist_ok=False)
-    for name in ("detector.onnx", "recognizer.onnx"):
-        shutil.copyfile(args.current / name, out / name)
+    # Models, licence texts and anything else the updater does not rewrite are carried over unchanged.
+    rewritten = {
+        "bank.json",
+        "bank.identity-groups.json",
+        "catalog.json",
+        "card-details.json",
+        "preparation.json",
+        "release.json",
+    }
+    for source in args.current.iterdir():
+        if source.is_file() and source.name not in rewritten:
+            shutil.copyfile(source, out / source.name)
 
     # Embed only the added cards. Their images sit in a working folder that is deleted after the build.
     session = onnxruntime.InferenceSession(
