@@ -4,6 +4,11 @@ import {cardDetails,selectPrediction,MAX_RESULT_AGE_MS,type CardDetails} from '.
 import {faceHits,localWindows,localTarget,projectLocalBox,normalizedBox,unrotateBox,refinesSurface,tiltedWindows,tiltedPoint,tiltedQuad,refinesTiltedSurface} from './local-recovery.js';
 import {isRuntimeConfig,disabledRuntime,type RuntimeConfig} from './runtime-protocol.js';
 import {pinnedFetch} from './runtime-assets.js';
+declare const __SCRYFRAME_FIREFOX__:boolean;
+// ponytail: Firefox runs these models 2-3x faster on WebAssembly than on WebGPU (Firefox 162, macOS arm64, 40 hovers,
+// 27 Dec 2026: median 139 ms against 410 ms, same names), so WebGPU is hidden and ONNX Runtime falls back to WebAssembly.
+// Delete this line to measure again when Firefox's WebGPU matures.
+if(typeof __SCRYFRAME_FIREFOX__!=='undefined' && __SCRYFRAME_FIREFOX__)Object.defineProperty(navigator,'gpu',{value:undefined,configurable:true});
 const scope=globalThis as unknown as {onmessage:((event:MessageEvent)=>void)|null;postMessage:(value:unknown)=>void;location:Location};
 let loaded:LoadedRelease|null=null;
 let opening:Promise<void>|null=null;
